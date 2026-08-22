@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Checkout | PauseHour Hospitality</title>
+<meta name="description" content="Complete your luxury daycation booking at PauseHour. Secure payment and instant pass generation.">    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "brand-orange": "#F57C28",
+                        "brand-orange-hover": "#e06b1b",
+                        "brand-orange-light": "#fef4ec",
+                        "primary": "#0f3b40",
+                        "primary-hover": "#0a2b2f",
+                        "gold-accent": "#d4a373",
+                        "sand": "#f8f6f2",
+                        "sand-muted": "#f1ede6",
+                        "dark": "#121617",
+                        "on-surface": "#1a1a1a",
+                        "on-surface-muted": "#687076",
+                        "surface": "#ffffff",
+                        "outline-light": "#e8e5df"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "2xl": "1.25rem",
+                        "3xl": "1.75rem",
+                        "4xl": "2.25rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "container-max": "1280px",
+                        "margin-desktop": "80px",
+                        "margin-mobile": "20px"
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+                        "serif": ["Playfair Display", "Georgia", "serif"]
+                    },
+                    boxShadow: {
+                        "apple": "0 10px 30px -10px rgba(0, 0, 0, 0.08)",
+                        "apple-hover": "0 20px 40px -15px rgba(0, 0, 0, 0.12)",
+                        "glass": "0 20px 50px rgba(0, 0, 0, 0.18)",
+                        "orange-glow": "0 8px 25px -4px rgba(245, 124, 40, 0.3)"
+                    }
+                }
+            }
+        }
+    </script>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/booking-checkout.css">
+</head>
+<body class="checkout-page text-gray-900 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+<!-- Top Navigation (Rendered dynamically by auth.js) -->
+<!-- Top Navigation Bar (Clean White Background) -->
+<header class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-6 md:px-10 py-3.5 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+            <a href="../" class="shrink-0 flex items-center transition-opacity hover:opacity-80">
+                <img src="../assets/images/pausehour_logo.png" alt="PauseHour Logo" class="h-7 md:h-8 w-auto object-contain">
+            </a>
+
+            <nav class="hidden md:flex items-center gap-10">
+                <a class="text-gray-900 font-bold text-sm border-b-2 border-[#F57C28] pb-0.5 tracking-tight" href="explore.html">Spaces</a>
+                <a class="text-gray-600 hover:text-gray-900 font-semibold text-sm transition-colors tracking-tight" href="partner.html">Partner</a>
+            </nav>
+
+            <div id="nav-auth-container" class="flex items-center gap-5 relative shrink-0">
+                <a href="favourites.html" class="text-gray-600 hover:text-gray-900 transition-all p-1 hover:scale-110 shrink-0" title="Wishlist">
+                    <span class="material-symbols-outlined text-2xl">favorite</span>
+                </a>
+                <div class="relative shrink-0" id="ph-bell-wrapper">
+                    <button class="text-gray-600 hover:text-gray-900 transition-all p-1.5 rounded-full hover:bg-gray-100 block focus:outline-none cursor-pointer" title="Notifications" id="ph-bell-btn" onclick="toggleNotifDropdown()">
+                        <span class="material-symbols-outlined text-2xl">notifications</span>
+                    </button>
+                </div>
+                <div class="relative shrink-0" id="ph-profile-wrapper">
+                    <button onclick="toggleProfileDropdown()" class="w-10 h-10 rounded-full bg-gray-100 text-gray-700 border border-gray-200 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer focus:outline-none" id="ph-profile-btn" title="Profile">
+                        <span class="material-symbols-outlined text-xl">person</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Step Indicator Banner -->
+<div class="pt-28 pb-6 px-6 md:px-12 border-b border-gray-200 bg-gray-50/50">
+    <div class="max-w-[1280px] mx-auto flex items-center justify-center gap-12">
+        <div class="flex items-center gap-3 transition-all duration-300" id="step-1-indicator">
+            <div class="w-8 h-8 rounded-full bg-[#F57C28] text-white font-bold flex items-center justify-center text-xs">1</div>
+            <span class="text-gray-900 font-bold text-sm">Guest Details</span>
+        </div>
+        <div class="w-12 h-[1px] bg-gray-300"></div>
+        <div class="flex items-center gap-3 transition-all duration-300 opacity-40" id="step-2-indicator">
+            <div class="w-8 h-8 rounded-full bg-gray-200 text-gray-700 font-bold flex items-center justify-center text-xs">2</div>
+            <span class="text-gray-500 font-bold text-sm">Payment</span>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Area -->
+<main class="flex-grow pt-10 pb-24 px-6 md:px-12 max-w-[1280px] mx-auto w-full">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        
+        <!-- Left Section: Multi-step Form -->
+        <div class="lg:col-span-7 space-y-8">
+            
+            <!-- STEP 1: Guest Information & Time Slot Confirmation -->
+            <div id="step-1-content" class="step-transition space-y-8">
+                <div>
+                    <h1 class="font-sans text-3xl md:text-4xl text-gray-900 mb-2 font-bold">Review your daycation</h1>
+                    <p class="text-sm text-gray-500">Please confirm your reservation details and primary guest information.</p>
+                </div>
+
+                <!-- Selected Experience Card -->
+                <div class="p-6 rounded-2xl border border-gray-200 bg-white shadow-sm flex flex-col md:flex-row gap-6 items-center">
+                    <img id="checkout-property-image" src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&q=80&w=600" 
+                         alt="Property Image" class="w-full md:w-36 h-36 object-cover rounded-xl shrink-0">
+                    <div class="space-y-2 flex-grow">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-[#F57C28] text-sm">stars</span>
+                            <span class="text-xs text-[#F57C28] font-bold uppercase tracking-wider">Hyderabad Exclusive</span>
+                        </div>
+                        <h3 id="checkout-property-title" class="font-bold text-xl text-gray-900">Property Title</h3>
+                        <p id="checkout-property-location" class="text-xs text-gray-500">Location</p>
+                        <div class="pt-2 flex flex-wrap gap-4 text-xs font-semibold text-gray-900">
+                            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base text-[#F57C28]">calendar_today</span> <span id="checkout-booking-dates">Dates</span></span>
+                            <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base text-[#F57C28]">person</span> <span id="checkout-guests">Guests</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Guest Form -->
+                <div class="p-8 rounded-2xl border border-gray-200 bg-white shadow-sm space-y-6">
+                    <h3 class="text-lg font-bold text-gray-900">Primary Guest Details</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wider">First Name</label>
+                            <input id="guest-first-name" type="text" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm font-semibold focus:ring-1 focus:ring-[#F57C28] focus:border-[#F57C28] outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wider">Last Name</label>
+                            <input id="guest-last-name" type="text" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm font-semibold focus:ring-1 focus:ring-[#F57C28] focus:border-[#F57C28] outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wider">Email Address</label>
+                        <input id="guest-email" type="email" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm font-semibold focus:ring-1 focus:ring-[#F57C28] focus:border-[#F57C28] outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-2 uppercase tracking-wider">Phone Number</label>
+                        <input id="guest-phone" type="tel" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm font-semibold focus:ring-1 focus:ring-[#F57C28] focus:border-[#F57C28] outline-none">
+                    </div>
+                </div>
+
+                <button onclick="goToStep2()" class="w-full bg-[#F57C28] hover:bg-[#e06918] text-white py-4 px-8 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.99]">
+                    Proceed to Payment <span class="material-symbols-outlined">arrow_forward</span>
+                </button>
+            </div>
+
+            <!-- STEP 2: Payment Options -->
+            <div id="step-2-content" class="step-transition space-y-8 hidden opacity-0 translate-y-8">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h1 class="font-sans text-3xl md:text-4xl text-gray-900 mb-2 font-bold">Select Payment Method</h1>
+                        <p class="text-sm text-gray-500">Transactions are encrypted and 100% secure.</p>
+                    </div>
+                    <button onclick="goToStep1()" class="text-xs text-[#F57C28] font-bold hover:underline flex items-center gap-1">
+                        <span class="material-symbols-outlined text-sm">arrow_back</span> Back
+                    </button>
+                </div>
+
+                <!-- Payment Method Selectors -->
+                <div class="space-y-4">
+                    <label class="p-5 rounded-2xl border-2 border-[#F57C28] bg-orange-50/50 flex items-center justify-between cursor-pointer transition-all">
+                        <div class="flex items-center gap-4">
+                            <input type="radio" name="payment" checked class="w-5 h-5 text-[#F57C28] focus:ring-[#F57C28]">
+                            <div>
+                                <p class="font-bold text-gray-900 text-sm">UPI / Credit Card / Net Banking (Razorpay)</p>
+                                <p class="text-xs text-gray-500">Instant pass issuance via WhatsApp & Email</p>
+                            </div>
+                        </div>
+                        <span class="material-symbols-outlined text-[#F57C28] text-2xl">account_balance_wallet</span>
+                    </label>
+
+
+                </div>
+
+                <!-- Final Action Button -->
+                <button id="btn-complete-booking" onclick="submitBooking()" class="w-full bg-[#F57C28] hover:bg-[#e06918] text-white py-4 px-8 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.99]">
+                    <span class="material-symbols-outlined">lock</span> Complete Booking
+                </button>
+            </div>
+
+        </div>
+
+        <!-- Right Section: Price Summary Sidebar -->
+        <div class="lg:col-span-5 sticky top-28">
+            <div class="p-8 rounded-3xl border border-gray-200 bg-white shadow-xl space-y-6">
+                <h3 class="text-lg font-bold text-gray-900 pb-4 border-b border-gray-100">Price Breakdown</h3>
+                
+                <div class="space-y-4 text-sm">
+                    <div class="flex justify-between text-gray-600">
+                        <span id="checkout-base-price-label">Stay Amount</span>
+                        <span id="checkout-base-price" class="font-bold text-gray-900">₹0</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600">
+                        <span>Convenience Fee</span>
+                        <span id="checkout-service-fee" class="font-bold text-gray-900">₹0</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600">
+                        <span>Taxes & Service Charge (18%)</span>
+                        <span id="checkout-taxes" class="font-bold text-gray-900">₹0</span>
+                    </div>
+                </div>
+
+                <div class="pt-6 border-t border-gray-100 flex justify-between items-baseline">
+                    <div>
+                        <p class="text-xl font-bold text-gray-900">Total Amount</p>
+                        <p class="text-[10px] text-gray-400 uppercase tracking-wider">Inclusive of all taxes</p>
+                    </div>
+                    <p id="checkout-total-price" class="text-2xl md:text-3xl text-[#F57C28] font-bold">₹0</p>
+                </div>
+
+                <!-- Guarantee Badge -->
+                <div class="p-4 rounded-xl bg-gray-50 flex items-start gap-3 border border-gray-200 text-xs text-gray-600">
+                    <span class="material-symbols-outlined text-[#F57C28] text-lg shrink-0">verified</span>
+                    <p>Free cancellation up to 24 hours prior to your scheduled entry time.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- Footer -->
+<global-footer></global-footer>
+<script src="../assets/js/shared/footer.js"></script>
+
+<script src="../assets/js/booking/booking-checkout.js"></script>
+<script src="../assets/js/shared/notifications.js"></script>
+<script src="../assets/js/shared/favourites.js"></script>
+<script src="../assets/js/shared/auth.js"></script>
+</body>
+</html>

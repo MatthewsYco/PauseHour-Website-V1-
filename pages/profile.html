@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>My Profile | PauseHour</title>
+<meta name="description" content="Manage your PauseHour profile, account settings, and personal details.">    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "brand-orange": "#F57C28",
+                        "brand-orange-hover": "#e06b1b",
+                        "brand-orange-light": "#fef4ec",
+                        "primary": "#0f3b40",
+                        "primary-hover": "#0a2b2f",
+                        "gold-accent": "#d4a373",
+                        "sand": "#f8f6f2",
+                        "sand-muted": "#f1ede6",
+                        "dark": "#121617",
+                        "on-surface": "#1a1a1a",
+                        "on-surface-muted": "#687076",
+                        "surface": "#ffffff",
+                        "outline-light": "#e8e5df"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "2xl": "1.25rem",
+                        "3xl": "1.75rem",
+                        "4xl": "2.25rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "container-max": "1280px",
+                        "margin-desktop": "80px",
+                        "margin-mobile": "20px"
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+                        "serif": ["Playfair Display", "Georgia", "serif"]
+                    },
+                    boxShadow: {
+                        "apple": "0 10px 30px -10px rgba(0, 0, 0, 0.08)",
+                        "apple-hover": "0 20px 40px -15px rgba(0, 0, 0, 0.12)",
+                        "glass": "0 20px 50px rgba(0, 0, 0, 0.18)",
+                        "orange-glow": "0 8px 25px -4px rgba(245, 124, 40, 0.3)"
+                    }
+                }
+            }
+        }
+    </script>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/css/global.css">
+<style>
+    .profile-card {
+        background: #ffffff;
+        border: 1px solid rgba(0,0,0,0.08);
+        border-radius: 24px;
+        padding: 32px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+    }
+    .profile-field-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 0;
+        border-bottom: 1px solid #f3f4f6;
+    }
+    .profile-field-row:last-child { border-bottom: none; }
+    .field-label {
+        font-size: 11px;
+        font-weight: 800;
+        color: #9ca3af;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 4px;
+    }
+    .field-val {
+        font-size: 15px;
+        font-weight: 600;
+        color: #111827;
+    }
+    .edit-input-field {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 14px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #111827;
+        outline: none;
+        transition: all 0.2s;
+    }
+    .edit-input-field:focus {
+        border-color: #F57C28;
+        box-shadow: 0 0 0 4px rgba(245, 124, 40, 0.12);
+    }
+</style>
+</head>
+<body class="bg-[#f8f6f2] text-gray-900 font-sans antialiased min-h-screen flex flex-col">
+
+<!-- Top Navigation Bar (Rendered dynamically by auth.js) -->
+<!-- Top Navigation Bar (Clean White Background) -->
+<header class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-6 md:px-10 py-3.5 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+            <a href="../" class="shrink-0 flex items-center transition-opacity hover:opacity-80">
+                <img src="../assets/images/pausehour_logo.png" alt="PauseHour Logo" class="h-7 md:h-8 w-auto object-contain">
+            </a>
+
+            <nav class="hidden md:flex items-center gap-10">
+                <a class="text-gray-900 font-bold text-sm border-b-2 border-[#F57C28] pb-0.5 tracking-tight" href="explore.html">Spaces</a>
+                <a class="text-gray-600 hover:text-gray-900 font-semibold text-sm transition-colors tracking-tight" href="partner.html">Partner</a>
+            </nav>
+
+            <div id="nav-auth-container" class="flex items-center gap-5 relative shrink-0">
+                <a href="favourites.html" class="text-gray-600 hover:text-gray-900 transition-all p-1 hover:scale-110 shrink-0" title="Wishlist">
+                    <span class="material-symbols-outlined text-2xl">favorite</span>
+                </a>
+                <div class="relative shrink-0" id="ph-bell-wrapper">
+                    <button class="text-gray-600 hover:text-gray-900 transition-all p-1.5 rounded-full hover:bg-gray-100 block focus:outline-none cursor-pointer" title="Notifications" id="ph-bell-btn" onclick="toggleNotifDropdown()">
+                        <span class="material-symbols-outlined text-2xl">notifications</span>
+                    </button>
+                </div>
+                <div class="relative shrink-0" id="ph-profile-wrapper">
+                    <button onclick="toggleProfileDropdown()" class="w-10 h-10 rounded-full bg-gray-100 text-gray-700 border border-gray-200 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer focus:outline-none" id="ph-profile-btn" title="Profile">
+                        <span class="material-symbols-outlined text-xl">person</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Container -->
+<main class="w-full flex-1 pt-28 pb-24 px-4 sm:px-6 md:px-10 flex flex-col items-center">
+    <div class="w-full max-w-[840px] mx-auto">
+        
+        <!-- Profile Banner Card -->
+        <div class="profile-card mb-8 flex flex-col sm:flex-row items-center sm:items-start gap-6 relative overflow-hidden">
+            <div class="relative group">
+                <div id="profile-avatar-circle" class="w-24 h-24 rounded-full bg-[#F57C28] text-white font-extrabold text-3xl flex items-center justify-center shadow-lg border-4 border-white shrink-0 uppercase">
+                    U
+                </div>
+                <button onclick="triggerAvatarUpload()" title="Change Profile Picture" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-gray-900 text-white flex items-center justify-center shadow-md hover:bg-[#F57C28] transition-colors">
+                    <span class="material-symbols-outlined text-sm">photo_camera</span>
+                </button>
+                <input type="file" id="avatar-file-input" class="hidden" accept="image/*" onchange="handleAvatarSelected(event)">
+            </div>
+            
+            <div class="text-center sm:text-left flex-1">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h1 class="font-sans text-3xl font-bold text-gray-900 mb-1" id="display-user-name">User</h1>
+                        <p class="text-sm text-gray-500 font-medium" id="display-user-email">user@pausehour.in</p>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-orange-50 text-[#F57C28] rounded-full text-xs font-bold w-fit mx-auto sm:mx-0">
+                        <span class="material-symbols-outlined text-sm" style="font-variation-settings: 'FILL' 1;">verified</span> Verified Member
+                    </span>
+                </div>
+                <div class="flex items-center justify-center sm:justify-start gap-4 mt-4 text-xs font-semibold text-gray-400">
+                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">calendar_today</span> Member since Oct 2024</span>
+                    <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">location_on</span> India</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Personal Details Section -->
+        <section class="profile-card mb-8">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="font-bold text-xl text-gray-900">Personal Information</h2>
+                    <p class="text-xs text-gray-500">Manage your name, email, and contact number</p>
+                </div>
+                <button onclick="toggleProfileEdit()" id="edit-profile-btn" class="bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold px-5 py-2.5 rounded-full transition-all flex items-center gap-1.5 cursor-pointer">
+                    <span class="material-symbols-outlined text-base">edit</span> <span id="edit-btn-text">Edit Profile</span>
+                </button>
+            </div>
+
+            <!-- View View Mode -->
+            <div id="view-mode-container">
+                <div class="profile-field-row">
+                    <div>
+                        <div class="field-label">Full Name</div>
+                        <div class="field-val" id="val-full-name">User</div>
+                    </div>
+                </div>
+                <div class="profile-field-row">
+                    <div>
+                        <div class="field-label">Email Address</div>
+                        <div class="field-val" id="val-email-addr">user@pausehour.in</div>
+                    </div>
+                </div>
+                <div class="profile-field-row">
+                    <div>
+                        <div class="field-label">Phone Number</div>
+                        <div class="field-val" id="val-phone-num">+91 98765 43210</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Edit Form Mode -->
+            <form id="edit-mode-container" class="hidden space-y-5 pt-2" onsubmit="saveProfileChanges(event)">
+                <div>
+                    <label class="field-label block mb-1.5">Full Name</label>
+                    <input type="text" id="input-full-name" required class="edit-input-field" placeholder="Enter full name">
+                </div>
+                <div>
+                    <label class="field-label block mb-1.5">Email Address</label>
+                    <input type="email" id="input-email-addr" required class="edit-input-field" placeholder="name@domain.com">
+                </div>
+                <div>
+                    <label class="field-label block mb-1.5">Phone Number</label>
+                    <input type="tel" id="input-phone-num" required class="edit-input-field" placeholder="+91 XXXXX XXXXX">
+                </div>
+                <div class="flex justify-end gap-3 pt-4 border-t border-gray-100">
+                    <button type="button" onclick="toggleProfileEdit(false)" class="px-6 py-2.5 border border-gray-300 rounded-full text-xs font-bold text-gray-700 hover:bg-gray-50">Cancel</button>
+                    <button type="submit" class="px-7 py-2.5 bg-[#F57C28] hover:bg-[#e06918] text-white rounded-full text-xs font-bold transition-all shadow-md">Save Changes</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Quick Links Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <a href="trips.html" class="profile-card p-5 hover:border-[#F57C28] transition-all group flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-orange-50 text-[#F57C28] flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-2xl">confirmation_number</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-sm text-gray-900 group-hover:text-[#F57C28] transition-colors">My Trips</h3>
+                    <p class="text-[11px] text-gray-500">View bookings</p>
+                </div>
+            </a>
+
+            <a href="favourites.html" class="profile-card p-5 hover:border-[#F57C28] transition-all group flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">favorite</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-sm text-gray-900 group-hover:text-[#F57C28] transition-colors">Saved Spaces</h3>
+                    <p class="text-[11px] text-gray-500">Wishlist & favourites</p>
+                </div>
+            </a>
+
+            <a href="settings.html" class="profile-card p-5 hover:border-[#F57C28] transition-all group flex items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-gray-100 text-gray-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-2xl">settings</span>
+                </div>
+                <div>
+                    <h3 class="font-bold text-sm text-gray-900 group-hover:text-[#F57C28] transition-colors">Settings</h3>
+                    <p class="text-[11px] text-gray-500">Preferences & security</p>
+                </div>
+            </a>
+        </div>
+    </div>
+</main>
+
+<script>
+function loadUserProfile() {
+    const name = localStorage.getItem('userName') || 'User';
+    const email = localStorage.getItem('userEmail') || 'user@pausehour.in';
+    const phone = localStorage.getItem('userPhone') || '+91 98765 43210';
+    const initial = name.charAt(0).toUpperCase() || 'U';
+
+    document.getElementById('display-user-name').textContent = name;
+    document.getElementById('display-user-email').textContent = email;
+    document.getElementById('profile-avatar-circle').textContent = initial;
+
+    document.getElementById('val-full-name').textContent = name;
+    document.getElementById('val-email-addr').textContent = email;
+    document.getElementById('val-phone-num').textContent = phone;
+
+    document.getElementById('input-full-name').value = name;
+    document.getElementById('input-email-addr').value = email;
+    document.getElementById('input-phone-num').value = phone;
+}
+
+function toggleProfileEdit(forceState) {
+    const viewMode = document.getElementById('view-mode-container');
+    const editMode = document.getElementById('edit-mode-container');
+    const btnText = document.getElementById('edit-btn-text');
+
+    const showEdit = forceState !== undefined ? forceState : viewMode.classList.contains('hidden') === false;
+
+    if (showEdit) {
+        viewMode.classList.add('hidden');
+        editMode.classList.remove('hidden');
+        if (btnText) btnText.textContent = 'Cancel';
+    } else {
+        viewMode.classList.remove('hidden');
+        editMode.classList.add('hidden');
+        if (btnText) btnText.textContent = 'Edit Profile';
+    }
+}
+
+function saveProfileChanges(e) {
+    e.preventDefault();
+    const name = document.getElementById('input-full-name').value.trim();
+    const email = document.getElementById('input-email-addr').value.trim();
+    const phone = document.getElementById('input-phone-num').value.trim();
+
+    if (name) localStorage.setItem('userName', name);
+    if (email) localStorage.setItem('userEmail', email);
+    if (phone) localStorage.setItem('userPhone', phone);
+
+    loadUserProfile();
+    toggleProfileEdit(false);
+    if (typeof initAuth === 'function') initAuth();
+
+    alert('Profile updated successfully!');
+}
+
+function triggerAvatarUpload() {
+    document.getElementById('avatar-file-input').click();
+}
+
+function handleAvatarSelected(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            const avatarCircle = document.getElementById('profile-avatar-circle');
+            avatarCircle.innerHTML = `<img src="${evt.target.result}" class="w-full h-full object-cover rounded-full">`;
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', loadUserProfile);
+</script>
+
+<!-- Shared Scripts -->
+<script src="../assets/js/shared/notifications.js"></script>
+<script src="../assets/js/shared/favourites.js"></script>
+<script src="../assets/js/shared/auth.js"></script>
+    <global-footer></global-footer>
+    <script src="../assets/js/shared/footer.js"></script>
+</body>
+</html>

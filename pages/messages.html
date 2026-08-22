@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Messages | PauseHour</title>
+<meta name="description" content="Manage booking conversations and host messages on PauseHour.">    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "brand-orange": "#F57C28",
+                        "brand-orange-hover": "#e06b1b",
+                        "brand-orange-light": "#fef4ec",
+                        "primary": "#0f3b40",
+                        "primary-hover": "#0a2b2f",
+                        "gold-accent": "#d4a373",
+                        "sand": "#f8f6f2",
+                        "sand-muted": "#f1ede6",
+                        "dark": "#121617",
+                        "on-surface": "#1a1a1a",
+                        "on-surface-muted": "#687076",
+                        "surface": "#ffffff",
+                        "outline-light": "#e8e5df"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "2xl": "1.25rem",
+                        "3xl": "1.75rem",
+                        "4xl": "2.25rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "container-max": "1280px",
+                        "margin-desktop": "80px",
+                        "margin-mobile": "20px"
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+                        "serif": ["Playfair Display", "Georgia", "serif"]
+                    },
+                    boxShadow: {
+                        "apple": "0 10px 30px -10px rgba(0, 0, 0, 0.08)",
+                        "apple-hover": "0 20px 40px -15px rgba(0, 0, 0, 0.12)",
+                        "glass": "0 20px 50px rgba(0, 0, 0, 0.18)",
+                        "orange-glow": "0 8px 25px -4px rgba(245, 124, 40, 0.3)"
+                    }
+                }
+            }
+        }
+    </script>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/messaging.css">
+</head>
+<body class="bg-[#f8f6f2] text-gray-900 font-sans antialiased min-h-screen flex flex-col">
+
+<header class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-6 md:px-10 py-3.5 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+            <a href="../" class="shrink-0 flex items-center transition-opacity hover:opacity-80">
+                <img src="../assets/images/pausehour_logo.png" alt="PauseHour Logo" class="h-7 md:h-8 w-auto object-contain">
+            </a>
+
+            <nav class="flex items-center gap-10">
+                <a class="text-gray-900 font-bold text-sm border-b-2 border-[#F57C28] pb-0.5 tracking-tight" href="explore.html">Spaces</a>
+                <a class="text-gray-600 hover:text-gray-900 font-semibold text-sm transition-colors tracking-tight" href="partner.html">Partner</a>
+            </nav>
+
+            <div id="nav-auth-container" class="flex items-center gap-5 relative shrink-0">
+                <a href="favourites.html" class="text-gray-600 hover:text-gray-900 transition-all p-1 hover:scale-110 shrink-0" title="Wishlist">
+                    <span class="material-symbols-outlined text-2xl">favorite</span>
+                </a>
+                <div class="relative shrink-0" id="ph-bell-wrapper">
+                    <button class="text-gray-600 hover:text-gray-900 transition-all p-1.5 rounded-full hover:bg-gray-100 block focus:outline-none cursor-pointer" title="Notifications" id="ph-bell-btn" onclick="toggleNotifDropdown()">
+                        <span class="material-symbols-outlined text-2xl">notifications</span>
+                    </button>
+                </div>
+                <div class="relative shrink-0" id="ph-profile-wrapper">
+                    <button onclick="toggleProfileDropdown()" class="w-10 h-10 rounded-full bg-gray-100 text-gray-700 border border-gray-200 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer focus:outline-none" id="ph-profile-btn" title="Profile">
+                        <span class="material-symbols-outlined text-xl">person</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="pt-[108px] flex-1">
+    <section class="ph-messages-section">
+        <div id="ph-messaging-mount"></div>
+    </section>
+</main>
+
+<script src="../assets/js/messaging/messaging-moderation.js"></script>
+<script src="../assets/js/messaging/messaging-service.js"></script>
+<script src="../assets/js/messaging/messaging-realtime.js"></script>
+<script src="../assets/js/messaging/messaging-ui.js"></script>
+<script src="../assets/js/shared/notifications.js"></script>
+<script src="../assets/js/shared/favourites.js"></script>
+<script src="../assets/js/shared/auth.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        if (window.PH_MESSAGING_UI) {
+            window.PH_MESSAGING_UI.render('ph-messaging-mount');
+        }
+    });
+</script>
+    <global-footer></global-footer>
+    <script src="../assets/js/shared/footer.js"></script>
+</body>
+</html>

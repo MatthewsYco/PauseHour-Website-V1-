@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Account Settings | PauseHour</title>
+<meta name="description" content="Manage your PauseHour account preferences, security, notifications, language, and currency settings.">    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "brand-orange": "#F57C28",
+                        "brand-orange-hover": "#e06b1b",
+                        "brand-orange-light": "#fef4ec",
+                        "primary": "#0f3b40",
+                        "primary-hover": "#0a2b2f",
+                        "gold-accent": "#d4a373",
+                        "sand": "#f8f6f2",
+                        "sand-muted": "#f1ede6",
+                        "dark": "#121617",
+                        "on-surface": "#1a1a1a",
+                        "on-surface-muted": "#687076",
+                        "surface": "#ffffff",
+                        "outline-light": "#e8e5df"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "2xl": "1.25rem",
+                        "3xl": "1.75rem",
+                        "4xl": "2.25rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "container-max": "1280px",
+                        "margin-desktop": "80px",
+                        "margin-mobile": "20px"
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+                        "serif": ["Playfair Display", "Georgia", "serif"]
+                    },
+                    boxShadow: {
+                        "apple": "0 10px 30px -10px rgba(0, 0, 0, 0.08)",
+                        "apple-hover": "0 20px 40px -15px rgba(0, 0, 0, 0.12)",
+                        "glass": "0 20px 50px rgba(0, 0, 0, 0.18)",
+                        "orange-glow": "0 8px 25px -4px rgba(245, 124, 40, 0.3)"
+                    }
+                }
+            }
+        }
+    </script>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/global.css">
+<style>
+    .settings-card {
+        background: #ffffff;
+        border: 1px solid rgba(0,0,0,0.08);
+        border-radius: 24px;
+        padding: 32px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        margin-bottom: 24px;
+    }
+    .custom-switch {
+        position: relative;
+        display: inline-block;
+        width: 46px;
+        height: 26px;
+    }
+    .custom-switch input { opacity: 0; width: 0; height: 0; }
+    .custom-switch-slider {
+        position: absolute; cursor: pointer; inset: 0;
+        background-color: #d1d5db; transition: .3s; border-radius: 9999px;
+    }
+    .custom-switch-slider:before {
+        position: absolute; content: ""; height: 20px; width: 20px;
+        left: 3px; bottom: 3px; background-color: white;
+        transition: .3s; border-radius: 50%;
+    }
+    input:checked + .custom-switch-slider { background-color: #F57C28; }
+    input:checked + .custom-switch-slider:before { transform: translateX(20px); }
+</style>
+</head>
+<body class="bg-[#f8f6f2] text-gray-900 font-sans antialiased min-h-screen flex flex-col">
+
+<!-- Header (Rendered dynamically by auth.js) -->
+<!-- Top Navigation Bar (Clean White Background) -->
+<header class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-6 md:px-10 py-3.5 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+            <a href="/" class="shrink-0 flex items-center transition-opacity hover:opacity-80">
+                <img src="assets/images/pausehour_logo.png" alt="PauseHour Logo" class="h-7 md:h-8 w-auto object-contain">
+            </a>
+
+            <nav class="hidden md:flex items-center gap-10">
+                <a class="text-gray-900 font-bold text-sm border-b-2 border-[#F57C28] pb-0.5 tracking-tight" href="pages/explore.html">Spaces</a>
+                <a class="text-gray-600 hover:text-gray-900 font-semibold text-sm transition-colors tracking-tight" href="pages/partner.html">Partner</a>
+            </nav>
+
+            <div id="nav-auth-container" class="flex items-center gap-5 relative shrink-0">
+                <a href="pages/favourites.html" class="text-gray-600 hover:text-gray-900 transition-all p-1 hover:scale-110 shrink-0" title="Wishlist">
+                    <span class="material-symbols-outlined text-2xl">favorite</span>
+                </a>
+                <div class="relative shrink-0" id="ph-bell-wrapper">
+                    <button class="text-gray-600 hover:text-gray-900 transition-all p-1.5 rounded-full hover:bg-gray-100 block focus:outline-none cursor-pointer" title="Notifications" id="ph-bell-btn" onclick="toggleNotifDropdown()">
+                        <span class="material-symbols-outlined text-2xl">notifications</span>
+                    </button>
+                </div>
+                <div class="relative shrink-0" id="ph-profile-wrapper">
+                    <button onclick="toggleProfileDropdown()" class="w-10 h-10 rounded-full bg-gray-100 text-gray-700 border border-gray-200 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer focus:outline-none" id="ph-profile-btn" title="Profile">
+                        <span class="material-symbols-outlined text-xl">person</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Settings -->
+<main class="w-full flex-1 pt-28 pb-24 px-4 sm:px-6 md:px-10 flex flex-col items-center">
+    <div class="w-full max-w-[840px] mx-auto">
+        
+        <!-- Title -->
+        <div class="mb-10">
+            <h1 class="font-sans text-3xl md:text-4xl font-bold text-gray-900 mb-2">Account Settings</h1>
+            <p class="text-sm text-gray-500">Manage security, notification alerts, language, and privacy controls</p>
+        </div>
+
+        <!-- 1. ACCOUNT SECTION -->
+        <section class="settings-card">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-2xl bg-orange-50 text-[#F57C28] flex items-center justify-center">
+                    <span class="material-symbols-outlined text-xl">manage_accounts</span>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg text-gray-900">Account Security & Details</h2>
+                    <p class="text-xs text-gray-500">Verified credentials and public profile status</p>
+                </div>
+            </div>
+
+            <div class="space-y-5 divide-y divide-gray-100">
+                <div class="flex justify-between items-center pt-3">
+                    <div>
+                        <p class="font-bold text-sm text-gray-900">Account Identity</p>
+                        <p class="text-xs text-gray-500" id="settings-user-email">user@pausehour.in</p>
+                    </div>
+                    <span class="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-full">Verified</span>
+                </div>
+
+                <div class="flex justify-between items-center pt-4">
+                    <div>
+                        <p class="font-bold text-sm text-gray-900">Public Profile Visibility</p>
+                        <p class="text-xs text-gray-500">Allow hosts to view your verified member profile badge</p>
+                    </div>
+                    <label class="custom-switch">
+                        <input type="checkbox" checked>
+                        <span class="custom-switch-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. NOTIFICATIONS SECTION -->
+        <section class="settings-card">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-xl">notifications</span>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg text-gray-900">Notification Preferences</h2>
+                    <p class="text-xs text-gray-500">Choose how PauseHour contacts you</p>
+                </div>
+            </div>
+
+            <div class="space-y-4 divide-y divide-gray-100">
+                <div class="flex justify-between items-center pt-3">
+                    <div>
+                        <p class="font-bold text-sm text-gray-900">Email Booking Receipts</p>
+                        <p class="text-xs text-gray-500">Receive instant boarding passes and confirmation receipts</p>
+                    </div>
+                    <label class="custom-switch">
+                        <input type="checkbox" checked>
+                        <span class="custom-switch-slider"></span>
+                    </label>
+                </div>
+
+                <div class="flex justify-between items-center pt-4">
+                    <div>
+                        <p class="font-bold text-sm text-gray-900">SMS & WhatsApp Alerts</p>
+                        <p class="text-xs text-gray-500">Get check-in details and host directions on phone</p>
+                    </div>
+                    <label class="custom-switch">
+                        <input type="checkbox" checked>
+                        <span class="custom-switch-slider"></span>
+                    </label>
+                </div>
+
+                <div class="flex justify-between items-center pt-4">
+                    <div>
+                        <p class="font-bold text-sm text-gray-900">Promotions & Exclusive Offers</p>
+                        <p class="text-xs text-gray-500">Receive invitations to new luxury villa launches</p>
+                    </div>
+                    <label class="custom-switch">
+                        <input type="checkbox">
+                        <span class="custom-switch-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. PASSWORD SECTION -->
+        <section class="settings-card">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-xl">lock</span>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg text-gray-900">Password & Security</h2>
+                    <p class="text-xs text-gray-500">Update your account password</p>
+                </div>
+            </div>
+
+            <form onsubmit="handlePasswordUpdate(event)" class="space-y-4 max-w-md">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Current Password</label>
+                    <input type="password" required placeholder="••••••••" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-semibold focus:ring-1 focus:ring-[#F57C28] focus:border-[#F57C28]">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">New Password</label>
+                    <input type="password" required placeholder="At least 8 characters" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-semibold focus:ring-1 focus:ring-[#F57C28] focus:border-[#F57C28]">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Confirm New Password</label>
+                    <input type="password" required placeholder="Confirm new password" class="w-full px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-semibold focus:ring-1 focus:ring-[#F57C28] focus:border-[#F57C28]">
+                </div>
+                <button type="submit" class="px-6 py-2.5 bg-gray-900 hover:bg-black text-white text-xs font-bold rounded-xl transition-all shadow-sm">Update Password</button>
+            </form>
+        </section>
+
+        <!-- 4. LANGUAGE & CURRENCY SECTION -->
+        <section class="settings-card">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-xl">language</span>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg text-gray-900">Language & Currency</h2>
+                    <p class="text-xs text-gray-500">Regional localization preferences</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-2">Preferred Language</label>
+                    <select class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm font-semibold text-gray-900 focus:ring-1 focus:ring-[#F57C28]">
+                        <option value="en" selected>English (India)</option>
+                        <option value="hi">Hindi (हिंदी)</option>
+                        <option value="te">Telugu (తెలుగు)</option>
+                        <option value="ta">Tamil (தமிழ்)</option>
+                        <option value="mr">Marathi (मराठी)</option>
+                        <option value="bn">Bengali (বাংলা)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-2">Display Currency</label>
+                    <select class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm font-semibold text-gray-900 focus:ring-1 focus:ring-[#F57C28]">
+                        <option value="INR" selected>INR (₹) - Indian Rupee</option>
+                        <option value="USD">USD ($) - US Dollar</option>
+                        <option value="EUR">EUR (€) - Euro</option>
+                        <option value="GBP">GBP (£) - British Pound</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. PRIVACY & LOGOUT SECTION -->
+        <section class="settings-card">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-xl">privacy_tip</span>
+                </div>
+                <div>
+                    <h2 class="font-bold text-lg text-gray-900">Privacy & Session</h2>
+                    <p class="text-xs text-gray-500">Manage data sharing and active session</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pt-2">
+                <div>
+                    <p class="font-bold text-sm text-gray-900">Sign Out of All Devices</p>
+                    <p class="text-xs text-gray-500">Log out from this browser session immediately</p>
+                </div>
+                <button onclick="handleLogout()" class="px-6 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold rounded-full transition-all border border-rose-200">
+                    Log Out Now
+                </button>
+            </div>
+        </section>
+    </div>
+</main>
+
+<script>
+function handlePasswordUpdate(e) {
+    e.preventDefault();
+    alert('Password updated successfully!');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const email = localStorage.getItem('userEmail') || 'user@pausehour.in';
+    const emailEl = document.getElementById('settings-user-email');
+    if (emailEl) emailEl.textContent = email;
+});
+</script>
+
+<!-- Shared Scripts -->
+<script src="assets/js/shared/notifications.js"></script>
+<script src="assets/js/shared/favourites.js"></script>
+<script src="assets/js/shared/auth.js"></script>
+    <global-footer></global-footer>
+    <script src="assets/js/shared/footer.js"></script>
+</body>
+</html>

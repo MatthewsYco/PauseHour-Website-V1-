@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Login | PauseHour Hospitality</title>
+<meta name="description" content="Log in or sign up to PauseHour to book luxury day-use hospitality spaces across India.">    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "brand-orange": "#F57C28",
+                        "brand-orange-hover": "#e06b1b",
+                        "brand-orange-light": "#fef4ec",
+                        "primary": "#0f3b40",
+                        "primary-hover": "#0a2b2f",
+                        "gold-accent": "#d4a373",
+                        "sand": "#f8f6f2",
+                        "sand-muted": "#f1ede6",
+                        "dark": "#121617",
+                        "on-surface": "#1a1a1a",
+                        "on-surface-muted": "#687076",
+                        "surface": "#ffffff",
+                        "outline-light": "#e8e5df"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "2xl": "1.25rem",
+                        "3xl": "1.75rem",
+                        "4xl": "2.25rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "container-max": "1280px",
+                        "margin-desktop": "80px",
+                        "margin-mobile": "20px"
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+                        "serif": ["Playfair Display", "Georgia", "serif"]
+                    },
+                    boxShadow: {
+                        "apple": "0 10px 30px -10px rgba(0, 0, 0, 0.08)",
+                        "apple-hover": "0 20px 40px -15px rgba(0, 0, 0, 0.12)",
+                        "glass": "0 20px 50px rgba(0, 0, 0, 0.18)",
+                        "orange-glow": "0 8px 25px -4px rgba(245, 124, 40, 0.3)"
+                    }
+                }
+            }
+        }
+    </script>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/css/global.css">
+<style>
+    .auth-card {
+        box-shadow: 0 24px 64px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .auth-tab {
+        padding: 10px 0;
+        font-size: 14px;
+        font-weight: 700;
+        color: #9ca3af;
+        border-bottom: 2px solid transparent;
+        transition: all 0.25s ease;
+        cursor: pointer;
+        flex: 1;
+        text-align: center;
+    }
+    .auth-tab.active {
+        color: #1a1a1a;
+        border-bottom-color: #F57C28;
+    }
+    .auth-input {
+        width: 100%;
+        padding: 14px 16px;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+        outline: none;
+        background: #ffffff;
+    }
+    .auth-input:focus {
+        border-color: #0f3b40;
+        box-shadow: 0 0 0 3px rgba(15, 59, 64, 0.08);
+    }
+    .social-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 13px 16px;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        color: #374151;
+        background: #ffffff;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .social-btn:hover {
+        border-color: #d1d5db;
+        background-color: #f9fafb;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    }
+    .otp-box {
+        width: 52px;
+        height: 56px;
+        text-align: center;
+        font-size: 22px;
+        font-weight: 700;
+        border: 1.5px solid #e5e7eb;
+        border-radius: 12px;
+        outline: none;
+        transition: all 0.2s ease;
+        background: #ffffff;
+    }
+    .otp-box:focus {
+        border-color: #F57C28;
+        box-shadow: 0 0 0 3px rgba(245, 124, 40, 0.12);
+    }
+    .step-transition {
+        animation: stepFadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes stepFadeIn {
+        from { opacity: 0; transform: translateY(12px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .password-toggle {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #9ca3af;
+        transition: color 0.15s;
+    }
+    .password-toggle:hover { color: #374151; }
+</style>
+</head>
+<body class="bg-[#f8f6f2] text-gray-900 font-sans antialiased min-h-screen flex flex-col">
+
+<!-- Top Navigation -->
+<nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-6 md:px-margin-desktop py-4 bg-white/90 backdrop-blur-md border-b border-gray-100">
+    <a href="../" class="transition-opacity hover:opacity-80">
+        <img src="../assets/images/pausehour_logo.png" alt="PauseHour Logo" class="h-7 md:h-8 w-auto object-contain">
+    </a>
+    <div class="flex items-center">
+        <a class="bg-[#F57C28] text-white px-5 py-2.5 rounded-full font-bold text-sm hover:brightness-110 transition-all shadow-sm shadow-orange-200" href="explore.html">Explore Spaces</a>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<main class="flex-grow pt-32 pb-24 px-4 flex items-center justify-center">
+    <div class="w-full max-w-[440px]">
+        <!-- Auth Card -->
+        <div class="bg-white rounded-3xl border border-gray-100 auth-card p-8 md:p-10 relative overflow-hidden">
+            
+            <!-- Logo -->
+            <div class="flex justify-center mb-6">
+                <div class="px-4 py-2">
+                    <img src="../assets/images/pausehour_logo.png" alt="PauseHour" class="h-8 w-auto object-contain">
+                </div>
+            </div>
+
+            <!-- Tab Switcher -->
+            <div class="flex border-b border-gray-100 mb-7" id="auth-tabs">
+                <button class="auth-tab active" id="tab-login" onclick="switchTab('login')">Log In</button>
+                <button class="auth-tab" id="tab-signup" onclick="switchTab('signup')">Sign Up</button>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <div id="panel-login">
+                <!-- Step 1: Identity -->
+                <div id="login-step-1" class="step-transition">
+                    <div class="space-y-5">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Email or Mobile Number</label>
+                            <input type="text" id="login-identifier" class="auth-input" autocomplete="email">
+                        </div>
+                        <button onclick="handleLoginContinue()" id="login-continue-btn" class="w-full bg-brand-orange text-white py-3.5 rounded-xl font-bold text-sm hover:brightness-110 active:scale-[0.98] transition-all shadow-sm">
+                            Continue
+                        </button>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="flex items-center gap-4 my-6">
+                        <div class="flex-1 h-px bg-gray-200"></div>
+                        <span class="text-xs font-bold text-gray-400 uppercase">or</span>
+                        <div class="flex-1 h-px bg-gray-200"></div>
+                    </div>
+
+                    <!-- Social Login -->
+                    <div class="space-y-3">
+                        <button onclick="showComingSoon()" class="social-btn">
+                            <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9.003 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009.003 18z"/><path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957A8.997 8.997 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9.003 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.464.891 11.428 0 9.002 0A8.997 8.997 0 00.957 4.958L3.964 7.29c.708-2.127 2.692-3.71 5.036-3.71z"/></svg>
+                            Continue with Google
+                        </button>
+                    </div>
+
+                    <p class="text-center mt-5">
+                        <button onclick="showForgotPassword()" class="text-xs font-semibold text-brand-orange hover:underline">Forgot your password?</button>
+                    </p>
+                </div>
+
+                <!-- Step 2: OTP -->
+                <div id="login-step-2" class="hidden">
+                    <div class="step-transition">
+                        <div class="text-center mb-6">
+                            <div class="w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center mx-auto mb-4">
+                                <span class="material-symbols-outlined text-3xl text-brand-orange">verified</span>
+                            </div>
+                            <h3 class="font-bold text-lg text-gray-900 mb-1">Verify your identity</h3>
+                            <p class="text-sm text-gray-500">We sent a 6-digit code to <span class="font-bold text-gray-700" id="otp-sent-to"></span></p>
+                        </div>
+                        <div class="flex gap-2.5 justify-center mb-5" id="otp-container">
+                            <input type="text" maxlength="1" class="otp-box" inputmode="numeric" autocomplete="one-time-code">
+                            <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+                            <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+                            <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+                            <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+                            <input type="text" maxlength="1" class="otp-box" inputmode="numeric">
+                        </div>
+                        <p class="text-center text-xs text-gray-400 mb-6">
+                            Demo OTP: <span class="font-bold text-brand-orange">123456</span>
+                        </p>
+                        <button onclick="verifyOTP()" id="verify-otp-btn" class="w-full bg-brand-orange text-white py-3.5 rounded-xl font-bold text-sm hover:brightness-110 active:scale-[0.98] transition-all shadow-sm mb-4">
+                            Verify & Continue
+                        </button>
+                        <div class="flex justify-between items-center">
+                            <button onclick="resetLogin()" class="text-xs font-bold text-gray-500 hover:text-gray-900">← Change</button>
+                            <button onclick="resendOTP()" id="resend-btn" class="text-xs font-bold text-brand-orange hover:underline" disabled>
+                                Resend in <span id="resend-timer">30</span>s
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Forgot Password Step -->
+                <div id="login-step-forgot" class="hidden">
+                    <div class="step-transition">
+                        <div class="text-center mb-6">
+                            <div class="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center mx-auto mb-4">
+                                <span class="material-symbols-outlined text-3xl text-blue-600">lock_reset</span>
+                            </div>
+                            <h3 class="font-bold text-lg text-gray-900 mb-1">Reset your password</h3>
+                            <p class="text-sm text-gray-500">Enter your email and we'll send a reset link</p>
+                        </div>
+                        <div class="space-y-5">
+                            <input type="email" id="forgot-email" class="auth-input" placeholder="Your email address">
+                            <button onclick="handleForgotPassword()" class="w-full bg-brand-orange text-white py-3.5 rounded-xl font-bold text-sm hover:brightness-110 active:scale-[0.98] transition-all">
+                                Send Reset Link
+                            </button>
+                            <button onclick="resetLogin()" class="w-full text-xs font-bold text-gray-500 hover:text-gray-900 py-2">← Back to login</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIGNUP FORM -->
+            <div id="panel-signup" class="hidden">
+                <div class="step-transition">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Full Name</label>
+                            <input type="text" id="signup-name" class="auth-input" autocomplete="name">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Email Address</label>
+                            <input type="email" id="signup-email" class="auth-input" autocomplete="email">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Mobile Number</label>
+                            <input type="tel" id="signup-phone" class="auth-input" autocomplete="tel">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Password</label>
+                            <div class="relative">
+                                <input type="password" id="signup-password" class="auth-input pr-12" autocomplete="new-password" oninput="validatePassword()">
+                                <span class="password-toggle material-symbols-outlined text-xl" onclick="togglePasswordVisibility('signup-password')">visibility_off</span>
+                            </div>
+                            <div id="password-requirements" class="mt-3 text-[11px] font-medium text-gray-400 space-y-1.5 hidden transition-all duration-300">
+                                <div id="req-length" class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px]">radio_button_unchecked</span> At least 6 characters</div>
+                                <div id="req-alpha" class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px]">radio_button_unchecked</span> At least 1 letter</div>
+                                <div id="req-number" class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px]">radio_button_unchecked</span> At least 1 number</div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Confirm Password</label>
+                            <div class="relative">
+                                <input type="password" id="signup-confirm-password" class="auth-input pr-12" autocomplete="new-password">
+                                <span class="password-toggle material-symbols-outlined text-xl" onclick="togglePasswordVisibility('signup-confirm-password')">visibility_off</span>
+                            </div>
+                        </div>
+                        <button onclick="handleSignup()" class="w-full bg-brand-orange text-white py-3.5 rounded-xl font-bold text-sm hover:brightness-110 active:scale-[0.98] transition-all shadow-sm shadow-orange-200">
+                            Create Account
+                        </button>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="flex items-center gap-4 my-6">
+                        <div class="flex-1 h-px bg-gray-200"></div>
+                        <span class="text-xs font-bold text-gray-400 uppercase">or</span>
+                        <div class="flex-1 h-px bg-gray-200"></div>
+                    </div>
+
+                    <!-- Social Signup -->
+                    <div class="space-y-3">
+                        <button onclick="showComingSoon()" class="social-btn">
+                            <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9.003 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009.003 18z"/><path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957A8.997 8.997 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9.003 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.464.891 11.428 0 9.002 0A8.997 8.997 0 00.957 4.958L3.964 7.29c.708-2.127 2.692-3.71 5.036-3.71z"/></svg>
+                            Sign up with Google
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terms -->
+            <div class="mt-7 pt-5 border-t border-gray-100 text-center">
+                <p class="text-[11px] text-gray-400 leading-relaxed">By continuing, you agree to PauseHour's <a href="#" class="text-brand-orange hover:underline">Terms of Service</a> & <a href="#" class="text-brand-orange hover:underline">Privacy Policy</a>.</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Footer -->
+<global-footer></global-footer>
+<script src="../assets/js/shared/footer.js"></script>
+
+<!-- Coming Soon Toast -->
+<div id="coming-soon-toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-full text-sm font-semibold shadow-xl z-50 opacity-0 pointer-events-none transition-all duration-300 transform translate-y-4">
+    <span class="material-symbols-outlined text-brand-orange text-sm mr-1.5 align-middle">rocket_launch</span> Coming soon!
+</div>
+
+<script>
+    // ---- Tab Switching ----
+    function switchTab(tab) {
+        document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+        document.getElementById('tab-signup').classList.toggle('active', tab === 'signup');
+        document.getElementById('panel-login').classList.toggle('hidden', tab !== 'login');
+        document.getElementById('panel-signup').classList.toggle('hidden', tab !== 'signup');
+        resetLogin();
+    }
+
+    // URL param: ?tab=signup
+    const urlTab = new URLSearchParams(window.location.search).get('tab');
+    if (urlTab === 'signup') switchTab('signup');
+
+    // ---- Login Flow ----
+    let resendInterval = null;
+
+    function handleLoginContinue() {
+        const val = document.getElementById('login-identifier').value.trim();
+        if (!val) { document.getElementById('login-identifier').focus(); return; }
+
+        document.getElementById('otp-sent-to').textContent = val;
+        document.getElementById('login-step-1').classList.add('hidden');
+        document.getElementById('login-step-2').classList.remove('hidden');
+        document.getElementById('login-step-forgot').classList.add('hidden');
+
+        // Focus first OTP box
+        document.querySelector('.otp-box').focus();
+
+        // Start resend timer
+        startResendTimer();
+    }
+
+    function startResendTimer() {
+        let seconds = 30;
+        const timerEl = document.getElementById('resend-timer');
+        const btn = document.getElementById('resend-btn');
+        btn.disabled = true;
+        btn.innerHTML = `Resend in <span id="resend-timer">${seconds}</span>s`;
+
+        if (resendInterval) clearInterval(resendInterval);
+        resendInterval = setInterval(() => {
+            seconds--;
+            const t = document.getElementById('resend-timer');
+            if (t) t.textContent = seconds;
+            if (seconds <= 0) {
+                clearInterval(resendInterval);
+                btn.disabled = false;
+                btn.innerHTML = 'Resend Code';
+            }
+        }, 1000);
+    }
+
+    function resendOTP() {
+        startResendTimer();
+        // Clear OTP boxes
+        document.querySelectorAll('.otp-box').forEach(b => b.value = '');
+        document.querySelector('.otp-box').focus();
+    }
+
+    function verifyOTP() {
+        const boxes = document.querySelectorAll('.otp-box');
+        const otp = Array.from(boxes).map(b => b.value).join('');
+        
+        // Accept any 6-digit input for demo
+        if (otp.length < 6) {
+            boxes[otp.length]?.focus();
+            return;
+        }
+
+        const identifier = document.getElementById('login-identifier').value.trim();
+        if (identifier.includes('@')) {
+            localStorage.setItem('userEmail', identifier);
+        } else {
+            localStorage.setItem('userPhone', identifier);
+        }
+        localStorage.setItem('isLoggedIn', 'true');
+        if (!localStorage.getItem('userName')) {
+            localStorage.setItem('userName', identifier.split('@')[0] || 'User');
+        }
+
+        if (!localStorage.getItem('pausehour_bookings')) {
+            localStorage.setItem('pausehour_bookings', JSON.stringify([{
+                id: 'PH-8921',
+                title: 'The Azure Infinity Pool & Villa',
+                spaceName: 'The Azure Infinity Pool & Villa',
+                image: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&q=80&w=800',
+                location: 'Jubilee Hills, Hyderabad',
+                dates: 'Aug 10 - Aug 15, 2026',
+                guests: '2 Guests',
+                totalAmount: 6120,
+                price: 6120,
+                status: 'upcoming'
+            }]));
+        }
+
+        const redirect = new URLSearchParams(window.location.search).get('redirect') || '../index.html';
+        window.location.href = redirect;
+    }
+
+    function resetLogin() {
+        document.getElementById('login-step-1').classList.remove('hidden');
+        document.getElementById('login-step-2').classList.add('hidden');
+        document.getElementById('login-step-forgot').classList.add('hidden');
+        if (resendInterval) clearInterval(resendInterval);
+    }
+
+    // ---- OTP Auto-tab ----
+    document.querySelectorAll('.otp-box').forEach((input, idx, inputs) => {
+        input.addEventListener('input', (e) => {
+            const v = e.target.value;
+            if (v.length === 1 && idx < inputs.length - 1) inputs[idx + 1].focus();
+            if (v.length > 1) { e.target.value = v.charAt(v.length - 1); }
+        });
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !e.target.value && idx > 0) inputs[idx - 1].focus();
+        });
+        // Paste handler
+        input.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const data = (e.clipboardData || window.clipboardData).getData('text').trim();
+            const digits = data.replace(/\D/g, '').split('');
+            digits.forEach((d, i) => { if (inputs[idx + i]) inputs[idx + i].value = d; });
+            if (inputs[idx + digits.length - 1]) inputs[idx + digits.length - 1].focus();
+        });
+    });
+
+    // ---- Forgot Password ----
+    function showForgotPassword() {
+        document.getElementById('login-step-1').classList.add('hidden');
+        document.getElementById('login-step-2').classList.add('hidden');
+        document.getElementById('login-step-forgot').classList.remove('hidden');
+    }
+
+    function handleForgotPassword() {
+        const email = document.getElementById('forgot-email').value.trim();
+        if (!email) { document.getElementById('forgot-email').focus(); return; }
+
+        document.getElementById('login-step-forgot').innerHTML = `
+            <div class="step-transition text-center py-6">
+                <div class="w-14 h-14 rounded-2xl bg-emerald-50 flex items-center justify-center mx-auto mb-4">
+                    <span class="material-symbols-outlined text-3xl text-emerald-600">mark_email_read</span>
+                </div>
+                <h3 class="font-bold text-lg text-gray-900 mb-1">Check your inbox</h3>
+                <p class="text-sm text-gray-500 mb-6">We've sent a password reset link to<br><span class="font-bold text-gray-700">${email}</span></p>
+                <button onclick="resetLogin()" class="text-sm font-bold text-brand-orange hover:underline">← Back to login</button>
+            </div>
+        `;
+    }
+
+    // ---- Signup ----
+    function handleSignup() {
+        const name = document.getElementById('signup-name').value.trim();
+        const email = document.getElementById('signup-email').value.trim();
+        const phone = document.getElementById('signup-phone').value.trim();
+        const password = document.getElementById('signup-password').value;
+        const confirmPassword = document.getElementById('signup-confirm-password').value;
+
+        if (!name) { document.getElementById('signup-name').focus(); return; }
+        if (!email) { document.getElementById('signup-email').focus(); return; }
+        if (!phone) { document.getElementById('signup-phone').focus(); return; }
+        if (!password || !validatePassword()) { 
+            document.getElementById('signup-password').focus(); 
+            return; 
+        }
+        if (password !== confirmPassword) {
+            alert("Passwords do not match!");
+            document.getElementById('signup-confirm-password').focus();
+            return;
+        }
+
+        localStorage.setItem('userName', name);
+        localStorage.setItem('userEmail', email);
+        localStorage.setItem('userPhone', phone);
+        localStorage.setItem('isLoggedIn', 'true');
+
+        if (!localStorage.getItem('pausehour_bookings')) {
+            localStorage.setItem('pausehour_bookings', JSON.stringify([{
+                id: 'PH-8921',
+                title: 'The Azure Infinity Pool & Villa',
+                spaceName: 'The Azure Infinity Pool & Villa',
+                image: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&q=80&w=800',
+                location: 'Jubilee Hills, Hyderabad',
+                dates: 'Aug 10 - Aug 15, 2026',
+                guests: '2 Guests',
+                totalAmount: 6120,
+                price: 6120,
+                status: 'upcoming'
+            }]));
+        }
+
+        const redirect = new URLSearchParams(window.location.search).get('redirect') || '../index.html';
+        window.location.href = redirect;
+    }
+
+    // ---- Password Toggle ----
+    function togglePasswordVisibility(inputId = 'signup-password') {
+        const input = document.getElementById(inputId);
+        const icon = input.nextElementSibling;
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.textContent = 'visibility';
+        } else {
+            input.type = 'password';
+            icon.textContent = 'visibility_off';
+        }
+    }
+
+    // ---- Password Validation ----
+    function validatePassword() {
+        const pwd = document.getElementById('signup-password').value;
+        const reqs = document.getElementById('password-requirements');
+        
+        if (pwd.length > 0) {
+            reqs.classList.remove('hidden');
+        } else {
+            reqs.classList.add('hidden');
+        }
+
+        const lengthValid = pwd.length >= 6;
+        const alphaValid = /[a-zA-Z]/.test(pwd);
+        const numberValid = /[0-9]/.test(pwd);
+
+        const updateReq = (id, isValid) => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const icon = el.querySelector('span');
+            if (isValid) {
+                el.classList.add('text-green-600');
+                el.classList.remove('text-gray-400');
+                icon.textContent = 'check_circle';
+            } else {
+                el.classList.remove('text-green-600');
+                el.classList.add('text-gray-400');
+                icon.textContent = 'radio_button_unchecked';
+            }
+        };
+
+        updateReq('req-length', lengthValid);
+        updateReq('req-alpha', alphaValid);
+        updateReq('req-number', numberValid);
+        
+        return lengthValid && alphaValid && numberValid;
+    }
+
+    // ---- Coming Soon Toast ----
+    function showComingSoon() {
+        const toast = document.getElementById('coming-soon-toast');
+        toast.style.opacity = '1';
+        toast.style.transform = 'translateY(0) translateX(-50%)';
+        toast.style.pointerEvents = 'auto';
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(16px) translateX(-50%)';
+            toast.style.pointerEvents = 'none';
+        }, 2500);
+    }
+
+    // Enter key on identifier input
+    document.getElementById('login-identifier')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleLoginContinue();
+    });
+</script>
+</body>
+</html>

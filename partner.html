@@ -1,0 +1,3194 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Become a Host & Partner | PauseHour</title>
+<meta name="description" content="List your luxury villa, resort, penthouse, or unique space on PauseHour. Earn by hosting day-use stays and retreats.">
+<script>
+    // PauseHour Partner Routing & Authentication
+    (function() {
+        const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+        if (!isLoggedIn) {
+            window.location.replace('login.html?redirect=partner.html');
+            return;
+        }
+
+        const isPartner = !!localStorage.getItem('pausehour_partner_profile');
+        const params = new URLSearchParams(window.location.search);
+        const action = params.get('action');
+
+        if (isPartner && action !== 'new_listing') {
+            window.location.replace('host-dashboard.html');
+        }
+    })();
+</script>    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "brand-orange": "#F57C28",
+                        "brand-orange-hover": "#e06b1b",
+                        "brand-orange-light": "#fef4ec",
+                        "primary": "#0f3b40",
+                        "primary-hover": "#0a2b2f",
+                        "gold-accent": "#d4a373",
+                        "sand": "#f8f6f2",
+                        "sand-muted": "#f1ede6",
+                        "dark": "#121617",
+                        "on-surface": "#1a1a1a",
+                        "on-surface-muted": "#687076",
+                        "surface": "#ffffff",
+                        "outline-light": "#e8e5df"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "2xl": "1.25rem",
+                        "3xl": "1.75rem",
+                        "4xl": "2.25rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "container-max": "1280px",
+                        "margin-desktop": "80px",
+                        "margin-mobile": "20px"
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+                        "serif": ["Playfair Display", "Georgia", "serif"]
+                    },
+                    boxShadow: {
+                        "apple": "0 10px 30px -10px rgba(0, 0, 0, 0.08)",
+                        "apple-hover": "0 20px 40px -15px rgba(0, 0, 0, 0.12)",
+                        "glass": "0 20px 50px rgba(0, 0, 0, 0.18)",
+                        "orange-glow": "0 8px 25px -4px rgba(245, 124, 40, 0.3)"
+                    }
+                }
+            }
+        }
+    </script>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/global.css">
+
+<!-- Leaflet Map CSS & JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+    .selectable-card {
+        border: 1px solid rgba(229, 231, 235, 0.6);
+        border-radius: 20px;
+        padding: 16px 20px 20px;
+        background: #ffffff;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        position: relative;
+        min-height: 110px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .selectable-card:hover {
+        border-color: #F57C28;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+    }
+    .selectable-card.selected {
+        border-color: #F57C28 !important;
+        background-color: rgba(245, 124, 40, 0.04) !important;
+        box-shadow: 0 4px 16px rgba(245, 124, 40, 0.12) !important;
+    }
+    .selectable-card.selected .card-icon {
+        color: #F57C28 !important;
+    }
+    .selectable-card.selected .check-icon {
+        opacity: 1 !important;
+    }
+    .form-input-field {
+        width: 100%;
+        padding: 14px 16px;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #111827;
+        outline: none;
+        background: #ffffff;
+        transition: all 0.2s;
+    }
+    .form-input-field:focus {
+        border-color: #F57C28;
+        box-shadow: 0 0 0 3px rgba(245, 124, 40, 0.15);
+    }
+    .form-input-field.error {
+        border-color: #ef4444 !important;
+        background-color: #fef2f2 !important;
+    }
+    .step-card {
+        background: #ffffff;
+        border: 1px solid rgba(0,0,0,0.08);
+        border-radius: 28px;
+        padding: 36px;
+        box-shadow: 0 8px 30px rgba(0,0,0,0.04);
+    }
+    .counter-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 9999px;
+        border: 1.5px solid #d1d5db;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        font-weight: 700;
+        color: #374151;
+        background: #ffffff;
+        transition: all 0.2s;
+        cursor: pointer;
+    }
+    .counter-btn:hover:not(:disabled) {
+        border-color: #111827;
+        color: #111827;
+        transform: scale(1.08);
+    }
+    .counter-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+        border-color: #e5e7eb;
+    }
+    .custom-switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 28px;
+    }
+    .custom-switch input { opacity: 0; width: 0; height: 0; }
+    .custom-switch-slider {
+        position: absolute; cursor: pointer; inset: 0;
+        background-color: #d1d5db; transition: .3s; border-radius: 9999px;
+    }
+    .custom-switch-slider:before {
+        position: absolute; content: ""; height: 22px; width: 22px;
+        left: 3px; bottom: 3px; background-color: white;
+        transition: .3s; border-radius: 50%;
+    }
+    input:checked + .custom-switch-slider { background-color: #F57C28; }
+    input:checked + .custom-switch-slider:before { transform: translateX(22px); }
+    #leaflet-map {
+        width: 100%;
+        height: 340px;
+        border-radius: 20px;
+        z-index: 1;
+    }
+    .btn-continue:disabled {
+        opacity: 0.45;
+        cursor: not-allowed !important;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+</style>
+</head>
+<body class="bg-[#f8f6f2] text-gray-900 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+<!-- Top Fixed Wizard Header -->
+<header class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-6 md:px-10 py-3.5 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+            <a href="/" class="shrink-0 flex items-center transition-opacity hover:opacity-80">
+                <img src="assets/images/pausehour_logo.png" alt="PauseHour Logo" class="h-7 md:h-8 w-auto object-contain">
+            </a>
+
+            <nav class="hidden md:flex items-center gap-10">
+                <a class="text-gray-600 hover:text-gray-900 font-semibold text-sm transition-colors tracking-tight" href="pages/explore.html">Spaces</a>
+                <a class="text-gray-900 font-bold text-sm border-b-2 border-[#F57C28] pb-0.5 tracking-tight" href="partner.html">Partner</a>
+            </nav>
+
+            <div id="nav-auth-container" class="flex items-center gap-5 relative shrink-0">
+                <a href="pages/favourites.html" class="text-gray-600 hover:text-gray-900 transition-all p-1 hover:scale-110 shrink-0" title="Wishlist">
+                    <span class="material-symbols-outlined text-2xl">favorite</span>
+                </a>
+                <div class="relative shrink-0" id="ph-bell-wrapper">
+                    <button class="text-gray-600 hover:text-gray-900 transition-all p-1.5 rounded-full hover:bg-gray-100 block focus:outline-none cursor-pointer" title="Notifications" id="ph-bell-btn" onclick="toggleNotifDropdown()">
+                        <span class="material-symbols-outlined text-2xl">notifications</span>
+                    </button>
+                </div>
+                <div class="relative shrink-0" id="ph-profile-wrapper">
+                    <button onclick="toggleProfileDropdown()" class="w-10 h-10 rounded-full bg-gray-100 text-gray-700 border border-gray-200 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer focus:outline-none" id="ph-profile-btn" title="Profile">
+                        <span class="material-symbols-outlined text-xl">person</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Segmented Progress Bar for Wizard -->
+    <div class="w-full bg-gray-100 h-1.5 mt-2">
+        <div id="progress-bar-fill" class="bg-[#F57C28] h-full w-[5%] transition-all duration-500 ease-out"></div>
+    </div>
+</header>
+
+<!-- Main Wizard Body Container -->
+<main class="flex-1 pt-28 pb-32 px-4 sm:px-6 md:px-10 w-full flex flex-col items-center bg-[#fbfbf9]">
+    
+    <!-- Custom Animations for Hero -->
+    <style>
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-float-delayed { animation: float 6s ease-in-out infinite 2s; }
+        .animate-float-slow { animation: float 8s ease-in-out infinite 1s; }
+        
+        @keyframes blob {
+            0% { transform: translate(0px, 0px) scale(1); }
+            33% { transform: translate(30px, -40px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+            100% { transform: translate(0px, 0px) scale(1); }
+        }
+        .animate-blob { animation: blob 8s infinite; }
+        .animation-delay-2000 { animation-delay: 2s; }
+    </style>
+
+    <!-- STEP 1: Landing Introduction Page -->
+    <div id="step-1-container" class="w-full max-w-[1280px] mx-auto slide-in-up">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-8 items-center">
+            
+            <!-- Left: Text & CTA -->
+            <div class="space-y-8 max-w-xl mx-auto lg:mx-0 text-center lg:text-left z-10 relative">
+                <h1 class="font-sans text-5xl sm:text-6xl lg:text-7xl font-bold text-gray-900 leading-[1.1] tracking-tight">
+                    Partner with PauseHour
+                </h1>
+                <p class="text-lg sm:text-xl text-gray-500 font-medium leading-relaxed">
+                    Turn your villa, apartment, resort or homestay into a trusted destination for travellers across India. Start hosting with PauseHour and grow your earnings effortlessly.
+                </p>
+                <div class="pt-4 flex justify-center lg:justify-start">
+                    <button onclick="goToStep(2)" class="px-10 py-4 bg-[#F57C28] hover:bg-[#e06918] text-white font-semibold text-lg rounded-[16px] transition-all shadow-[0_8px_30px_rgb(245,124,40,0.3)] hover:shadow-[0_8px_30px_rgb(245,124,40,0.5)] active:scale-95 flex items-center gap-3">
+                        Become a Partner <span class="material-symbols-outlined text-xl">arrow_forward</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Floating Phone Mockup & Cards -->
+            <div class="relative w-full h-[550px] md:h-[650px] lg:h-[700px] flex items-center justify-center mt-10 lg:mt-0">
+                <!-- Abstract Background -->
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-40">
+                    <div class="w-72 md:w-96 h-72 md:h-96 bg-orange-100 rounded-full mix-blend-multiply filter blur-3xl animate-blob"></div>
+                    <div class="w-72 md:w-96 h-72 md:h-96 bg-yellow-100 rounded-full mix-blend-multiply filter blur-3xl animate-blob animation-delay-2000 absolute translate-x-10 translate-y-20"></div>
+                </div>
+
+                <!-- Phone Mockup container -->
+                <div class="relative z-10 w-[290px] md:w-[320px] h-[580px] md:h-[640px] bg-white rounded-[45px] shadow-2xl border-[8px] border-gray-900 overflow-hidden animate-float flex flex-col mx-auto">
+                    
+                    <!-- Dynamic Island / Notch -->
+                    <div class="absolute top-0 inset-x-0 h-6 flex justify-center z-50">
+                        <div class="w-24 h-6 bg-gray-900 rounded-b-2xl"></div>
+                    </div>
+
+                    <!-- App UI -->
+                    <div class="flex-1 bg-gray-50 pt-10 pb-6 px-5 flex flex-col gap-4 overflow-y-auto no-scrollbar relative">
+                        <!-- Header -->
+                        <div class="flex items-center justify-between mb-1">
+                            <div>
+                                <p class="text-[9px] font-bold text-gray-400 uppercase tracking-wider">Host Dashboard</p>
+                                <h2 class="text-lg font-bold text-gray-900">Good Morning, Mohan 👋</h2>
+                            </div>
+                            <div class="w-9 h-9 rounded-full bg-orange-50 text-[#F57C28] flex items-center justify-center border border-orange-100 shadow-sm shrink-0">
+                                <span class="material-symbols-outlined text-base">person</span>
+                            </div>
+                        </div>
+
+                        <!-- Main Stat -->
+                        <div class="bg-gradient-to-br from-gray-900 to-gray-800 rounded-3xl p-5 text-white shadow-xl relative overflow-hidden">
+                            <div class="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full blur-2xl -translate-y-1/2 translate-x-1/3"></div>
+                            <p class="text-gray-300 text-[11px] font-semibold mb-1">Today's Revenue</p>
+                            <h3 class="text-3xl font-bold mb-4 font-sans">₹8,400</h3>
+                            
+                            <div class="flex justify-between items-end border-t border-white/10 pt-3">
+                                <div>
+                                    <p class="text-gray-400 text-[9px] font-bold uppercase tracking-wider mb-0.5">This Month</p>
+                                    <p class="text-sm font-bold">₹1,20,000</p>
+                                </div>
+                                <div class="bg-white/10 px-2 py-1 rounded-full flex items-center gap-1 backdrop-blur-sm border border-white/10">
+                                    <span class="material-symbols-outlined text-[12px] text-green-400">trending_up</span>
+                                    <span class="text-[10px] font-bold text-white">+14%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stats Grid -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100/80">
+                                <div class="w-7 h-7 rounded-full bg-orange-50 flex items-center justify-center mb-2">
+                                    <span class="material-symbols-outlined text-[#F57C28] text-sm">event_available</span>
+                                </div>
+                                <p class="text-xl font-bold text-gray-900">92%</p>
+                                <p class="text-[9px] text-gray-400 font-bold uppercase tracking-wider mt-0.5">Occupancy</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100/80">
+                                <div class="w-7 h-7 rounded-full bg-blue-50 flex items-center justify-center mb-2">
+                                    <span class="material-symbols-outlined text-blue-500 text-sm">book_online</span>
+                                </div>
+                                <p class="text-xl font-bold text-gray-900">18</p>
+                                <p class="text-[9px] text-gray-400 font-bold uppercase tracking-wider mt-0.5">Bookings</p>
+                            </div>
+                        </div>
+
+                        <!-- Upcoming -->
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100/80">
+                            <div class="flex justify-between items-center mb-3">
+                                <p class="text-[10px] font-bold text-gray-900 uppercase tracking-wider">Upcoming Check-in</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-lg bg-gray-100 overflow-hidden shrink-0">
+                                    <img src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80&w=200" class="w-full h-full object-cover">
+                                </div>
+                                <div>
+                                    <p class="font-bold text-gray-900 text-[13px]">Villa Azure</p>
+                                    <p class="text-[11px] text-gray-500 flex items-center gap-1 mt-0.5"><span class="material-symbols-outlined text-[12px]">schedule</span> Today • 2 PM</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rating -->
+                        <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100/80 flex items-center justify-between">
+                            <div>
+                                <p class="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-0.5">Guest Rating</p>
+                                <div class="flex items-center gap-0.5">
+                                    <span class="text-[#F57C28] text-sm">★</span>
+                                    <span class="text-[#F57C28] text-sm">★</span>
+                                    <span class="text-[#F57C28] text-sm">★</span>
+                                    <span class="text-[#F57C28] text-sm">★</span>
+                                    <span class="text-[#F57C28] text-sm">★</span>
+                                </div>
+                            </div>
+                            <p class="text-xl font-bold text-gray-900">4.98</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Floating Cards -->
+                <!-- Top Left -->
+                <div class="absolute top-10 md:top-24 left-0 md:left-4 lg:-left-6 z-20 bg-white/95 backdrop-blur-md p-3.5 md:p-4 rounded-2xl shadow-[0_20px_40px_rgb(0,0,0,0.08)] border border-gray-100 flex items-center gap-3 animate-float-delayed">
+                    <div class="w-9 h-9 rounded-full bg-green-50 flex items-center justify-center text-lg">💰</div>
+                    <div>
+                        <p class="font-bold text-gray-900 text-sm">₹1,20,000</p>
+                        <p class="text-[10px] text-gray-500 font-medium">Earned this month</p>
+                    </div>
+                </div>
+
+                <!-- Bottom Left -->
+                <div class="absolute bottom-20 md:bottom-28 left-2 md:left-8 lg:-left-4 z-20 bg-white/95 backdrop-blur-md p-3.5 md:p-4 rounded-2xl shadow-[0_20px_40px_rgb(0,0,0,0.08)] border border-gray-100 flex items-center gap-3 animate-float-slow">
+                    <div class="w-9 h-9 rounded-full bg-orange-50 flex items-center justify-center text-lg">⭐</div>
+                    <div>
+                        <p class="font-bold text-gray-900 text-sm">4.98 Rating</p>
+                        <p class="text-[10px] text-gray-500 font-medium">Loved by guests</p>
+                    </div>
+                </div>
+
+                <!-- Top Right -->
+                <div class="absolute top-36 md:top-48 right-0 md:right-8 lg:-right-4 z-20 bg-white/95 backdrop-blur-md p-3.5 md:p-4 rounded-2xl shadow-[0_20px_40px_rgb(0,0,0,0.08)] border border-gray-100 flex items-center gap-3 animate-float-slow hidden sm:flex">
+                    <div class="w-9 h-9 rounded-full bg-blue-50 flex items-center justify-center text-lg">📅</div>
+                    <div>
+                        <p class="font-bold text-gray-900 text-sm">18 Bookings</p>
+                        <p class="text-[10px] text-gray-500 font-medium">This month</p>
+                    </div>
+                </div>
+
+                <!-- Bottom Right -->
+                <div class="absolute bottom-6 md:bottom-12 right-4 md:right-16 lg:right-0 z-20 bg-white/95 backdrop-blur-md p-3.5 md:p-4 rounded-2xl shadow-[0_20px_40px_rgb(0,0,0,0.08)] border border-gray-100 flex items-center gap-3 animate-float-delayed">
+                    <div class="w-9 h-9 rounded-full bg-purple-50 flex items-center justify-center text-lg">📈</div>
+                    <div>
+                        <p class="font-bold text-gray-900 text-sm">92% Occupancy</p>
+                        <p class="text-[10px] text-gray-500 font-medium">High demand</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- STEP 2: Host Details Form -->
+    <div id="step-2-container" class="w-full max-w-[840px] mx-auto hidden slide-in-up pb-10 mt-4">
+
+        <div class="mb-12 text-center sm:text-left">
+            <h1 class="font-sans text-4xl md:text-[42px] font-bold text-gray-900 mb-3 tracking-tight">Tell us about yourself</h1>
+            <p class="text-base text-gray-500 font-medium">We need a few details to set up your verified host account.</p>
+        </div>
+
+        <form id="host-info-form" onsubmit="event.preventDefault();" class="space-y-8">
+            
+            <!-- SECTION 1: Personal Information -->
+            <div class="bg-white p-6 sm:p-8 rounded-[20px] shadow-[0_4px_24px_rgba(0,0,0,0.02)] border border-gray-100/50">
+                <h3 class="font-medium text-lg text-gray-900 flex items-center gap-2 mb-6">
+                    <span class="material-symbols-outlined text-[#F57C28] font-light">person</span> Personal Information
+                </h3>
+                
+                <div class="space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-gray-400 tracking-wider mb-2">First Name *</label>
+                            <input type="text" id="host-first-name" required placeholder="John" class="form-input-field" oninput="onInputChanged()">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-gray-400 tracking-wider mb-2">Last Name *</label>
+                            <input type="text" id="host-last-name" required placeholder="Doe" class="form-input-field" oninput="onInputChanged()">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-gray-400 tracking-wider mb-2">Email Address *</label>
+                            <input type="email" id="host-email" required placeholder="john@example.com" class="form-input-field" oninput="onInputChanged()">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-gray-400 tracking-wider mb-2">Mobile Number *</label>
+                            <input type="tel" id="host-phone" required placeholder="+91 98765 43210" class="form-input-field" oninput="this.value = this.value.replace(/[^0-9+ ]/g, ''); onInputChanged();">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-gray-400 tracking-wider mb-2">Alt Number</label>
+                            <input type="tel" id="host-alt-phone" placeholder="Optional" class="form-input-field" oninput="this.value = this.value.replace(/[^0-9+ ]/g, ''); onInputChanged();">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-gray-400 tracking-wider mb-2">Date of Birth *</label>
+                            <input type="date" id="host-dob" required class="form-input-field" onchange="onInputChanged()">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-gray-400 tracking-wider mb-2">Gender *</label>
+                            <select id="host-gender" required class="form-input-field" onchange="onInputChanged()">
+                                <option value="">Select</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                                <option value="non_binary">Non-Binary</option>
+                                <option value="prefer_not">Prefer not to say</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-gray-400 tracking-wider mb-2">Nationality *</label>
+                            <select id="host-nationality" required class="form-input-field" onchange="onInputChanged()">
+                                <option value="Indian" selected>Indian</option>
+                                <option value="NRI">NRI</option>
+                                <option value="Foreign National">Foreign National</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase text-gray-400 tracking-wider mb-2">Preferred Language *</label>
+                            <select id="host-language" required class="form-input-field" onchange="onInputChanged()">
+                                <option value="English" selected>English</option>
+                                <option value="Hindi">Hindi</option>
+                                <option value="Telugu">Telugu</option>
+                                <option value="Tamil">Tamil</option>
+                                <option value="Marathi">Marathi</option>
+                                <option value="Bengali">Bengali</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: Government ID -->
+            <div class="bg-white p-6 sm:p-8 rounded-[20px] shadow-[0_4px_24px_rgba(0,0,0,0.02)] border border-gray-100/50">
+                <h3 class="font-medium text-lg text-gray-900 flex items-center gap-2 mb-6">
+                    <span class="material-symbols-outlined text-[#F57C28] font-light">badge</span> Government ID Verification
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-gray-400 tracking-wider mb-2">ID Type *</label>
+                        <select id="host-id-type" required class="form-input-field" onchange="onInputChanged()">
+                            <option value="Aadhaar" selected>Aadhaar Card</option>
+                            <option value="Passport">Passport</option>
+                            <option value="Driving License">Driving License</option>
+                            <option value="PAN">PAN Card</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-gray-400 tracking-wider mb-2">ID Number *</label>
+                        <input type="text" id="host-id-number" required placeholder="Enter ID Number" class="form-input-field" oninput="onInputChanged()">
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: Emergency Contact -->
+            <div class="bg-white p-6 sm:p-8 rounded-[20px] shadow-[0_4px_24px_rgba(0,0,0,0.02)] border border-gray-100/50">
+                <h3 class="font-medium text-lg text-gray-900 flex items-center gap-2 mb-6">
+                    <span class="material-symbols-outlined text-[#F57C28] font-light">contact_emergency</span> Emergency Contact
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-gray-400 tracking-wider mb-2">Contact Name *</label>
+                        <input type="text" id="host-emergency-name" required placeholder="Full Name" class="form-input-field" oninput="onInputChanged()">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-gray-400 tracking-wider mb-2">Contact Phone *</label>
+                        <input type="tel" id="host-emergency-phone" required placeholder="+91 98765 00000" class="form-input-field" oninput="this.value = this.value.replace(/[^0-9+ ]/g, ''); onInputChanged();">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase text-gray-400 tracking-wider mb-2">Relationship *</label>
+                        <select id="host-emergency-relation" required class="form-input-field" onchange="onInputChanged()">
+                            <option value="Spouse" selected>Spouse</option>
+                            <option value="Parent">Parent</option>
+                            <option value="Sibling">Sibling</option>
+                            <option value="Friend">Friend</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Terms & Continue -->
+            <div class="bg-white p-6 sm:p-8 rounded-[20px] shadow-[0_4px_24px_rgba(0,0,0,0.02)] border border-gray-100/50">
+                <div class="flex items-start gap-3 mb-8">
+                    <div class="relative flex items-start pt-0.5">
+                        <input type="checkbox" id="host-terms" required class="peer appearance-none w-5 h-5 border border-gray-300 rounded focus:ring-2 focus:ring-[#F57C28]/20 focus:outline-none checked:bg-[#F57C28] checked:border-[#F57C28] cursor-pointer transition-all" onchange="onInputChanged()">
+                        <span class="material-symbols-outlined absolute left-0.5 top-[3px] text-white text-[16px] pointer-events-none opacity-0 peer-checked:opacity-100 transition-opacity">check</span>
+                    </div>
+                    <label for="host-terms" class="text-sm text-gray-600 cursor-pointer select-none leading-relaxed">
+                        I agree to the <a href="#" class="text-[#F57C28] font-semibold hover:underline">PauseHour Partner Terms</a> & <a href="#" class="text-[#F57C28] font-semibold hover:underline">Host Protection Guarantee</a>.
+                    </label>
+                </div>
+
+                </div>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- STEP 3: Property Type Grid Selection -->
+    <div id="step-3-container" class="w-full max-w-[1040px] mx-auto hidden slide-in-up pb-12 mt-6">
+        
+        <div class="mb-14 text-center sm:text-left">
+            <h1 class="font-sans text-4xl md:text-[42px] font-bold text-gray-900 mb-4 tracking-tight">What type of property are you listing?</h1>
+            <p class="text-base text-gray-500 font-medium">Choose the option that best matches your space.</p>
+        </div>
+
+        <div id="property-type-grid"></div>
+    </div>
+
+    <!-- STEP 4: Place Type -->
+    <div id="step-4-container" class="w-full max-w-[1040px] mx-auto hidden slide-in-up pb-12 mt-6">
+        
+        <div class="mb-14 text-center sm:text-left">
+            <h1 class="font-sans text-4xl md:text-[42px] font-bold text-gray-900 mb-4 tracking-tight">What type of place will guests have?</h1>
+            <p class="text-base text-gray-500 font-medium">Choose the privacy level offered to guests.</p>
+        </div>
+
+        <div id="place-type-grid"></div>
+    </div>
+
+    <!-- STEP 5: Property Location & Interactive Map -->
+    <div id="step-5-container" class="w-full max-w-[840px] mx-auto hidden slide-in-up pb-12 mt-6">
+        <div class="mb-14 text-center sm:text-left">
+            <h1 class="font-sans text-4xl md:text-[42px] font-bold text-gray-900 mb-4 tracking-tight">Where's your place located?</h1>
+            <p class="text-base text-gray-500 font-medium">Your address is only shared with guests after their booking is confirmed.</p>
+        </div>
+
+        <div class="space-y-6 max-w-[720px] mx-auto sm:mx-0">
+            <!-- Search Address & Live Suggestions -->
+            <div class="relative">
+                <label class="block text-xs font-bold uppercase text-gray-600 mb-2">Search Address</label>
+                <div class="relative group">
+                    <span class="material-symbols-outlined absolute left-4 top-[14px] text-gray-400 group-focus-within:text-[#F57C28] transition-colors">location_on</span>
+                    <input type="text" id="loc-search-input" placeholder="Search address, landmark, or area..." class="w-full bg-white border border-gray-200 rounded-xl py-3.5 pl-12 pr-4 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#F57C28]/20 focus:border-[#F57C28] transition-all shadow-sm" oninput="handleLiveAddressSearch(this.value)">
+                </div>
+                
+                <!-- Live Suggestions Dropdown -->
+                <div id="address-suggestions" class="absolute z-50 w-full bg-white border border-gray-200 rounded-xl mt-2 shadow-xl hidden flex-col overflow-hidden max-h-64 overflow-y-auto"></div>
+
+                <!-- Use Current Location -->
+                <button type="button" onclick="useCurrentLocation()" class="mt-3 flex items-center gap-1.5 text-[13px] font-semibold text-[#F57C28] hover:text-[#d9681b] transition-colors">
+                    <span class="material-symbols-outlined text-base">my_location</span> Use Current Location
+                </button>
+            </div>
+
+            <!-- Map -->
+            <div class="space-y-2 relative">
+                <div id="leaflet-map" class="w-full h-[260px] rounded-2xl border border-gray-200 shadow-inner overflow-hidden z-0"></div>
+                <div class="flex justify-between items-center px-1">
+                    <span class="text-[11px] font-bold text-gray-500 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[14px]">touch_app</span> Drag pin to adjust exact location
+                    </span>
+                    <span class="text-[11px] font-semibold text-gray-400" id="geo-lat-lng">17.3850° N, 78.4867° E</span>
+                </div>
+            </div>
+
+            <!-- Address Preview -->
+            <div id="address-preview" class="p-4 bg-[rgba(245,124,40,0.04)] border border-[#F57C28]/20 rounded-xl hidden transition-all duration-300">
+                <span class="text-[10px] font-bold text-[#F57C28] uppercase tracking-wider block mb-1">Selected Address</span>
+                <p class="text-[13px] text-gray-900 font-semibold leading-relaxed" id="address-preview-text"></p>
+            </div>
+
+            <!-- Form Fields -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-600 mb-2">Street Address *</label>
+                    <input type="text" id="loc-street" required placeholder="Plot No. 42, Jubilee Hills" class="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#F57C28]/20 focus:border-[#F57C28] transition-all" oninput="validateLocationFields()">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-600 mb-2">Apt / Suite / Bldg (Optional)</label>
+                    <input type="text" id="loc-apt" placeholder="Villa 4, Phase 3" class="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#F57C28]/20 focus:border-[#F57C28] transition-all" oninput="validateLocationFields()">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-600 mb-2">City *</label>
+                    <input type="text" id="loc-city" required placeholder="Hyderabad" class="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#F57C28]/20 focus:border-[#F57C28] transition-all" oninput="validateLocationFields()">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-600 mb-2">State *</label>
+                    <input type="text" id="loc-state" required placeholder="Telangana" class="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#F57C28]/20 focus:border-[#F57C28] transition-all" oninput="validateLocationFields()">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-600 mb-2">PIN Code *</label>
+                    <input type="text" id="loc-pincode" required placeholder="500033" maxlength="6" pattern="[0-9]{6}" class="w-full bg-white border border-gray-200 rounded-xl py-3 px-4 text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#F57C28]/20 focus:border-[#F57C28] transition-all" oninput="validateLocationFields()">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 6: Guest Location Visibility -->
+    <div id="step-6-container" class="w-full max-w-[840px] mx-auto hidden slide-in-up pb-12 mt-6">
+        <div class="mb-14 text-center sm:text-left">
+            <h1 class="font-sans text-4xl md:text-[42px] font-bold text-gray-900 mb-4 tracking-tight">Choose how guests see your location on a map</h1>
+            <p class="text-base text-gray-500 font-medium">You control how specific your location appears on public search maps.</p>
+        </div>
+
+        <div class="space-y-8 max-w-[720px] mx-auto sm:mx-0">
+            <!-- Settings Card -->
+            <div id="precise-location-card" class="p-6 bg-white rounded-[18px] border border-gray-200 shadow-sm transition-all duration-300 hover:shadow-md">
+                <div class="flex justify-between items-start sm:items-center">
+                    <div class="pr-6">
+                        <h3 class="font-bold text-lg text-gray-900 mb-1.5">Show precise location</h3>
+                        <p class="text-[13px] text-gray-500 leading-relaxed" id="precise-toggle-label">When OFF, guests only see an approximate area until booking is confirmed.</p>
+                    </div>
+                    <label class="custom-switch shrink-0 mt-1 sm:mt-0">
+                        <input type="checkbox" id="precise-loc-toggle" onchange="togglePreciseLocation(this.checked)">
+                        <span class="custom-switch-slider"></span>
+                    </label>
+                </div>
+                <!-- Trust Message -->
+                <div class="mt-5 pt-4 border-t border-gray-100">
+                    <p class="text-[11px] font-bold text-gray-400 uppercase tracking-wide flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-[14px]">lock</span> Your exact address is never publicly displayed before a confirmed booking.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Map Preview Area -->
+            <div class="relative rounded-[18px] overflow-hidden border border-gray-200 bg-gray-100 p-0 text-center h-[340px] flex flex-col items-center justify-center transition-all duration-500 group shadow-inner">
+                <!-- Blurred Map Background using standard CartoDB Light map tile for aesthetic -->
+                <div id="preview-map-bg" class="absolute inset-0 bg-repeat bg-center transition-all duration-700 ease-in-out opacity-60" style="background-image: url('https://cartodb-basemaps-a.global.ssl.fastly.net/light_all/13/5887/3610.png'); background-color: #f3f4f6; filter: blur(2px); transform: scale(1.05);"></div>
+                
+                <!-- Map Overlay -->
+                <div class="absolute inset-0 bg-white/30 transition-all duration-500"></div>
+
+                <!-- Radius / Pin Animation -->
+                <div class="relative z-10 flex flex-col items-center justify-center mt-[-20px]">
+                    <div id="preview-radius-wrapper" class="relative flex items-center justify-center">
+                        <div id="preview-radius-circle" class="w-56 h-56 rounded-full border-2 border-dashed border-[#F57C28] bg-[#F57C28]/10 flex items-center justify-center transition-all duration-700 ease-[cubic-bezier(0.34,1.56,0.64,1)] shadow-[0_0_40px_rgba(245,124,40,0.1)]">
+                            <div id="preview-pin" class="w-[34px] h-[34px] rounded-full bg-[#F57C28] text-white flex items-center justify-center shadow-[0_4px_12px_rgba(245,124,40,0.4)] transition-all duration-500">
+                                <span class="material-symbols-outlined text-[18px]">home</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Caption -->
+                <div class="absolute bottom-6 left-0 right-0 flex justify-center z-20">
+                    <div class="bg-white/95 backdrop-blur-md px-5 py-2.5 rounded-full shadow-[0_4px_16px_rgba(0,0,0,0.06)] border border-gray-100/50 transition-all duration-300">
+                        <p class="text-[12px] font-bold text-gray-700" id="map-visibility-caption">Showing approximate radius (General Neighborhood)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 7: Basic Property Counters -->
+    <div id="step-7-container" class="w-full max-w-[840px] mx-auto hidden pb-12 mt-6">
+        <div class="mb-14 text-center sm:text-left">
+            <h1 class="font-sans text-4xl md:text-[42px] font-bold text-gray-900 mb-4 tracking-tight">Share some basics about your place</h1>
+            <p class="text-base text-gray-500 font-medium">Set maximum guest capacity and sleeping arrangements.</p>
+        </div>
+
+        <div class="step-card bg-white p-6 sm:p-8 rounded-[18px] border border-gray-200 shadow-sm w-full mx-auto sm:mx-0">
+            <!-- Guests -->
+            <div class="flex items-center justify-between py-5 px-4 -mx-4 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors duration-200 group">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center border border-gray-100 group-hover:bg-white transition-colors duration-200">
+                        <span class="material-symbols-outlined text-gray-400 text-[22px]">group</span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-gray-900">Guests</h3>
+                        <p class="text-[13px] text-gray-400 mt-0.5">Maximum guests allowed</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button type="button" onclick="updateCounter('guests', -1)" id="btn-guests-minus" class="w-[36px] h-[36px] rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-[#F57C28] hover:text-[#F57C28] active:scale-90 transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:hover:text-gray-500 disabled:active:scale-100">
+                        <span class="material-symbols-outlined text-lg">remove</span>
+                    </button>
+                    <div class="w-6 text-center overflow-hidden">
+                        <span class="font-bold text-lg text-gray-900 inline-block transition-transform duration-150" id="count-guests">4</span>
+                    </div>
+                    <button type="button" onclick="updateCounter('guests', 1)" id="btn-guests-plus" class="w-[36px] h-[36px] rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-[#F57C28] hover:text-[#F57C28] active:scale-90 transition-all duration-200">
+                        <span class="material-symbols-outlined text-lg">add</span>
+                    </button>
+                </div>
+            </div>
+            
+            <hr class="border-gray-100 my-2">
+
+            <!-- Bedrooms -->
+            <div class="flex items-center justify-between py-5 px-4 -mx-4 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors duration-200 group">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center border border-gray-100 group-hover:bg-white transition-colors duration-200">
+                        <span class="material-symbols-outlined text-gray-400 text-[22px]">door_front</span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-gray-900">Bedrooms</h3>
+                        <p class="text-[13px] text-gray-400 mt-0.5">Private or dedicated bedrooms</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button type="button" onclick="updateCounter('bedrooms', -1)" id="btn-bedrooms-minus" class="w-[36px] h-[36px] rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-[#F57C28] hover:text-[#F57C28] active:scale-90 transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:hover:text-gray-500 disabled:active:scale-100">
+                        <span class="material-symbols-outlined text-lg">remove</span>
+                    </button>
+                    <div class="w-6 text-center overflow-hidden">
+                        <span class="font-bold text-lg text-gray-900 inline-block transition-transform duration-150" id="count-bedrooms">2</span>
+                    </div>
+                    <button type="button" onclick="updateCounter('bedrooms', 1)" id="btn-bedrooms-plus" class="w-[36px] h-[36px] rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-[#F57C28] hover:text-[#F57C28] active:scale-90 transition-all duration-200">
+                        <span class="material-symbols-outlined text-lg">add</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr class="border-gray-100 my-2">
+
+            <!-- Beds -->
+            <div class="flex items-center justify-between py-5 px-4 -mx-4 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors duration-200 group">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center border border-gray-100 group-hover:bg-white transition-colors duration-200">
+                        <span class="material-symbols-outlined text-gray-400 text-[22px]">bed</span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-gray-900">Beds</h3>
+                        <p class="text-[13px] text-gray-400 mt-0.5">Total sleeping beds</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button type="button" onclick="updateCounter('beds', -1)" id="btn-beds-minus" class="w-[36px] h-[36px] rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-[#F57C28] hover:text-[#F57C28] active:scale-90 transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:hover:text-gray-500 disabled:active:scale-100">
+                        <span class="material-symbols-outlined text-lg">remove</span>
+                    </button>
+                    <div class="w-6 text-center overflow-hidden">
+                        <span class="font-bold text-lg text-gray-900 inline-block transition-transform duration-150" id="count-beds">2</span>
+                    </div>
+                    <button type="button" onclick="updateCounter('beds', 1)" id="btn-beds-plus" class="w-[36px] h-[36px] rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-[#F57C28] hover:text-[#F57C28] active:scale-90 transition-all duration-200">
+                        <span class="material-symbols-outlined text-lg">add</span>
+                    </button>
+                </div>
+            </div>
+
+            <hr class="border-gray-100 my-2">
+
+            <!-- Bathrooms -->
+            <div class="flex items-center justify-between py-5 px-4 -mx-4 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors duration-200 group">
+                <div class="flex items-center gap-4">
+                    <div class="w-10 h-10 rounded-full bg-gray-50 flex items-center justify-center border border-gray-100 group-hover:bg-white transition-colors duration-200">
+                        <span class="material-symbols-outlined text-gray-400 text-[22px]">bathtub</span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-lg text-gray-900">Bathrooms</h3>
+                        <p class="text-[13px] text-gray-400 mt-0.5">Full and half bathrooms</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button type="button" onclick="updateCounter('bathrooms', -0.5)" id="btn-bathrooms-minus" class="w-[36px] h-[36px] rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-[#F57C28] hover:text-[#F57C28] active:scale-90 transition-all duration-200 disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:border-gray-300 disabled:hover:text-gray-500 disabled:active:scale-100">
+                        <span class="material-symbols-outlined text-lg">remove</span>
+                    </button>
+                    <div class="w-6 text-center overflow-hidden">
+                        <span class="font-bold text-lg text-gray-900 inline-block transition-transform duration-150" id="count-bathrooms">2</span>
+                    </div>
+                    <button type="button" onclick="updateCounter('bathrooms', 0.5)" id="btn-bathrooms-plus" class="w-[36px] h-[36px] rounded-full border border-gray-300 flex items-center justify-center text-gray-500 hover:border-[#F57C28] hover:text-[#F57C28] active:scale-90 transition-all duration-200">
+                        <span class="material-symbols-outlined text-lg">add</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 9: Amenities Selection -->
+    <div id="step-9-container" class="w-full max-w-[1040px] mx-auto hidden pb-12 mt-6">
+        <div class="mb-10 text-center sm:text-left flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+            <div>
+                <h1 class="font-sans text-4xl md:text-[42px] font-bold text-gray-900 mb-2 tracking-tight">Tell guests what your place has to offer</h1>
+                <p class="text-base text-gray-500 font-medium leading-relaxed">Select all amenities available at your space. <br class="hidden md:block"> <span class="text-[#F57C28]">Recommended: WiFi, Air Conditioning, Kitchen, Parking, Hot Water.</span></p>
+            </div>
+            <div class="shrink-0 bg-[#F57C28]/10 text-[#F57C28] border border-[#F57C28]/20 shadow-sm px-4 py-2.5 rounded-full font-extrabold text-sm transition-all" id="amenities-counter">
+                Selected: 0 Amenities
+            </div>
+        </div>
+
+        <div class="mb-10">
+            <div class="relative max-w-lg group">
+                <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-[#F57C28] transition-colors">search</span>
+                <input type="text" id="amenities-search" placeholder="Search amenities..." class="w-full pl-12 pr-4 py-4 bg-white border border-gray-200 rounded-[16px] focus:outline-none focus:ring-2 focus:ring-[#F57C28]/20 focus:border-[#F57C28] transition-all shadow-sm font-medium text-gray-900 placeholder:text-gray-400" onkeyup="filterAmenities(this.value)">
+            </div>
+        </div>
+
+        <div id="amenities-list-container" class="space-y-12">
+            <!-- Dynamically rendered by renderAmenities() -->
+        </div>
+
+        <div id="amenity-helper-text" class="hidden text-rose-500 font-bold text-sm text-right mt-8 flex justify-end items-center gap-1.5 animate-pulse">
+            <span class="material-symbols-outlined text-sm">info</span> Select at least one amenity to continue.
+        </div>
+    </div>
+
+    <!-- STEP 10: Photo Upload -->
+    <div id="step-10-container" class="w-full max-w-[1040px] mx-auto hidden slide-in-up">
+        <div class="mb-8 text-center sm:text-left">
+            <h1 class="font-sans text-3xl md:text-4xl font-bold text-gray-900 mb-2">Add some photos of your space</h1>
+            <p class="text-sm text-gray-500">You'll need at least 5 photos to get started. Photos are automatically compressed for high performance.</p>
+        </div>
+
+        <div class="step-card space-y-6">
+            <div 
+                id="photo-dropzone" 
+                onclick="document.getElementById('photo-file-input').click()"
+                ondragover="event.preventDefault(); this.classList.add('border-[#F57C28]', 'bg-orange-50/50');"
+                ondragleave="this.classList.remove('border-[#F57C28]', 'bg-orange-50/50');"
+                ondrop="handlePhotoDrop(event)"
+                class="border-2 border-dashed border-gray-300 hover:border-[#F57C28] rounded-3xl p-10 text-center cursor-pointer transition-all bg-gray-50/50 hover:bg-orange-50/30">
+                
+                <div class="w-16 h-16 rounded-full bg-white text-[#F57C28] flex items-center justify-center mx-auto shadow-md mb-4 border border-gray-200">
+                    <span class="material-symbols-outlined text-3xl">photo_camera</span>
+                </div>
+                
+                <h3 class="font-bold text-base text-gray-900 mb-1">Drag and drop your photos here</h3>
+                <p class="text-xs text-gray-500 mb-4">Upload from your device (PNG, JPG, WEBP, max 15MB each)</p>
+                
+                <button type="button" class="px-6 py-2.5 bg-gray-900 hover:bg-black text-white text-xs font-bold rounded-full transition-all">
+                    Browse Files
+                </button>
+
+                <input type="file" id="photo-file-input" multiple accept="image/*" class="hidden" onchange="handlePhotosSelected(event)">
+            </div>
+
+            <div id="upload-progress-container" class="hidden space-y-1">
+                <div class="flex justify-between text-xs font-bold text-gray-600">
+                    <span id="upload-status-text">Compressing & Uploading...</span>
+                    <span id="upload-progress-num">0%</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                    <div id="upload-progress-bar" class="bg-[#F57C28] h-full w-0 transition-all duration-300"></div>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="font-bold text-sm text-gray-900">Uploaded Photos (<span id="photo-count-label">0</span>/5 required)</h3>
+                    <span id="photo-requirement-badge" class="text-xs font-bold text-rose-500 bg-rose-50 px-3 py-1 rounded-full">Add 5 photos to continue</span>
+                </div>
+
+                <div id="photo-preview-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 11: Property Title -->
+    <div id="step-11-container" class="w-full max-w-[840px] mx-auto hidden pb-12 mt-6">
+        <div class="mb-12 text-center sm:text-left flex flex-col gap-2">
+            <h1 class="font-sans text-4xl md:text-[42px] font-bold text-gray-900 tracking-tight">Now, let's give your space a title</h1>
+            <p class="text-base text-gray-500 font-medium">Short titles work best. You can always change it later.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+            <!-- Left Column: Input and Suggestions -->
+            <div class="lg:col-span-7 space-y-8">
+                <div class="relative group">
+                    <input 
+                        type="text" 
+                        id="property-title-input" 
+                        maxlength="40" 
+                        placeholder="e.g. Luxury Villa with Private Pool" 
+                        class="w-full pl-5 pr-14 py-4 bg-white border border-gray-200 rounded-[16px] text-lg font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#F57C28]/20 focus:border-[#F57C28] transition-all shadow-sm placeholder:font-medium placeholder:text-gray-400 placeholder-shown:truncate"
+                        oninput="handleTitleInput(this.value)"
+                        onfocus="startTitlePlaceholderRotation()"
+                        onblur="stopTitlePlaceholderRotation()">
+                    
+                    <!-- Circular Progress Indicator -->
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center justify-center w-8 h-8">
+                        <svg class="w-full h-full transform -rotate-90" viewBox="0 0 36 36">
+                            <path class="text-gray-100" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path id="title-progress-ring" class="text-gray-300 transition-all duration-300 ease-out" stroke-dasharray="0, 100" stroke-width="3" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                        <span id="title-char-counter" class="absolute text-[9px] font-extrabold text-gray-400 transition-colors">0</span>
+                    </div>
+                </div>
+
+                <!-- Quality Indicator & Helper -->
+                <div class="flex items-center gap-3">
+                    <div id="title-strength-badge" class="px-3 py-1.5 rounded-md bg-gray-100 text-gray-500 text-xs font-bold transition-colors shadow-sm">
+                        Too Short
+                    </div>
+                    <p class="text-xs text-gray-500 font-medium leading-tight">Aim for <span class="font-bold">10-40 characters</span>.<br class="hidden sm:block"> Include property type, location, or standout feature.</p>
+                </div>
+
+                <!-- Smart Suggestions -->
+                <div class="space-y-3 pt-2">
+                    <h4 class="text-[11px] uppercase tracking-wider font-extrabold text-gray-400 flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px]">auto_awesome</span> Smart Suggestions</h4>
+                    <div id="title-suggestions-container" class="flex flex-wrap gap-2">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Live Preview -->
+            <div class="lg:col-span-5 hidden sm:block">
+                <div class="sticky top-6">
+                    <h4 class="text-[11px] uppercase tracking-wider font-extrabold text-gray-400 mb-3 flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px]">visibility</span> Live Guest Preview</h4>
+                    <div class="bg-white rounded-[18px] border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition-shadow group">
+                        <div class="aspect-[4/3] bg-gray-100 relative overflow-hidden">
+                            <img id="title-preview-image" src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&q=80&w=800" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" alt="Preview">
+                            <button class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 backdrop-blur flex items-center justify-center text-gray-900 shadow hover:scale-110 transition-transform"><span class="material-symbols-outlined text-[18px]">favorite</span></button>
+                        </div>
+                        <div class="p-4">
+                            <div class="flex justify-between items-start mb-1">
+                                <h3 id="title-live-preview" class="font-bold text-gray-400 text-[15px] truncate pr-4">Your Listing Title</h3>
+                                <div class="flex items-center gap-1 text-[13px] font-bold text-gray-900 shrink-0">
+                                    <span class="material-symbols-outlined text-[14px] text-gray-900 filled">star</span> New
+                                </div>
+                            </div>
+                            <p class="text-[14px] text-gray-500 mb-1 truncate" id="title-preview-location">Location pending...</p>
+                            <p class="text-[14px] text-gray-500 mb-2">Hosted by You</p>
+                            <p class="text-[14px] text-gray-900 font-bold">₹0 <span class="font-normal text-gray-500">night</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 12: Property Highlights -->
+    <div id="step-12-container" class="w-full max-w-[840px] mx-auto hidden slide-in-up">
+        <div class="mb-8 text-center sm:text-left">
+            <h1 class="font-sans text-3xl md:text-4xl font-bold text-gray-900 mb-2">Next, let's describe your space</h1>
+            <p class="text-sm text-gray-500">Choose up to 2 highlights that best describe the vibe of your space.</p>
+        </div>
+
+        <div class="step-card space-y-6">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-4" id="highlights-grid"></div>
+        </div>
+    </div>
+
+    <!-- STEP 13: Description -->
+    <div id="step-13-container" class="w-full max-w-[840px] mx-auto hidden slide-in-up">
+        <div class="mb-8 text-center sm:text-left">
+            <h1 class="font-sans text-3xl md:text-4xl font-bold text-gray-900 mb-2">Create your description</h1>
+            <p class="text-sm text-gray-500">Share what makes your property special, nearby attractions, and key features.</p>
+        </div>
+
+        <div class="step-card space-y-4">
+            <textarea 
+                id="property-desc-input" 
+                maxlength="500" 
+                rows="6" 
+                placeholder="Tell guests what makes your property special. Mention nearby attractions, ambience, amenities and who the space is perfect for." 
+                class="w-full p-4 border-2 border-gray-200 rounded-2xl text-sm font-semibold text-gray-900 focus:border-[#F57C28] focus:ring-4 focus:ring-orange-500/10 outline-none resize-none leading-relaxed"
+                oninput="handleDescInput(this.value)"></textarea>
+            <div class="flex justify-between items-center text-xs font-bold text-gray-400">
+                <span>Highlight key amenities & vibe</span>
+                <span id="desc-char-counter">0 / 500</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 14: Finish Setup Intro (REMOVED - Skipped in Flow) -->
+    
+    <!-- STEP 15: Booking Settings -->
+    <div id="step-15-container" class="w-full max-w-[840px] mx-auto hidden pb-12 mt-6">
+        <div class="mb-10 text-left flex flex-col gap-2">
+            <h1 class="font-sans text-4xl md:text-[42px] font-bold text-gray-900 tracking-tight">Choose booking settings</h1>
+            <p class="text-base text-gray-500 font-medium">Decide how guests can book your space.</p>
+        </div>
+
+        <div class="space-y-4">
+            <!-- Review Bookings -->
+            <div class="relative p-6 rounded-2xl border transition-all duration-200 flex items-start gap-5 cursor-pointer hover:-translate-y-[2px] hover:shadow-md bg-[rgba(245,124,40,0.06)] border-[#F57C28] shadow-[0_4px_16px_rgba(245,124,40,0.15)] scale-[1.02]" id="booking-mode-manual" onclick="selectBookingMode('manual')">
+                <span class="material-symbols-outlined text-[40px] transition-colors duration-200 text-[#F57C28]">fact_check</span>
+                <div class="space-y-1.5 flex-1 pr-6">
+                    <div class="flex items-center gap-3">
+                        <h3 class="font-bold text-[17px] text-gray-900">Review first 5 bookings</h3>
+                        <span class="text-[11px] font-extrabold text-[#F57C28] bg-orange-100 border border-orange-200 px-2.5 py-0.5 rounded-md uppercase tracking-wide">Recommended</span>
+                    </div>
+                    <p class="text-[14px] text-gray-500 font-medium leading-relaxed">Great for new hosts. Review booking requests before accepting.</p>
+                </div>
+                <div class="absolute top-6 right-6 w-5 h-5 rounded-full bg-[#F57C28] text-white flex items-center justify-center transition-all duration-200 opacity-100 scale-100 shadow-sm">
+                    <span class="material-symbols-outlined text-[14px] font-bold">check</span>
+                </div>
+            </div>
+
+            <!-- Instant Bookings -->
+            <div class="relative p-6 rounded-2xl border transition-all duration-200 flex items-start gap-5 cursor-pointer hover:-translate-y-[2px] hover:shadow-md bg-white border-gray-200 hover:border-gray-300" id="booking-mode-instant" onclick="selectBookingMode('instant')">
+                <span class="material-symbols-outlined text-[40px] transition-colors duration-200 text-gray-500">bolt</span>
+                <div class="space-y-1.5 flex-1 pr-6">
+                    <h3 class="font-bold text-[17px] text-gray-900">Instant Booking</h3>
+                    <p class="text-[14px] text-gray-500 font-medium leading-relaxed">Guests can book immediately without waiting for approval.<br>Best for experienced hosts.</p>
+                </div>
+                <div class="absolute top-6 right-6 w-5 h-5 rounded-full bg-[#F57C28] text-white flex items-center justify-center transition-all duration-200 opacity-0 scale-50 shadow-sm">
+                    <span class="material-symbols-outlined text-[14px] font-bold">check</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 16: Pricing -->
+    <div id="step-16-container" class="w-full max-w-[840px] mx-auto hidden pb-12 mt-6">
+        <div class="mb-10 text-left flex flex-col gap-2">
+            <h1 class="font-sans text-4xl md:text-[42px] font-bold text-gray-900 tracking-tight">Set your pricing</h1>
+            <p class="text-base text-gray-500 font-medium">You can adjust prices for weekends and seasonal events anytime.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+            <!-- Left Column: Inputs & Breakdown -->
+            <div class="lg:col-span-7 space-y-8">
+                
+                <div class="space-y-6">
+                    <div>
+                        <div class="flex justify-between items-end mb-2">
+                            <label class="block text-sm font-bold text-gray-900">Base Price</label>
+                            <span class="text-xs font-medium text-gray-500">Starting price guests will see.</span>
+                        </div>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-gray-900 text-lg">₹</span>
+                            <input type="number" id="price-base-input" value="3000" min="500" max="200000" class="w-full pl-9 pr-24 py-4 bg-white border border-gray-200 rounded-[16px] text-lg font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#F57C28]/20 focus:border-[#F57C28] transition-all shadow-sm" oninput="calculatePricePreview()">
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 font-medium text-gray-500 text-sm">per night / day</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between items-end mb-2">
+                            <label class="block text-sm font-bold text-gray-900">Weekend Price Increase</label>
+                            <span class="text-xs font-medium text-gray-500">Optional</span>
+                        </div>
+                        <div class="relative">
+                            <input type="number" id="price-weekend-input" value="2" min="0" max="100" class="w-full pl-4 pr-12 py-4 bg-white border border-gray-200 rounded-[16px] text-lg font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#F57C28]/20 focus:border-[#F57C28] transition-all shadow-sm" oninput="calculatePricePreview()">
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-gray-900 text-lg">%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 rounded-[20px] p-6 border border-gray-100">
+                    <h3 class="font-extrabold text-[12px] uppercase tracking-wider text-gray-500 mb-4 flex items-center gap-1.5"><span class="material-symbols-outlined text-[16px]">calendar_month</span> Price Preview</h3>
+                    
+                    <div class="grid grid-cols-3 gap-3">
+                        <!-- Weekdays -->
+                        <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm text-center flex flex-col justify-center transition-all hover:border-gray-300">
+                            <span class="text-[12px] font-bold text-gray-500 mb-1">Weekdays</span>
+                            <span class="text-[16px] font-extrabold text-gray-900" id="preview-weekday">₹3,000</span>
+                        </div>
+                        <!-- Friday -->
+                        <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm text-center flex flex-col justify-center transition-all hover:border-gray-300">
+                            <span class="text-[12px] font-bold text-gray-500 mb-1">Friday</span>
+                            <span class="text-[16px] font-extrabold text-[#F57C28]" id="preview-friday">₹3,060</span>
+                        </div>
+                        <!-- Saturday -->
+                        <div class="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm text-center flex flex-col justify-center transition-all hover:border-gray-300">
+                            <span class="text-[12px] font-bold text-gray-500 mb-1">Saturday</span>
+                            <span class="text-[16px] font-extrabold text-[#F57C28]" id="preview-saturday">₹3,060</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Earnings & Tips -->
+            <div class="lg:col-span-5 hidden sm:block">
+                <div class="sticky top-6 space-y-6">
+                    <!-- Estimated Earnings -->
+                    <div class="bg-white rounded-[18px] border border-gray-200 overflow-hidden shadow-sm p-6">
+                        <h4 class="text-[11px] uppercase tracking-wider font-extrabold text-gray-400 mb-4 flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px]">account_balance_wallet</span> Estimated Earnings</h4>
+                        
+                        <div class="space-y-4 mb-4">
+                            <div class="flex justify-between items-center text-[15px] font-medium text-gray-600">
+                                <span>Base Price</span>
+                                <span id="earnings-base">₹3,000</span>
+                            </div>
+                            <div class="flex justify-between items-center text-[15px] font-medium text-gray-600">
+                                <span>Platform Fee (3%)</span>
+                                <span class="text-rose-500" id="earnings-fee">-₹90</span>
+                            </div>
+                        </div>
+                        
+                        <div class="w-full h-[1px] bg-gray-100 mb-4"></div>
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-gray-900 text-[16px]">You Earn</span>
+                            <span class="font-extrabold text-emerald-600 text-[20px]" id="earnings-total">₹2,910</span>
+                        </div>
+                    </div>
+
+                    <!-- Tip -->
+                    <div class="bg-blue-50 border border-blue-100 rounded-[18px] p-5 flex items-start gap-3">
+                        <span class="material-symbols-outlined text-blue-500 text-[22px] shrink-0">lightbulb</span>
+                        <div>
+                            <h4 class="font-bold text-blue-900 text-[14px] mb-1">Tip</h4>
+                            <p class="text-[13px] text-blue-800 font-medium leading-relaxed">Properties with competitive pricing generally receive more bookings. You can update your pricing anytime.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 17: Discounts -->
+    <div id="step-17-container" class="w-full max-w-[1040px] mx-auto hidden pb-12 mt-6">
+        <div class="mb-10 text-left flex flex-col gap-2">
+            <h1 class="font-sans text-4xl md:text-[42px] font-bold text-gray-900 tracking-tight">Boost bookings with discounts</h1>
+            <p class="text-base text-gray-500 font-medium">Help your listing gain visibility and receive your first reviews faster.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+            <!-- Left Column: Strategy Cards -->
+            <div class="lg:col-span-8 space-y-10">
+                
+                <!-- Short-term Promotions -->
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-[14px] font-extrabold uppercase tracking-wider text-gray-400">Short-term Promotions</h2>
+                        <span class="text-[12px] font-bold text-[#F57C28] bg-orange-50 border border-orange-100 px-2.5 py-0.5 rounded-full">Select any</span>
+                    </div>
+                    <div class="space-y-4">
+                        
+                        <div class="relative p-6 rounded-2xl border-2 transition-all duration-200 cursor-pointer hover:-translate-y-[2px] hover:shadow-md bg-[rgba(245,124,40,0.06)] border-[#F57C28] shadow-[0_4px_16px_rgba(245,124,40,0.15)]" id="disc-card-newListing" onclick="toggleDiscountNew('newListing')">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <span class="font-extrabold text-3xl text-[#F57C28]">20%</span>
+                                    <span class="ml-2 text-[11px] font-extrabold text-[#F57C28] bg-orange-100 border border-orange-200 px-2.5 py-0.5 rounded-full uppercase tracking-wide">Recommended</span>
+                                </div>
+                            </div>
+                            <h3 class="font-bold text-[17px] text-gray-900 mb-1">New Listing Discount</h3>
+                            <p class="text-[14px] text-gray-500 font-medium leading-relaxed mb-4">Offer 20% off your first 3 bookings to attract early reviews.</p>
+                            
+                            <div class="bg-white/80 rounded-xl p-3 border border-orange-100">
+                                <p class="text-[12px] font-bold text-gray-700 flex items-center gap-1.5"><span class="material-symbols-outlined text-[#F57C28] text-[16px]">trending_up</span> Expected increase in bookings</p>
+                                <p class="text-[12px] font-bold text-gray-700 flex items-center gap-1.5 mt-1.5"><span class="material-symbols-outlined text-[#F57C28] text-[16px]">reviews</span> Gets reviews faster</p>
+                            </div>
+                            
+                            <div class="absolute top-5 right-5 w-6 h-6 rounded-full bg-[#F57C28] text-white flex items-center justify-center transition-all duration-200 opacity-100 scale-100 shadow-sm" id="disc-check-newListing">
+                                <span class="material-symbols-outlined text-[15px] font-bold">check</span>
+                            </div>
+                        </div>
+
+                        <div class="relative p-6 rounded-2xl border-2 transition-all duration-200 cursor-pointer hover:-translate-y-[2px] hover:shadow-md bg-white border-gray-200" id="disc-card-lastMinute" onclick="toggleDiscountNew('lastMinute')">
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="font-extrabold text-3xl text-gray-700">5%</span>
+                            </div>
+                            <h3 class="font-bold text-[17px] text-gray-900 mb-1">Last Minute Discount</h3>
+                            <p class="text-[14px] text-gray-500 font-medium leading-relaxed mb-4">Offer 5% off for bookings made within 48 hours of check-in.</p>
+                            
+                            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                                <p class="text-[12px] font-bold text-gray-600 flex items-center gap-1.5"><span class="material-symbols-outlined text-gray-400 text-[16px]">schedule</span> Fills empty dates quickly</p>
+                            </div>
+                            
+                            <div class="absolute top-5 right-5 w-6 h-6 rounded-full bg-[#F57C28] text-white flex items-center justify-center transition-all duration-200 opacity-0 scale-50 shadow-sm" id="disc-check-lastMinute">
+                                <span class="material-symbols-outlined text-[15px] font-bold">check</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Long-term Promotions -->
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-[14px] font-extrabold uppercase tracking-wider text-gray-400">Long-term Promotions</h2>
+                        <span class="text-[12px] font-bold text-[#F57C28] bg-orange-50 border border-orange-100 px-2.5 py-0.5 rounded-full">Select any</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        
+                        <div class="relative p-6 rounded-2xl border-2 transition-all duration-200 cursor-pointer hover:-translate-y-[2px] hover:shadow-md bg-white border-gray-200" id="disc-card-weekly" onclick="toggleDiscountNew('weekly')">
+                            <div class="flex justify-between items-start mb-3">
+                                <span class="font-extrabold text-3xl text-gray-700">10%</span>
+                            </div>
+                            <h3 class="font-bold text-[17px] text-gray-900 mb-1">Weekly Discount</h3>
+                            <p class="text-[14px] text-gray-500 font-medium leading-relaxed mb-4">10% off for stays of 7 nights or longer.</p>
+                            
+                            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                                <p class="text-[12px] font-bold text-gray-600 flex items-center gap-1.5"><span class="material-symbols-outlined text-gray-400 text-[16px]">calendar_week</span> Attracts vacationers</p>
+                            </div>
+                            
+                            <div class="absolute top-5 right-5 w-6 h-6 rounded-full bg-[#F57C28] text-white flex items-center justify-center transition-all duration-200 opacity-0 scale-50 shadow-sm" id="disc-check-weekly">
+                                <span class="material-symbols-outlined text-[15px] font-bold">check</span>
+                            </div>
+                        </div>
+
+                        <div class="relative p-6 rounded-2xl border-2 transition-all duration-200 cursor-pointer hover:-translate-y-[2px] hover:shadow-md bg-white border-gray-200" id="disc-card-monthly" onclick="toggleDiscountNew('monthly')">
+                            <div class="flex justify-between items-start mb-3">
+                                <div>
+                                    <span class="font-extrabold text-3xl text-gray-700">20%</span>
+                                    <span class="ml-2 text-[11px] font-extrabold text-gray-600 bg-gray-100 border border-gray-200 px-2.5 py-0.5 rounded-full uppercase tracking-wide">Popular</span>
+                                </div>
+                            </div>
+                            <h3 class="font-bold text-[17px] text-gray-900 mb-1">Monthly Discount</h3>
+                            <p class="text-[14px] text-gray-500 font-medium leading-relaxed mb-4">20% off for stays of 28 nights or longer.</p>
+                            
+                            <div class="bg-gray-50 rounded-xl p-3 border border-gray-100">
+                                <p class="text-[12px] font-bold text-gray-600 flex items-center gap-1.5"><span class="material-symbols-outlined text-gray-400 text-[16px]">work</span> Perfect for remote workers</p>
+                            </div>
+                            
+                            <div class="absolute top-5 right-5 w-6 h-6 rounded-full bg-[#F57C28] text-white flex items-center justify-center transition-all duration-200 opacity-0 scale-50 shadow-sm" id="disc-check-monthly">
+                                <span class="material-symbols-outlined text-[15px] font-bold">check</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Live Earnings -->
+            <div class="lg:col-span-4 hidden sm:block">
+                <div class="sticky top-6 space-y-6">
+                    <div class="bg-white rounded-[18px] border border-gray-200 overflow-hidden shadow-sm p-6">
+                        <h4 class="text-[11px] uppercase tracking-wider font-extrabold text-gray-400 mb-4 flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px]">insights</span> Live Preview</h4>
+                        
+                        <div class="space-y-4 mb-4">
+                            <div class="flex justify-between items-center text-[14px] font-medium text-gray-500">
+                                <span>Without Discount</span>
+                                <span class="line-through" id="disc-preview-base">₹3,000</span>
+                            </div>
+                            <div class="flex justify-between items-center text-[15px] font-bold text-gray-900">
+                                <span>With Discount</span>
+                                <span id="disc-preview-new">₹2,400</span>
+                            </div>
+                            <div class="flex justify-between items-center text-[14px] font-medium text-emerald-600">
+                                <span>Guests save</span>
+                                <span id="disc-preview-save">₹600</span>
+                            </div>
+                        </div>
+                        
+                        <div class="w-full h-[1px] bg-gray-100 mb-4"></div>
+                        
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-gray-900 text-[14px]">Expected visibility</span>
+                            <span class="font-extrabold text-[#F57C28] text-[14px] flex items-center gap-1" id="disc-preview-visibility"><span class="material-symbols-outlined text-[16px]">visibility</span> High</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 18: Safety Details -->
+    <div id="step-18-container" class="w-full max-w-[840px] mx-auto hidden pb-12 mt-6">
+        <div class="mb-10 text-left flex flex-col gap-2">
+            <h1 class="font-sans text-4xl md:text-[42px] font-bold text-gray-900 tracking-tight">Help guests feel safe</h1>
+            <p class="text-base text-gray-500 font-medium">Transparency builds trust. Let guests know about any monitoring or safety features at your property.</p>
+        </div>
+
+        <div class="space-y-8">
+            <!-- Toggles -->
+            <div class="space-y-4">
+                <label class="flex items-center justify-between p-6 bg-white rounded-[20px] border border-gray-200 cursor-pointer hover:border-gray-300 transition-all shadow-sm">
+                    <div class="flex items-start gap-4">
+                        <span class="material-symbols-outlined text-gray-400 text-[28px]">videocam</span>
+                        <div class="space-y-1">
+                            <span class="font-bold text-[16px] text-gray-900">Exterior Security Cameras</span>
+                            <p class="text-[13px] text-gray-500">Only outdoor or shared spaces.</p>
+                        </div>
+                    </div>
+                    <div class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="safety-cctv" class="sr-only peer" onchange="onInputChanged()">
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#F57C28]"></div>
+                    </div>
+                </label>
+
+                <label class="flex items-center justify-between p-6 bg-white rounded-[20px] border border-gray-200 cursor-pointer hover:border-gray-300 transition-all shadow-sm">
+                    <div class="flex items-start gap-4">
+                        <span class="material-symbols-outlined text-gray-400 text-[28px]">mic</span>
+                        <div class="space-y-1">
+                            <span class="font-bold text-[16px] text-gray-900">Noise Monitoring Device</span>
+                            <p class="text-[13px] text-gray-500">Measures noise levels but never records conversations.</p>
+                        </div>
+                    </div>
+                    <div class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="safety-noise" class="sr-only peer" onchange="onInputChanged()">
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#F57C28]"></div>
+                    </div>
+                </label>
+
+                <label class="flex items-center justify-between p-6 bg-white rounded-[20px] border border-gray-200 cursor-pointer hover:border-gray-300 transition-all shadow-sm">
+                    <div class="flex items-start gap-4">
+                        <span class="material-symbols-outlined text-gray-400 text-[28px]">shield</span>
+                        <div class="space-y-1">
+                            <span class="font-bold text-[16px] text-gray-900">Weapons</span>
+                            <p class="text-[13px] text-gray-500">Stored safely and legally on the property.</p>
+                        </div>
+                    </div>
+                    <div class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="safety-weapons" class="sr-only peer" onchange="onInputChanged()">
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#F57C28]"></div>
+                    </div>
+                </label>
+            </div>
+
+            <!-- Emergency Equipment -->
+            <div class="space-y-4">
+                <h3 class="font-bold text-[16px] text-gray-900">Emergency Equipment</h3>
+                <div class="flex flex-wrap gap-3">
+                    <button class="px-5 py-2.5 rounded-full border border-gray-300 text-[14px] font-bold text-gray-700 bg-white hover:border-[#F57C28] hover:text-[#F57C28] transition-all focus:outline-none safety-chip" onclick="toggleSafetyChip(this, 'Smoke Alarm')">Smoke Alarm</button>
+                    <button class="px-5 py-2.5 rounded-full border border-gray-300 text-[14px] font-bold text-gray-700 bg-white hover:border-[#F57C28] hover:text-[#F57C28] transition-all focus:outline-none safety-chip" onclick="toggleSafetyChip(this, 'Fire Extinguisher')">Fire Extinguisher</button>
+                    <button class="px-5 py-2.5 rounded-full border border-gray-300 text-[14px] font-bold text-gray-700 bg-white hover:border-[#F57C28] hover:text-[#F57C28] transition-all focus:outline-none safety-chip" onclick="toggleSafetyChip(this, 'First Aid Kit')">First Aid Kit</button>
+                    <button class="px-5 py-2.5 rounded-full border border-gray-300 text-[14px] font-bold text-gray-700 bg-white hover:border-[#F57C28] hover:text-[#F57C28] transition-all focus:outline-none safety-chip" onclick="toggleSafetyChip(this, 'Carbon Monoxide Alarm')">Carbon Monoxide Alarm</button>
+                </div>
+            </div>
+
+            <!-- House Safety Notes -->
+            <div class="space-y-4">
+                <h3 class="font-bold text-[16px] text-gray-900">House Safety Notes</h3>
+                <textarea id="safety-notes" rows="4" placeholder="Tell guests anything they should know about staying safely at your property (e.g. 'Pool has no fence, watch children closely')." class="w-full p-4 border border-gray-300 rounded-[16px] text-[14px] text-gray-900 focus:border-[#F57C28] focus:ring-4 focus:ring-orange-500/10 outline-none resize-none transition-all shadow-sm" oninput="onInputChanged()"></textarea>
+            </div>
+
+            <!-- Trust Information Banner -->
+            <div class="p-5 bg-[rgba(245,124,40,0.06)] rounded-[16px] border border-orange-100 flex items-start gap-3">
+                <span class="material-symbols-outlined text-[#F57C28] text-[22px] shrink-0">verified_user</span>
+                <p class="text-[13px] text-orange-900 font-medium leading-relaxed">Guests appreciate transparency. Listings with complete safety information generally receive higher trust and more bookings.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- STEP 19: Review Listing -->
+    <div id="step-19-container" class="w-full max-w-[1080px] mx-auto hidden pb-24 mt-4 slide-in-up">
+        <div class="mb-10 text-left flex items-center justify-between">
+            <div class="flex flex-col gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-emerald-500 text-[24px]">verified</span>
+                    <span class="font-bold text-[14px] uppercase tracking-wider text-emerald-600">Ready to Publish</span>
+                </div>
+                <h1 class="font-sans text-4xl md:text-[42px] font-bold text-gray-900 tracking-tight">Review your listing</h1>
+            </div>
+            <div class="hidden md:flex items-center gap-3">
+                <div class="w-12 h-12 rounded-full border border-gray-200 flex items-center justify-center text-[#F57C28] bg-white shadow-sm cursor-pointer hover:border-[#F57C28] transition-all"><span class="material-symbols-outlined">laptop_mac</span></div>
+                <div class="w-12 h-12 rounded-full border border-gray-200 flex items-center justify-center text-gray-400 bg-white shadow-sm cursor-pointer hover:border-[#F57C28] hover:text-[#F57C28] transition-all"><span class="material-symbols-outlined">tablet_mac</span></div>
+                <div class="w-12 h-12 rounded-full border border-gray-200 flex items-center justify-center text-gray-400 bg-white shadow-sm cursor-pointer hover:border-[#F57C28] hover:text-[#F57C28] transition-all"><span class="material-symbols-outlined">phone_iphone</span></div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start relative">
+            <!-- Left Column: Guest Preview (70%) -->
+            <div class="lg:col-span-8 space-y-10 relative">
+                
+                <!-- Photos Section -->
+                <div class="space-y-3 relative group">
+                    <div class="w-full h-[400px] bg-gray-100 rounded-[28px] overflow-hidden relative border border-gray-200 shadow-sm" id="rev-preview-hero">
+                        <img src="" class="w-full h-full object-cover hidden" id="rev-preview-hero-img">
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-gray-400" id="rev-preview-hero-empty">
+                            <span class="material-symbols-outlined text-[64px] mb-2">add_photo_alternate</span>
+                            <span class="font-bold text-[16px]">No photos uploaded</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-4 gap-3" id="rev-preview-thumbnails">
+                        <div class="aspect-square bg-gray-100 rounded-xl border border-gray-200"></div>
+                        <div class="aspect-square bg-gray-100 rounded-xl border border-gray-200"></div>
+                        <div class="aspect-square bg-gray-100 rounded-xl border border-gray-200"></div>
+                        <div class="aspect-square bg-gray-100 rounded-xl border border-gray-200"></div>
+                    </div>
+                    
+                    <button onclick="goToStep(10)" class="absolute top-4 right-4 w-10 h-10 bg-white/90 backdrop-blur rounded-full flex items-center justify-center shadow-md text-gray-700 hover:text-[#F57C28] transition-all opacity-0 group-hover:opacity-100 focus:outline-none" title="Edit Photos">
+                        <span class="material-symbols-outlined text-[20px]">edit</span>
+                    </button>
+                </div>
+
+                <!-- Header Details -->
+                <div class="border-b border-gray-200 pb-8 relative group">
+                    <h2 class="font-sans text-[32px] font-bold text-gray-900 leading-tight mb-2 pr-12" id="rev-preview-title">Property Title Here</h2>
+                    <p class="text-[16px] font-medium text-gray-600 mb-4 flex items-center gap-1.5"><span class="material-symbols-outlined text-[18px]">location_on</span> <span id="rev-preview-location">City, State</span></p>
+                    
+                    <div class="flex items-center gap-1.5 text-[15px] font-medium text-gray-700 flex-wrap">
+                        <span id="rev-preview-capacity">2 Guests</span>
+                        <span class="w-1 h-1 rounded-full bg-gray-400"></span>
+                        <span id="rev-preview-bedrooms">1 Bedroom</span>
+                        <span class="w-1 h-1 rounded-full bg-gray-400"></span>
+                        <span id="rev-preview-beds">1 Bed</span>
+                        <span class="w-1 h-1 rounded-full bg-gray-400"></span>
+                        <span id="rev-preview-baths">1 Bathroom</span>
+                    </div>
+
+                    <button onclick="goToStep(11)" class="absolute top-2 right-0 w-10 h-10 bg-white border border-gray-200 rounded-full flex items-center justify-center shadow-sm text-gray-600 hover:border-[#F57C28] hover:text-[#F57C28] transition-all opacity-0 group-hover:opacity-100 focus:outline-none" title="Edit Details">
+                        <span class="material-symbols-outlined text-[20px]">edit</span>
+                    </button>
+                </div>
+
+                <!-- Highlights -->
+                <div class="border-b border-gray-200 pb-8 relative group">
+                    <div class="flex flex-col gap-6" id="rev-preview-highlights">
+                        <!-- Filled dynamically -->
+                    </div>
+                    
+                    <button onclick="goToStep(12)" class="absolute top-2 right-0 w-10 h-10 bg-white border border-gray-200 rounded-full flex items-center justify-center shadow-sm text-gray-600 hover:border-[#F57C28] hover:text-[#F57C28] transition-all opacity-0 group-hover:opacity-100 focus:outline-none" title="Edit Highlights">
+                        <span class="material-symbols-outlined text-[20px]">edit</span>
+                    </button>
+                </div>
+
+                <!-- Description -->
+                <div class="border-b border-gray-200 pb-8 relative group">
+                    <h3 class="font-bold text-[22px] text-gray-900 mb-4">About this space</h3>
+                    <p class="text-[16px] text-gray-600 leading-relaxed whitespace-pre-wrap" id="rev-preview-desc">Property description goes here.</p>
+                    
+                    <button onclick="goToStep(13)" class="absolute top-2 right-0 w-10 h-10 bg-white border border-gray-200 rounded-full flex items-center justify-center shadow-sm text-gray-600 hover:border-[#F57C28] hover:text-[#F57C28] transition-all opacity-0 group-hover:opacity-100 focus:outline-none" title="Edit Description">
+                        <span class="material-symbols-outlined text-[20px]">edit</span>
+                    </button>
+                </div>
+
+                <!-- Amenities -->
+                <div class="border-b border-gray-200 pb-8 relative group">
+                    <h3 class="font-bold text-[22px] text-gray-900 mb-6">What this place offers</h3>
+                    <div class="grid grid-cols-2 gap-y-5" id="rev-preview-amenities">
+                        <!-- Filled dynamically -->
+                    </div>
+                    
+                    <button onclick="goToStep(9)" class="absolute top-2 right-0 w-10 h-10 bg-white border border-gray-200 rounded-full flex items-center justify-center shadow-sm text-gray-600 hover:border-[#F57C28] hover:text-[#F57C28] transition-all opacity-0 group-hover:opacity-100 focus:outline-none" title="Edit Amenities">
+                        <span class="material-symbols-outlined text-[20px]">edit</span>
+                    </button>
+                </div>
+
+                <!-- Safety & Rules -->
+                <div class="pb-4 relative group">
+                    <h3 class="font-bold text-[22px] text-gray-900 mb-6">Things to know</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+                        <div class="space-y-4">
+                            <h4 class="font-bold text-[16px] text-gray-900">Safety & Property</h4>
+                            <div class="space-y-3" id="rev-preview-safety">
+                                <!-- Filled dynamically -->
+                            </div>
+                        </div>
+                        <div class="space-y-4">
+                            <h4 class="font-bold text-[16px] text-gray-900">Booking Mode</h4>
+                            <div class="flex items-start gap-3">
+                                <span class="material-symbols-outlined text-[24px] text-gray-500" id="rev-preview-booking-icon">fact_check</span>
+                                <span class="text-[15px] font-medium text-gray-600 leading-tight pt-0.5" id="rev-preview-booking-text">Manual Approval</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="goToStep(15)" class="absolute top-2 right-0 w-10 h-10 bg-white border border-gray-200 rounded-full flex items-center justify-center shadow-sm text-gray-600 hover:border-[#F57C28] hover:text-[#F57C28] transition-all opacity-0 group-hover:opacity-100 focus:outline-none" title="Edit Safety & Booking">
+                        <span class="material-symbols-outlined text-[20px]">edit</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Column: Sticky Publish Panel (30%) -->
+            <div class="lg:col-span-4 hidden lg:block">
+                <div class="sticky top-6">
+                    
+                    <div class="bg-white rounded-3xl border border-gray-200 shadow-xl overflow-hidden mb-6">
+                        <!-- Header -->
+                        <div class="p-6 border-b border-gray-100 bg-gray-50/50">
+                            <div class="flex justify-between items-end mb-2">
+                                <h3 class="font-bold text-[18px] text-gray-900">Completion Status</h3>
+                                <span class="font-extrabold text-[24px] text-emerald-500 tracking-tight" id="rev-panel-percentage">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2 mb-1 overflow-hidden">
+                                <div class="bg-emerald-500 h-2 rounded-full transition-all duration-1000" id="rev-panel-bar" style="width: 0%"></div>
+                            </div>
+                        </div>
+
+                        <div class="p-6 space-y-6">
+                            
+                            <!-- Checklist -->
+                            <div class="space-y-3">
+                                <div class="flex items-center gap-3 text-[14px] font-bold text-emerald-600" id="check-photos"><span class="material-symbols-outlined text-[20px]">check_circle</span> Photos uploaded</div>
+                                <div class="flex items-center gap-3 text-[14px] font-bold text-emerald-600" id="check-desc"><span class="material-symbols-outlined text-[20px]">check_circle</span> Description added</div>
+                                <div class="flex items-center gap-3 text-[14px] font-bold text-emerald-600" id="check-price"><span class="material-symbols-outlined text-[20px]">check_circle</span> Pricing configured</div>
+                                <div class="flex items-center gap-3 text-[14px] font-bold text-emerald-600" id="check-disc"><span class="material-symbols-outlined text-[20px]">check_circle</span> Discounts selected</div>
+                                <div class="flex items-center gap-3 text-[14px] font-bold text-emerald-600" id="check-safety"><span class="material-symbols-outlined text-[20px]">check_circle</span> Safety info added</div>
+                            </div>
+
+                            <div class="w-full h-[1px] bg-gray-100"></div>
+
+                            <!-- Earnings -->
+                            <div class="space-y-4">
+                                <h4 class="text-[11px] uppercase tracking-wider font-extrabold text-gray-400">Estimated Payout</h4>
+                                
+                                <div class="flex justify-between items-center text-[14px] font-medium text-gray-600">
+                                    <span>Night Price</span>
+                                    <span id="rev-panel-base">₹0</span>
+                                </div>
+                                <div class="flex justify-between items-center text-[14px] font-medium text-gray-600">
+                                    <span>Platform Fee (3%)</span>
+                                    <span class="text-rose-500" id="rev-panel-fee">-₹0</span>
+                                </div>
+                                <div class="flex justify-between items-center mt-2">
+                                    <span class="font-bold text-gray-900 text-[16px]">You Earn</span>
+                                    <span class="font-extrabold text-emerald-600 text-[20px]" id="rev-panel-total">₹0</span>
+                                </div>
+                            </div>
+
+                            <!-- Guest Experience -->
+                            <div class="bg-[rgba(245,124,40,0.06)] border border-orange-100 rounded-2xl p-4 mt-2">
+                                <h4 class="text-[12px] font-bold text-orange-900 mb-2">Guest Experience Preview</h4>
+                                <div class="space-y-1.5" id="rev-panel-guest-exp">
+                                    <!-- Filled dynamically -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Confirm & Publish -->
+                    <div class="space-y-4">
+                        <label class="flex items-start gap-3 p-4 border border-gray-200 rounded-2xl cursor-pointer hover:bg-gray-50 transition-all">
+                            <input type="checkbox" id="rev-confirm-check" class="mt-0.5 w-5 h-5 rounded border-gray-300 text-[#F57C28] focus:ring-[#F57C28]" onchange="togglePublishButton()">
+                            <span class="text-[13px] font-medium text-gray-700 leading-tight">I confirm all information is accurate and I agree to the PauseHour Host Terms of Service.</span>
+                        </label>
+
+                        <button id="final-publish-btn" onclick="publishFinalListing()" disabled class="w-full py-4 bg-gray-300 text-gray-500 font-bold text-[18px] rounded-2xl transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 cursor-not-allowed">
+                            Publish Listing <span class="material-symbols-outlined">rocket_launch</span>
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+            
+            <!-- Mobile Publish Panel -->
+            <div class="lg:hidden col-span-1 border-t border-gray-200 pt-8 space-y-6">
+                <label class="flex items-start gap-3 p-4 border border-gray-200 rounded-2xl cursor-pointer hover:bg-gray-50 transition-all">
+                    <input type="checkbox" id="rev-confirm-check-mobile" class="mt-0.5 w-5 h-5 rounded border-gray-300 text-[#F57C28] focus:ring-[#F57C28]" onchange="togglePublishButton()">
+                    <span class="text-[13px] font-medium text-gray-700 leading-tight">I confirm all information is accurate and I agree to the PauseHour Host Terms of Service.</span>
+                </label>
+                <button id="final-publish-btn-mobile" onclick="publishFinalListing()" disabled class="w-full py-4 bg-gray-300 text-gray-500 font-bold text-[18px] rounded-2xl transition-all shadow-md active:scale-95 flex items-center justify-center gap-2 cursor-not-allowed">
+                    Publish Listing <span class="material-symbols-outlined">rocket_launch</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Premium Publish Confirmation Modal -->
+    <div id="publish-success-modal" class="fixed inset-0 bg-white/70 backdrop-blur-md z-50 hidden flex-col items-center justify-center opacity-0 transition-opacity duration-500">
+        <div class="bg-white border border-gray-200 shadow-2xl rounded-[32px] p-10 max-w-[480px] w-[90%] text-center transform scale-95 transition-transform duration-500" id="publish-success-card">
+            <div class="w-24 h-24 rounded-full bg-[rgba(245,124,40,0.08)] text-[#F57C28] flex items-center justify-center mx-auto shadow-sm border border-orange-100 mb-6 relative">
+                <span class="material-symbols-outlined text-[48px]">party_mode</span>
+                <!-- Sparkles -->
+                <div class="absolute -top-2 -right-2 text-yellow-400 animate-pulse"><span class="material-symbols-outlined text-[20px]">temp_preferences_custom</span></div>
+                <div class="absolute top-4 -left-4 text-emerald-400 animate-pulse delay-75"><span class="material-symbols-outlined text-[16px]">temp_preferences_custom</span></div>
+            </div>
+            
+            <h2 class="font-sans text-[32px] font-bold text-gray-900 leading-tight mb-3">Your listing is ready!</h2>
+            <p class="text-[15px] font-medium text-gray-600 mb-8">We'll review your listing before it goes live.<br>Estimated review time: <strong class="text-gray-900">5-15 minutes</strong>.</p>
+            
+            <div class="space-y-3">
+                <button class="w-full py-4 bg-[#F57C28] hover:bg-[#e06918] text-white font-bold text-[16px] rounded-2xl transition-all shadow-[0_8px_30px_rgb(245,124,40,0.3)] active:scale-95 flex items-center justify-center gap-2" onclick="location.href='host-dashboard.html'">
+                    Go to Host Dashboard <span class="material-symbols-outlined text-[20px]">dashboard</span>
+                </button>
+                <button class="w-full py-4 bg-gray-50 hover:bg-gray-100 text-gray-700 font-bold text-[16px] border border-gray-200 rounded-2xl transition-all active:scale-95 flex items-center justify-center gap-2">
+                    View Listing <span class="material-symbols-outlined text-[20px]">visibility</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Sticky Bottom Wizard Navigation Bar -->
+<footer id="wizard-bottom-bar" class="fixed bottom-0 left-0 w-full z-50 bg-white border-t border-gray-200 py-4 px-6 md:px-10">
+    <div class="max-w-[1440px] mx-auto flex justify-between items-center">
+        <button id="wizard-back-btn" onclick="handleWizardBack()" class="px-6 py-3 border border-gray-300 hover:border-gray-400 text-gray-800 text-sm font-bold rounded-full transition-all hidden flex items-center gap-1">
+            <span class="material-symbols-outlined text-base">arrow_back</span> Back
+        </button>
+
+        <div></div>
+
+        <button id="wizard-continue-btn" onclick="handleWizardContinue()" class="btn-continue px-8 py-3.5 bg-[#F57C28] hover:bg-[#e06918] text-white text-sm font-bold rounded-full transition-all shadow-md active:scale-95 flex items-center gap-1.5">
+            <span id="continue-btn-text">Continue</span> <span class="material-symbols-outlined text-base">arrow_forward</span>
+        </button>
+    </div>
+</footer>
+<script src="assets/js/components/listing-property-components.js"></script>
+<script>
+let currentStep = 1;
+let selectedPropertyType = '';
+let selectedPlaceType = '';
+let showPreciseLocation = false;
+let uploadedPhotos = [];
+
+let counterState = { guests: 4, bedrooms: 2, beds: 2, bathrooms: 2 };
+let selectedAmenities = new Set();
+let customAmenities = []; // Array of objects {id, name, icon}
+let selectedHighlights = new Set();
+
+let bookingMode = 'manual';
+let discountsState = { newListing: true, lastMinute: false, weekly: false, monthly: false };
+
+let leafletMap = null;
+let leafletMarker = null;
+let propertyLocation = { lat: 17.3850, lng: 78.4867 };
+
+const HIGHLIGHTS_DATA = [
+    { id: 'peaceful', name: 'Peaceful', icon: 'spa' },
+    { id: 'unique', name: 'Unique', icon: 'stars' },
+    { id: 'family', name: 'Family-friendly', icon: 'family_restroom' },
+    { id: 'stylish', name: 'Stylish', icon: 'style' },
+    { id: 'central', name: 'Central', icon: 'center_focus_strong' },
+    { id: 'spacious', name: 'Spacious', icon: 'aspect_ratio' }
+];
+
+// AMENITIES_DATA moved to listing-property-components.js
+
+// Canvas In-Browser Image Compressor to prevent LocalStorage quota overflow
+function compressImageFile(file, maxWidth = 1200, maxHeight = 1200, quality = 0.75) {
+    return new Promise((resolve, reject) => {
+        if (!file.type.startsWith('image/')) {
+            reject(new Error('File is not a valid image.'));
+            return;
+        }
+        if (file.size > 15 * 1024 * 1024) {
+            reject(new Error('Image exceeds 15MB size limit.'));
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read file.'));
+        reader.onload = (e) => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Failed to load image.'));
+            img.onload = () => {
+                let width = img.width;
+                let height = img.height;
+
+                if (width > maxWidth || height > maxHeight) {
+                    if (width > height) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    } else {
+                        width = Math.round((width * maxHeight) / height);
+                        height = maxHeight;
+                    }
+                }
+
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, width, height);
+
+                const compressed = canvas.toDataURL('image/jpeg', quality);
+                resolve(compressed);
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function renderPropertyGrid() {
+    window.PropertyComponents.renderPropertyCategoryGrid('property-type-grid', selectedPropertyType, selectPropertyType);
+}
+
+function renderHighlightsGrid() {
+    const grid = document.getElementById('highlights-grid');
+    if (!grid) return;
+    grid.innerHTML = HIGHLIGHTS_DATA.map(h => {
+        const isSelected = selectedHighlights.has(h.id);
+        const isDisabled = !isSelected && selectedHighlights.size >= 2;
+        return `
+            <div class="relative p-5 rounded-2xl border transition-all duration-200 flex flex-col items-start gap-3 ${isDisabled ? 'opacity-50 cursor-not-allowed bg-gray-50 border-gray-100' : 'cursor-pointer hover:-translate-y-[2px] hover:shadow-md'} ${isSelected ? 'bg-[rgba(245,124,40,0.06)] border-[#F57C28] shadow-[0_4px_16px_rgba(245,124,40,0.15)] scale-[1.02]' : (!isDisabled ? 'bg-white border-gray-200 hover:border-gray-300' : '')}" onclick="${isDisabled ? '' : `toggleHighlight('${h.id}')`}">
+                <span class="material-symbols-outlined text-[32px] transition-colors duration-200 ${isSelected ? 'text-[#F57C28]' : (isDisabled ? 'text-gray-400' : 'text-gray-500')}">${h.icon}</span>
+                <span class="font-bold text-sm leading-tight ${isDisabled ? 'text-gray-400' : 'text-gray-900'}">${h.name}</span>
+                <div class="absolute top-3 right-3 w-5 h-5 rounded-full bg-[#F57C28] text-white flex items-center justify-center transition-all duration-200 ${isSelected ? 'opacity-100 scale-100' : 'opacity-0 scale-50'} shadow-sm">
+                    <span class="material-symbols-outlined text-[14px] font-bold">check</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+    
+    const counter = document.getElementById('highlights-counter');
+    if (counter) counter.textContent = `${selectedHighlights.size} of 2 selected`;
+    
+    const helper = document.getElementById('highlights-limit-helper');
+    if (helper) {
+        if (selectedHighlights.size >= 2) helper.classList.remove('hidden');
+        else helper.classList.add('hidden');
+    }
+    
+    if (typeof updateContinueButtonState === 'function') updateContinueButtonState();
+}
+function renderAmenities(searchQuery = '') {
+    const container = document.getElementById('amenities-list-container');
+    if (!container) return;
+
+    const query = searchQuery.toLowerCase().trim();
+    let html = '';
+    
+    // Add Custom Amenity Input
+    html += `
+        <div class="mb-8 p-4 bg-orange-50/50 rounded-2xl border border-orange-100 flex flex-col sm:flex-row gap-3 items-center">
+            <span class="material-symbols-outlined text-[#F57C28]">add_circle</span>
+            <input type="text" id="custom-amenity-input" placeholder="Can't find it? Add a custom amenity..." class="flex-1 bg-white border border-gray-200 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#F57C28]/20 focus:border-[#F57C28] text-sm" onkeypress="if(event.key==='Enter') addCustomAmenity()">
+            <button type="button" onclick="addCustomAmenity()" class="px-4 py-2 bg-[#F57C28] hover:bg-[#e06918] text-white rounded-xl text-sm font-bold transition-colors w-full sm:w-auto">Add</button>
+        </div>
+    `;
+
+    // Render Custom Amenities first
+    const visibleCustoms = customAmenities.filter(a => a.name.toLowerCase().includes(query));
+    if (visibleCustoms.length > 0) {
+        html += `
+            <div>
+                <h3 class="font-bold text-xl text-gray-900 mb-6 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[#F57C28] text-2xl">stars</span> Custom Amenities
+                </h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    ${visibleCustoms.map(a => {
+                        const isSelected = selectedAmenities.has(a.id);
+                        return `
+                            <div class="relative p-5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col items-start gap-3 hover:-translate-y-[2px] hover:shadow-md ${isSelected ? 'bg-[rgba(245,124,40,0.06)] border-[#F57C28] shadow-[0_4px_16px_rgba(245,124,40,0.15)] scale-[1.02]' : 'bg-white border-gray-200 hover:border-gray-300'}" onclick="toggleAmenity('${a.id}')">
+                                <span class="material-symbols-outlined text-[32px] transition-colors duration-200 ${isSelected ? 'text-[#F57C28]' : 'text-gray-500'}">${a.icon}</span>
+                                <span class="font-bold text-sm text-gray-900 leading-tight">${a.name}</span>
+                                <button onclick="event.stopPropagation(); removeCustomAmenity('${a.id}')" class="absolute bottom-2 right-2 text-xs text-gray-400 hover:text-red-500 font-medium">Remove</button>
+                                <div class="absolute top-3 right-3 w-5 h-5 rounded-full bg-[#F57C28] text-white flex items-center justify-center transition-all duration-200 ${isSelected ? 'opacity-100 scale-100' : 'opacity-0 scale-50'} shadow-sm">
+                                    <span class="material-symbols-outlined text-[14px] font-bold">check</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    window.PropertyComponents.AMENITY_CATEGORIES.forEach(cat => {
+        const items = (window.PropertyComponents.AMENITIES_DATA[cat.key] || []).filter(a => a.name.toLowerCase().includes(query));
+        if (items.length === 0) return;
+
+        html += `
+            <div class="mt-8">
+                <h3 class="font-bold text-xl text-gray-900 mb-6 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[#F57C28] text-2xl">${cat.icon}</span> ${cat.name}
+                </h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    ${items.map(a => {
+                        const isSelected = selectedAmenities.has(a.id);
+                        return `
+                            <div class="relative p-5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col items-start gap-3 hover:-translate-y-[2px] hover:shadow-md ${isSelected ? 'bg-[rgba(245,124,40,0.06)] border-[#F57C28] shadow-[0_4px_16px_rgba(245,124,40,0.15)] scale-[1.02]' : 'bg-white border-gray-200 hover:border-gray-300'}" onclick="toggleAmenity('${a.id}')">
+                                <span class="material-symbols-outlined text-[32px] transition-colors duration-200 ${isSelected ? 'text-[#F57C28]' : 'text-gray-500'}">${a.icon}</span>
+                                <span class="font-bold text-sm text-gray-900 leading-tight">${a.name}</span>
+                                <div class="absolute top-3 right-3 w-5 h-5 rounded-full bg-[#F57C28] text-white flex items-center justify-center transition-all duration-200 ${isSelected ? 'opacity-100 scale-100' : 'opacity-0 scale-50'} shadow-sm">
+                                    <span class="material-symbols-outlined text-[14px] font-bold">check</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            </div>
+        `;
+    });
+
+    if (html.indexOf('<h3') === -1) {
+        html += '<div class="text-center py-12 text-gray-500 font-medium">No standard amenities found. You can add it as a custom amenity above!</div>';
+    }
+
+    container.innerHTML = html;
+    
+    const counter = document.getElementById('amenities-counter');
+    if (counter) counter.textContent = `Selected: ${selectedAmenities.size} Amenities`;
+    
+    if (typeof updateContinueButtonState === 'function') updateContinueButtonState();
+}
+
+function addCustomAmenity() {
+    const input = document.getElementById('custom-amenity-input');
+    if (!input) return;
+    const val = input.value.trim();
+    if (!val) return;
+    
+    const newId = 'custom_' + Date.now();
+    customAmenities.push({
+        id: newId,
+        name: val,
+        icon: 'stars' // default icon for custom amenities
+    });
+    
+    selectedAmenities.add(newId);
+    input.value = '';
+    renderAmenities();
+    onInputChanged();
+}
+
+function removeCustomAmenity(id) {
+    customAmenities = customAmenities.filter(a => a.id !== id);
+    selectedAmenities.delete(id);
+    renderAmenities();
+    onInputChanged();
+}
+
+function filterAmenities(val) {
+    renderAmenities(val);
+}
+
+function toggleHighlight(id) {
+    if (selectedHighlights.has(id)) {
+        selectedHighlights.delete(id);
+    } else {
+        if (selectedHighlights.size >= 2) return;
+        selectedHighlights.add(id);
+    }
+    renderHighlightsGrid();
+    onInputChanged();
+    if (typeof updateDiscountUI === 'function') updateDiscountUI();
+}
+
+function selectPropertyType(name) {
+    selectedPropertyType = name;
+    renderPropertyGrid();
+    onInputChanged();
+    if (typeof updateContinueButtonState === 'function') updateContinueButtonState();
+}
+
+function selectPlaceType(name) {
+    selectedPlaceType = name;
+    window.PropertyComponents.renderPlaceTypeGrid('place-type-grid', selectedPlaceType, selectPlaceType);
+    onInputChanged();
+    if (typeof updateContinueButtonState === 'function') updateContinueButtonState();
+}
+
+function selectBookingMode(mode) {
+    bookingMode = mode;
+    const manualCard = document.getElementById('booking-mode-manual');
+    const instantCard = document.getElementById('booking-mode-instant');
+    
+    if (mode === 'manual') {
+        if (manualCard) {
+            manualCard.className = "relative p-6 rounded-2xl border transition-all duration-200 flex items-start gap-5 cursor-pointer hover:-translate-y-[2px] hover:shadow-md bg-[rgba(245,124,40,0.06)] border-[#F57C28] shadow-[0_4px_16px_rgba(245,124,40,0.15)] scale-[1.02]";
+            manualCard.querySelector('.material-symbols-outlined').className = "material-symbols-outlined text-[40px] transition-colors duration-200 text-[#F57C28]";
+            manualCard.querySelector('.absolute').className = "absolute top-6 right-6 w-5 h-5 rounded-full bg-[#F57C28] text-white flex items-center justify-center transition-all duration-200 opacity-100 scale-100 shadow-sm";
+        }
+        if (instantCard) {
+            instantCard.className = "relative p-6 rounded-2xl border transition-all duration-200 flex items-start gap-5 cursor-pointer hover:-translate-y-[2px] hover:shadow-md bg-white border-gray-200 hover:border-gray-300";
+            instantCard.querySelector('.material-symbols-outlined').className = "material-symbols-outlined text-[40px] transition-colors duration-200 text-gray-500";
+            instantCard.querySelector('.absolute').className = "absolute top-6 right-6 w-5 h-5 rounded-full bg-[#F57C28] text-white flex items-center justify-center transition-all duration-200 opacity-0 scale-50 shadow-sm";
+        }
+    } else {
+        if (instantCard) {
+            instantCard.className = "relative p-6 rounded-2xl border transition-all duration-200 flex items-start gap-5 cursor-pointer hover:-translate-y-[2px] hover:shadow-md bg-[rgba(245,124,40,0.06)] border-[#F57C28] shadow-[0_4px_16px_rgba(245,124,40,0.15)] scale-[1.02]";
+            instantCard.querySelector('.material-symbols-outlined').className = "material-symbols-outlined text-[40px] transition-colors duration-200 text-[#F57C28]";
+            instantCard.querySelector('.absolute').className = "absolute top-6 right-6 w-5 h-5 rounded-full bg-[#F57C28] text-white flex items-center justify-center transition-all duration-200 opacity-100 scale-100 shadow-sm";
+        }
+        if (manualCard) {
+            manualCard.className = "relative p-6 rounded-2xl border transition-all duration-200 flex items-start gap-5 cursor-pointer hover:-translate-y-[2px] hover:shadow-md bg-white border-gray-200 hover:border-gray-300";
+            manualCard.querySelector('.material-symbols-outlined').className = "material-symbols-outlined text-[40px] transition-colors duration-200 text-gray-500";
+            manualCard.querySelector('.absolute').className = "absolute top-6 right-6 w-5 h-5 rounded-full bg-[#F57C28] text-white flex items-center justify-center transition-all duration-200 opacity-0 scale-50 shadow-sm";
+        }
+    }
+}
+
+function initLeafletMap() {
+    if (leafletMap) return;
+    
+    leafletMap = L.map('leaflet-map').setView([propertyLocation.lat, propertyLocation.lng], 12);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap'
+    }).addTo(leafletMap);
+    
+    leafletMarker = L.marker([propertyLocation.lat, propertyLocation.lng], { draggable: true }).addTo(leafletMap);
+    
+    document.getElementById('geo-lat-lng').textContent = `${propertyLocation.lat.toFixed(4)}° N, ${propertyLocation.lng.toFixed(4)}° E`;
+    
+    leafletMarker.on('dragend', function (event) {
+        const position = leafletMarker.getLatLng();
+        propertyLocation.lat = position.lat;
+        propertyLocation.lng = position.lng;
+        document.getElementById('geo-lat-lng').textContent = `${position.lat.toFixed(4)}° N, ${position.lng.toFixed(4)}° E`;
+        onInputChanged();
+    });
+}
+
+function handleLiveAddressSearch(val) {
+    const suggs = document.getElementById('address-suggestions');
+    if (!val || val.length < 3) {
+        if(suggs) suggs.classList.add('hidden');
+        return;
+    }
+    // Dummy autocomplete for now
+    if(suggs) {
+        suggs.innerHTML = `
+            <div class="px-4 py-3 hover:bg-orange-50 cursor-pointer text-sm text-gray-700 font-medium border-b border-gray-100" onclick="selectAddress('Jubilee Hills, Hyderabad, Telangana')">
+                <span class="material-symbols-outlined text-gray-400 text-[18px] align-middle mr-2">location_on</span>
+                Jubilee Hills, Hyderabad, Telangana
+            </div>
+            <div class="px-4 py-3 hover:bg-orange-50 cursor-pointer text-sm text-gray-700 font-medium border-b border-gray-100" onclick="selectAddress('Banjara Hills, Hyderabad, Telangana')">
+                <span class="material-symbols-outlined text-gray-400 text-[18px] align-middle mr-2">location_on</span>
+                Banjara Hills, Hyderabad, Telangana
+            </div>
+            <div class="px-4 py-3 hover:bg-orange-50 cursor-pointer text-sm text-gray-700 font-medium" onclick="selectAddress('HITEC City, Hyderabad, Telangana')">
+                <span class="material-symbols-outlined text-gray-400 text-[18px] align-middle mr-2">location_on</span>
+                HITEC City, Hyderabad, Telangana
+            </div>
+        `;
+        suggs.classList.remove('hidden');
+        suggs.style.display = 'flex';
+    }
+}
+
+function selectAddress(address) {
+    const parts = address.split(', ');
+    if (parts.length >= 3) {
+        document.getElementById('loc-street').value = parts[0];
+        document.getElementById('loc-city').value = parts[1];
+        document.getElementById('loc-state').value = parts[2];
+        document.getElementById('loc-pincode').value = '500033';
+        validateLocationFields();
+    }
+    const suggs = document.getElementById('address-suggestions');
+    if(suggs) suggs.classList.add('hidden');
+    document.getElementById('loc-search-input').value = address;
+}
+
+function useCurrentLocation() {
+    if (navigator.geolocation) {
+        document.getElementById('geo-lat-lng').textContent = "Locating...";
+        navigator.geolocation.getCurrentPosition(position => {
+            propertyLocation.lat = position.coords.latitude;
+            propertyLocation.lng = position.coords.longitude;
+            
+            document.getElementById('geo-lat-lng').textContent = `${propertyLocation.lat.toFixed(4)}° N, ${propertyLocation.lng.toFixed(4)}° E`;
+            if (leafletMap && leafletMarker) {
+                leafletMap.setView([propertyLocation.lat, propertyLocation.lng], 15);
+                leafletMarker.setLatLng([propertyLocation.lat, propertyLocation.lng]);
+            }
+            onInputChanged();
+        }, () => {
+            alert('Unable to retrieve your location');
+            document.getElementById('geo-lat-lng').textContent = `${propertyLocation.lat.toFixed(4)}° N, ${propertyLocation.lng.toFixed(4)}° E`;
+        });
+    }
+}
+
+function validateLocationFields() {
+    const street = document.getElementById('loc-street').value;
+    const city = document.getElementById('loc-city').value;
+    const state = document.getElementById('loc-state').value;
+    
+    const pincodeInput = document.getElementById('loc-pincode');
+    pincodeInput.value = pincodeInput.value.replace(/\D/g, ''); 
+    if (pincodeInput.value.length > 6) pincodeInput.value = pincodeInput.value.slice(0, 6);
+    const pincode = pincodeInput.value;
+    
+    const apt = document.getElementById('loc-apt').value;
+    
+    const preview = document.getElementById('address-preview');
+    const previewText = document.getElementById('address-preview-text');
+    
+    const components = [apt, street, city, state, pincode].filter(Boolean);
+    if (components.length > 0) {
+        preview.classList.remove('hidden');
+        previewText.textContent = components.join(', ');
+    } else {
+        preview.classList.add('hidden');
+        previewText.textContent = '';
+    }
+    
+    if (typeof updateContinueButtonState === 'function') updateContinueButtonState();
+}
+
+function togglePreciseLocation(checked) {
+    showPreciseLocation = checked;
+    const card = document.getElementById('precise-location-card');
+    const circle = document.getElementById('preview-radius-circle');
+    const pin = document.getElementById('preview-pin');
+    const mapBg = document.getElementById('preview-map-bg');
+    const caption = document.getElementById('map-visibility-caption');
+    const label = document.getElementById('precise-toggle-label');
+
+    if (checked) {
+        // Card styling
+        card.classList.add('bg-[rgba(245,124,40,0.04)]', 'border-[#F57C28]/30', 'ring-1', 'ring-[#F57C28]/10');
+        card.classList.remove('bg-white', 'border-gray-200');
+        
+        // Map animation
+        circle.classList.remove('w-56', 'h-56', 'border-dashed', 'border-2', 'bg-[#F57C28]/10');
+        circle.classList.add('w-12', 'h-12', 'border-solid', 'border-[0px]', 'bg-transparent');
+        
+        pin.classList.add('scale-110');
+        
+        mapBg.style.transform = 'scale(1.2)';
+        mapBg.style.filter = 'blur(1px)';
+        
+        caption.textContent = 'Showing exact pin location to guests';
+        label.textContent = 'When ON, guests can see your exact location before booking.';
+    } else {
+        // Card styling
+        card.classList.remove('bg-[rgba(245,124,40,0.04)]', 'border-[#F57C28]/30', 'ring-1', 'ring-[#F57C28]/10');
+        card.classList.add('bg-white', 'border-gray-200');
+        
+        // Map animation
+        circle.classList.remove('w-12', 'h-12', 'border-solid', 'border-[0px]', 'bg-transparent');
+        circle.classList.add('w-56', 'h-56', 'border-dashed', 'border-2', 'bg-[#F57C28]/10');
+        
+        pin.classList.remove('scale-110');
+        
+        mapBg.style.transform = 'scale(1.05)';
+        mapBg.style.filter = 'blur(2px)';
+        
+        caption.textContent = 'Showing approximate radius (General Neighborhood)';
+        label.textContent = 'When OFF, guests only see an approximate area until booking is confirmed.';
+    }
+    onInputChanged();
+    if (typeof updateDiscountUI === 'function') updateDiscountUI();
+}
+
+function updateCounter(type, delta) {
+    const minMap = { guests: 1, bedrooms: 1, beds: 1, bathrooms: 0.5 };
+    counterState[type] = Math.max(minMap[type], counterState[type] + delta);
+    
+    const countEl = document.getElementById(`count-${type}`);
+    
+    // Animate change
+    countEl.style.transform = delta > 0 ? 'translateY(-10px)' : 'translateY(10px)';
+    countEl.style.opacity = '0';
+    
+    setTimeout(() => {
+        countEl.textContent = counterState[type];
+        countEl.style.transform = delta > 0 ? 'translateY(10px)' : 'translateY(-10px)';
+        
+        requestAnimationFrame(() => {
+            countEl.style.transform = 'translateY(0)';
+            countEl.style.opacity = '1';
+        });
+    }, 100);
+
+    document.getElementById(`btn-${type}-minus`).disabled = counterState[type] <= minMap[type];
+
+    if (typeof updateContinueButtonState === 'function') updateContinueButtonState();
+    onInputChanged();
+    if (typeof updateDiscountUI === 'function') updateDiscountUI();
+}
+
+function toggleAmenity(id) {
+    if (selectedAmenities.has(id)) selectedAmenities.delete(id);
+    else selectedAmenities.add(id);
+    renderAmenities(document.getElementById('amenities-search')?.value || '');
+    onInputChanged();
+    if (typeof updateDiscountUI === 'function') updateDiscountUI();
+}
+
+const TITLE_PLACEHOLDERS = [
+    "e.g. Luxury Villa with Private Pool",
+    "e.g. Cozy Cabin near the Lake",
+    "e.g. Modern Apartment in City Center",
+    "e.g. Peaceful Farm Stay in Kerala"
+];
+let titlePlaceholderInterval;
+
+function startTitlePlaceholderRotation() {
+    let idx = 0;
+    const input = document.getElementById('property-title-input');
+    if (!input) return;
+    
+    clearInterval(titlePlaceholderInterval);
+    titlePlaceholderInterval = setInterval(() => {
+        idx = (idx + 1) % TITLE_PLACEHOLDERS.length;
+        input.setAttribute('placeholder', TITLE_PLACEHOLDERS[idx]);
+    }, 2500);
+}
+
+function stopTitlePlaceholderRotation() {
+    clearInterval(titlePlaceholderInterval);
+    const input = document.getElementById('property-title-input');
+    if (input) input.setAttribute('placeholder', TITLE_PLACEHOLDERS[0]);
+}
+
+function handleTitleInput(val) {
+    const len = val.length;
+    const ring = document.getElementById('title-progress-ring');
+    const counter = document.getElementById('title-char-counter');
+    const badge = document.getElementById('title-strength-badge');
+    const preview = document.getElementById('title-live-preview');
+    
+    if (counter) counter.textContent = len;
+    
+    if (ring && badge && preview) {
+        const pct = Math.min((len / 40) * 100, 100);
+        ring.setAttribute('stroke-dasharray', `${pct}, 100`);
+        
+        if (len === 0) {
+            ring.classList.remove('text-[#F57C28]', 'text-emerald-500');
+            ring.classList.add('text-gray-300');
+            badge.className = 'px-3 py-1.5 rounded-md bg-gray-100 text-gray-500 text-xs font-bold transition-colors shadow-sm';
+            badge.textContent = 'Too Short';
+            preview.textContent = 'Your Listing Title';
+            preview.classList.add('text-gray-400');
+        } else if (len < 10) {
+            ring.classList.remove('text-emerald-500', 'text-gray-300');
+            ring.classList.add('text-[#F57C28]');
+            badge.className = 'px-3 py-1.5 rounded-md bg-orange-100 text-orange-700 text-xs font-bold transition-colors shadow-sm';
+            badge.textContent = 'Too Short';
+            preview.textContent = val;
+            preview.classList.remove('text-gray-400');
+        } else if (len >= 10 && len < 20) {
+            ring.classList.remove('text-emerald-500', 'text-gray-300');
+            ring.classList.add('text-[#F57C28]');
+            badge.className = 'px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 text-xs font-bold transition-colors shadow-sm';
+            badge.textContent = 'Good';
+            preview.textContent = val;
+            preview.classList.remove('text-gray-400');
+        } else {
+            ring.classList.remove('text-[#F57C28]', 'text-gray-300');
+            ring.classList.add('text-emerald-500');
+            badge.className = 'px-3 py-1.5 rounded-md bg-emerald-100 text-emerald-700 text-xs font-bold transition-colors shadow-sm';
+            badge.textContent = 'Excellent';
+            preview.textContent = val;
+            preview.classList.remove('text-gray-400');
+        }
+    }
+
+    if (typeof updateContinueButtonState === 'function') updateContinueButtonState();
+    onInputChanged();
+    if (typeof updateDiscountUI === 'function') updateDiscountUI();
+}
+
+function applyTitleSuggestion(title) {
+    const input = document.getElementById('property-title-input');
+    if (input) {
+        input.value = title;
+        input.focus();
+        handleTitleInput(title);
+    }
+}
+
+function renderTitleSuggestions() {
+    const container = document.getElementById('title-suggestions-container');
+    if (!container) return;
+    
+    const type = selectedPropertyType || 'Space';
+    const suggestions = [
+        `Marlyn's ${type}`,
+        `Rooftop ${type}`,
+        `Luxury ${type} in the City`,
+        `Peaceful ${type} Getaway`
+    ];
+    
+    container.innerHTML = suggestions.map(s => `
+        <button type="button" onclick="applyTitleSuggestion('${s}')" class="px-3 py-2 rounded-full border border-gray-200 bg-white text-xs font-bold text-gray-700 hover:border-[#F57C28] hover:text-[#F57C28] hover:bg-orange-50 transition-all shadow-sm hover:shadow active:scale-95 text-left truncate max-w-full sm:max-w-[200px]">
+            ${s}
+        </button>
+    `).join('');
+}
+
+function handleDescInput(val) {
+    const len = val.length;
+    const counter = document.getElementById('desc-char-counter');
+    const badge = document.getElementById('desc-strength-badge');
+    const preview = document.getElementById('desc-live-preview');
+    
+    if (counter) counter.textContent = len;
+    
+    if (badge && preview) {
+        if (len === 0) {
+            badge.className = 'px-3 py-1.5 rounded-md bg-gray-100 text-gray-500 text-xs font-bold transition-colors shadow-sm';
+            badge.textContent = 'Needs Details';
+            counter.className = 'transition-colors text-gray-400';
+            preview.textContent = 'Your description will appear here...';
+            preview.className = 'text-[15px] text-gray-400 leading-relaxed break-words whitespace-pre-wrap line-clamp-[8] font-medium';
+        } else if (len < 50) {
+            badge.className = 'px-3 py-1.5 rounded-md bg-orange-100 text-orange-700 text-xs font-bold transition-colors shadow-sm';
+            badge.textContent = 'Needs Details';
+            counter.className = 'transition-colors text-orange-500';
+            preview.textContent = val;
+            preview.className = 'text-[15px] text-gray-600 leading-relaxed break-words whitespace-pre-wrap line-clamp-[8] font-medium';
+        } else if (len >= 50 && len < 150) {
+            badge.className = 'px-3 py-1.5 rounded-md bg-blue-100 text-blue-700 text-xs font-bold transition-colors shadow-sm';
+            badge.textContent = 'Good';
+            counter.className = 'transition-colors text-blue-500';
+            preview.textContent = val;
+            preview.className = 'text-[15px] text-gray-600 leading-relaxed break-words whitespace-pre-wrap line-clamp-[8] font-medium';
+        } else {
+            badge.className = 'px-3 py-1.5 rounded-md bg-emerald-100 text-emerald-700 text-xs font-bold transition-colors shadow-sm';
+            badge.textContent = 'Excellent';
+            counter.className = 'transition-colors text-emerald-500';
+            preview.textContent = val;
+            preview.className = 'text-[15px] text-gray-600 leading-relaxed break-words whitespace-pre-wrap line-clamp-[8] font-medium';
+        }
+        
+        const readMore = document.getElementById('desc-read-more');
+        if (readMore) {
+            if (val.split('\\n').length > 8 || len > 300) readMore.classList.remove('hidden');
+            else readMore.classList.add('hidden');
+        }
+    }
+    
+    if (typeof updateContinueButtonState === 'function') updateContinueButtonState();
+    onInputChanged();
+    if (typeof updateDiscountUI === 'function') updateDiscountUI();
+}
+
+function calculatePricePreview() {
+    const base = parseFloat(document.getElementById('price-base-input')?.value || 0);
+    const pct = parseFloat(document.getElementById('price-weekend-input')?.value || 0);
+    
+    if (isNaN(base)) return;
+    
+    const weekendPrice = base + (base * (pct / 100));
+    
+    const pw = document.getElementById('preview-weekday');
+    const pf = document.getElementById('preview-friday');
+    const ps = document.getElementById('preview-saturday');
+    
+    if (pw) pw.textContent = `₹${base.toLocaleString('en-IN')}`;
+    if (pf) pf.textContent = `₹${weekendPrice.toLocaleString('en-IN', {maximumFractionDigits: 0})}`;
+    if (ps) ps.textContent = `₹${weekendPrice.toLocaleString('en-IN', {maximumFractionDigits: 0})}`;
+    
+    const fee = base * 0.03;
+    const earn = base - fee;
+    
+    const eb = document.getElementById('earnings-base');
+    const ef = document.getElementById('earnings-fee');
+    const et = document.getElementById('earnings-total');
+    
+    if (eb) eb.textContent = `₹${base.toLocaleString('en-IN')}`;
+    if (ef) ef.textContent = `-₹${fee.toLocaleString('en-IN', {maximumFractionDigits: 0})}`;
+    if (et) et.textContent = `₹${earn.toLocaleString('en-IN', {maximumFractionDigits: 0})}`;
+    
+    onInputChanged();
+    if (typeof updateDiscountUI === 'function') updateDiscountUI();
+}
+
+// Upload & Compression Engine
+function handlePhotoDrop(e) {
+    e.preventDefault();
+    document.getElementById('photo-dropzone').classList.remove('border-[#F57C28]', 'bg-orange-50/50');
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        processPhotoFiles(e.dataTransfer.files);
+    }
+}
+
+function handlePhotosSelected(e) {
+    if (e.target.files && e.target.files.length > 0) {
+        processPhotoFiles(e.target.files);
+    }
+}
+
+async function processPhotoFiles(fileList) {
+    const progressContainer = document.getElementById('upload-progress-container');
+    const progressBar = document.getElementById('upload-progress-bar');
+    const progressNum = document.getElementById('upload-progress-num');
+    const statusText = document.getElementById('upload-status-text');
+
+    progressContainer.classList.remove('hidden');
+    statusText.textContent = 'Compressing & Uploading photos...';
+
+    const files = Array.from(fileList);
+    let loaded = 0;
+
+    for (let i = 0; i < files.length; i++) {
+        try {
+            const compressedUrl = await compressImageFile(files[i]);
+            if (!uploadedPhotos.includes(compressedUrl)) {
+                uploadedPhotos.push(compressedUrl);
+            }
+        } catch (err) {
+            alert(`Photo upload error (${files[i].name}): ${err.message}`);
+        }
+        loaded++;
+        const pct = Math.round((loaded / files.length) * 100);
+        progressBar.style.width = `${pct}%`;
+        progressNum.textContent = `${pct}%`;
+    }
+
+    setTimeout(() => {
+        progressContainer.classList.add('hidden');
+        renderPhotosGrid();
+        onInputChanged();
+    }, 400);
+}
+
+function renderPhotosGrid() {
+    const grid = document.getElementById('photo-preview-grid');
+    const label = document.getElementById('photo-count-label');
+    const badge = document.getElementById('photo-requirement-badge');
+
+    label.textContent = uploadedPhotos.length;
+    if (uploadedPhotos.length >= 5) {
+        badge.textContent = 'Required 5 photos added! ✓';
+        badge.className = 'text-xs font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full';
+    } else {
+        badge.textContent = `Add ${5 - uploadedPhotos.length} more photo${5 - uploadedPhotos.length > 1 ? 's' : ''} to continue`;
+        badge.className = 'text-xs font-bold text-rose-500 bg-rose-50 px-3 py-1 rounded-full';
+    }
+
+    grid.innerHTML = uploadedPhotos.map((img, i) => `
+        <div class="relative aspect-square rounded-2xl overflow-hidden group shadow-sm border border-gray-200 bg-gray-100">
+            <img src="${img}" class="w-full h-full object-cover">
+            
+            <!-- Controls overlay -->
+            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity p-2 flex flex-col justify-between">
+                <div class="flex justify-between items-center">
+                    ${i > 0 ? `<button onclick="movePhoto(${i}, -1)" title="Move Left" class="w-7 h-7 rounded-full bg-white/90 text-gray-900 text-xs font-bold flex items-center justify-center hover:bg-white"><span class="material-symbols-outlined text-sm">arrow_back</span></button>` : '<div></div>'}
+                    ${i < uploadedPhotos.length - 1 ? `<button onclick="movePhoto(${i}, 1)" title="Move Right" class="w-7 h-7 rounded-full bg-white/90 text-gray-900 text-xs font-bold flex items-center justify-center hover:bg-white"><span class="material-symbols-outlined text-sm">arrow_forward</span></button>` : '<div></div>'}
+                </div>
+
+                <div class="flex justify-between items-center">
+                    ${i !== 0 ? `<button onclick="makeCoverPhoto(${i})" class="px-2 py-1 bg-white/90 text-[10px] font-extrabold text-gray-900 rounded-md hover:bg-white">Set Cover</button>` : '<span class="px-2 py-0.5 bg-[#F57C28] text-white text-[10px] font-bold rounded-md">Cover</span>'}
+                    <button onclick="deletePhoto(${i})" title="Delete" class="w-7 h-7 rounded-full bg-rose-600 text-white flex items-center justify-center hover:bg-rose-700"><span class="material-symbols-outlined text-sm">delete</span></button>
+                </div>
+            </div>
+
+            ${i === 0 ? '<span class="absolute bottom-2 left-2 px-2 py-0.5 bg-[#F57C28] text-white text-[10px] font-bold rounded-md shadow group-hover:opacity-0 transition-opacity">Cover</span>' : ''}
+        </div>
+    `).join('');
+}
+
+function movePhoto(index, direction) {
+    const target = index + direction;
+    if (target < 0 || target >= uploadedPhotos.length) return;
+    const temp = uploadedPhotos[index];
+    uploadedPhotos[index] = uploadedPhotos[target];
+    uploadedPhotos[target] = temp;
+    renderPhotosGrid();
+    onInputChanged();
+    if (typeof updateDiscountUI === 'function') updateDiscountUI();
+}
+
+function makeCoverPhoto(index) {
+    if (index === 0) return;
+    const photo = uploadedPhotos.splice(index, 1)[0];
+    uploadedPhotos.unshift(photo);
+    renderPhotosGrid();
+    onInputChanged();
+    if (typeof updateDiscountUI === 'function') updateDiscountUI();
+}
+
+function deletePhoto(index) {
+    uploadedPhotos.splice(index, 1);
+    renderPhotosGrid();
+    onInputChanged();
+    if (typeof updateDiscountUI === 'function') updateDiscountUI();
+}
+
+function renderReviewScreen() {
+    // 1. Fetch values
+    const title = document.getElementById('property-title-input')?.value?.trim() || 'Untitled Property';
+    const city = document.getElementById('loc-city')?.value?.trim() || '';
+    const state = document.getElementById('loc-state')?.value?.trim() || '';
+    const desc = document.getElementById('property-desc-input')?.value?.trim() || 'No description provided.';
+    const basePrice = parseFloat(document.getElementById('price-base-input')?.value || 0);
+
+    // 2. Left Column: Hero & Photos
+    const heroImg = document.getElementById('rev-preview-hero-img');
+    const heroEmpty = document.getElementById('rev-preview-hero-empty');
+    const thumbsContainer = document.getElementById('rev-preview-thumbnails');
+    
+    if (uploadedPhotos && uploadedPhotos.length > 0) {
+        if (heroImg) {
+            heroImg.src = uploadedPhotos[0];
+            heroImg.classList.remove('hidden');
+        }
+        if (heroEmpty) heroEmpty.classList.add('hidden');
+        
+        if (thumbsContainer) {
+            let thumbHtml = '';
+            for (let i = 1; i < Math.min(uploadedPhotos.length, 5); i++) {
+                thumbHtml += `<div class="aspect-square bg-gray-100 rounded-xl border border-gray-200 overflow-hidden"><img src="${uploadedPhotos[i]}" class="w-full h-full object-cover"></div>`;
+            }
+            // Fill remaining with empty if less than 5 photos
+            for (let i = uploadedPhotos.length; i < 5; i++) {
+                thumbHtml += `<div class="aspect-square bg-gray-100 rounded-xl border-2 border-dashed border-gray-200 flex items-center justify-center"><span class="material-symbols-outlined text-gray-300">image</span></div>`;
+            }
+            thumbsContainer.innerHTML = thumbHtml;
+        }
+    } else {
+        if (heroImg) heroImg.classList.add('hidden');
+        if (heroEmpty) heroEmpty.classList.remove('hidden');
+        if (thumbsContainer) {
+            thumbsContainer.innerHTML = `
+                <div class="aspect-square bg-gray-100 rounded-xl border border-gray-200"></div>
+                <div class="aspect-square bg-gray-100 rounded-xl border border-gray-200"></div>
+                <div class="aspect-square bg-gray-100 rounded-xl border border-gray-200"></div>
+                <div class="aspect-square bg-gray-100 rounded-xl border border-gray-200"></div>
+            `;
+        }
+    }
+
+    // 3. Title, Location, Specs
+    const elTitle = document.getElementById('rev-preview-title');
+    if (elTitle) elTitle.textContent = title;
+    
+    const elLoc = document.getElementById('rev-preview-location');
+    if (elLoc) elLoc.textContent = city && state ? `${city}, ${state}` : 'Location pending...';
+    
+    const elCap = document.getElementById('rev-preview-capacity');
+    if (elCap) elCap.textContent = `${counterState.guests} Guests`;
+    
+    const elBed = document.getElementById('rev-preview-bedrooms');
+    if (elBed) elBed.textContent = `${counterState.bedrooms} Bedroom${counterState.bedrooms>1?'s':''}`;
+    
+    const elBeds = document.getElementById('rev-preview-beds');
+    if (elBeds) elBeds.textContent = `${counterState.beds} Bed${counterState.beds>1?'s':''}`;
+    
+    const elBath = document.getElementById('rev-preview-baths');
+    if (elBath) elBath.textContent = `${counterState.bathrooms} Bath${counterState.bathrooms>1?'s':''}`;
+
+    // 4. Highlights
+    const highlightsContainer = document.getElementById('rev-preview-highlights');
+    if (highlightsContainer) {
+        if (selectedHighlights.size > 0) {
+            highlightsContainer.innerHTML = Array.from(selectedHighlights).map(id => {
+                const h = HIGHLIGHTS_DATA.find(x => x.id === id);
+                if (!h) return '';
+                return `
+                    <div class="flex items-start gap-4">
+                        <span class="material-symbols-outlined text-[28px] text-gray-700">${h.icon}</span>
+                        <div>
+                            <h4 class="font-bold text-[16px] text-gray-900">${h.name}</h4>
+                            <p class="text-[14px] text-gray-500">Guests love this feature.</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        } else {
+            highlightsContainer.innerHTML = `<span class="text-[14px] text-gray-500 italic">No highlights selected.</span>`;
+        }
+    }
+
+    // 5. Description
+    const reviewDesc = document.getElementById('rev-preview-desc');
+    if (reviewDesc) {
+        if (desc.length > 300) {
+            reviewDesc.innerHTML = desc.substring(0, 300) + '... <span class="text-[#F57C28] font-bold cursor-pointer hover:underline">Read more</span>';
+        } else {
+            reviewDesc.textContent = desc;
+        }
+    }
+
+    // 6. Amenities
+    const amContainer = document.getElementById('rev-preview-amenities');
+    if (amContainer) {
+        if (selectedAmenities.size > 0) {
+            let selectedAmObjs = [];
+            Object.values(AMENITIES_DATA).forEach(cat => {
+                cat.forEach(a => {
+                    if (selectedAmenities.has(a.id)) selectedAmObjs.push(a);
+                });
+            });
+            
+            amContainer.innerHTML = selectedAmObjs.map(am => {
+                return `<div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px] text-gray-700">${am.icon}</span><span class="text-[15px] font-medium text-gray-700">${am.name}</span></div>`;
+            }).join('');
+        } else {
+            amContainer.innerHTML = `<span class="text-[14px] text-gray-500 italic">No amenities selected.</span>`;
+        }
+    }
+
+    // 7. Safety & Booking
+    const safetyContainer = document.getElementById('rev-preview-safety');
+    if (safetyContainer) {
+        let safetyHtml = '';
+        if (document.getElementById('safety-cctv')?.checked) safetyHtml += `<div class="flex items-center gap-2"><span class="material-symbols-outlined text-gray-500 text-[18px]">videocam</span><span class="text-[14px] text-gray-600">Exterior cameras</span></div>`;
+        if (document.getElementById('safety-noise')?.checked) safetyHtml += `<div class="flex items-center gap-2"><span class="material-symbols-outlined text-gray-500 text-[18px]">mic</span><span class="text-[14px] text-gray-600">Noise monitor</span></div>`;
+        if (document.getElementById('safety-weapons')?.checked) safetyHtml += `<div class="flex items-center gap-2"><span class="material-symbols-outlined text-gray-500 text-[18px]">shield</span><span class="text-[14px] text-gray-600">Weapons present</span></div>`;
+        
+        if (!safetyHtml) safetyHtml = `<span class="text-[14px] text-gray-500">Standard safety measures applied.</span>`;
+        safetyContainer.innerHTML = safetyHtml;
+    }
+    
+    const bookingIcon = document.getElementById('rev-preview-booking-icon');
+    const bookingText = document.getElementById('rev-preview-booking-text');
+    if (bookingIcon && bookingText) {
+        if (bookingMode === 'instant') {
+            bookingIcon.textContent = 'bolt';
+            bookingIcon.className = "material-symbols-outlined text-[24px] text-[#F57C28]";
+            bookingText.textContent = "Instant Booking";
+        } else {
+            bookingIcon.textContent = 'fact_check';
+            bookingIcon.className = "material-symbols-outlined text-[24px] text-gray-500";
+            bookingText.textContent = "Manual Approval";
+        }
+    }
+
+    // 8. Right Sidebar: Completion Status
+    const checklist = [
+        { id: 'check-photos', name: 'Photos uploaded', done: uploadedPhotos && uploadedPhotos.length >= 5 },
+        { id: 'check-desc', name: 'Description added', done: desc.length >= 50 },
+        { id: 'check-price', name: 'Pricing configured', done: basePrice >= 500 },
+        { id: 'check-disc', name: 'Discounts selected', done: true }, // Not mandatory
+        { id: 'check-safety', name: 'Safety info added', done: true } // Assuming safety is always valid
+    ];
+    
+    let completedCount = checklist.filter(c => c.done).length;
+    let pct = Math.round((completedCount / checklist.length) * 100);
+    
+    const pctEl = document.getElementById('rev-panel-percentage');
+    if (pctEl) {
+        pctEl.textContent = `${pct}%`;
+        pctEl.className = pct === 100 ? "font-extrabold text-[24px] text-emerald-500 tracking-tight" : "font-extrabold text-[24px] text-[#F57C28] tracking-tight";
+    }
+    
+    const barEl = document.getElementById('rev-panel-bar');
+    if (barEl) {
+        barEl.style.width = `${pct}%`;
+        barEl.className = pct === 100 ? "bg-emerald-500 h-2 rounded-full transition-all duration-1000" : "bg-[#F57C28] h-2 rounded-full transition-all duration-1000";
+    }
+    
+    checklist.forEach(c => {
+        const el = document.getElementById(c.id);
+        if (el) {
+            if (c.done) {
+                el.innerHTML = `<span class="material-symbols-outlined text-[20px]">check_circle</span> ${c.name}`;
+                el.className = "flex items-center gap-3 text-[14px] font-bold text-emerald-600";
+            } else {
+                el.innerHTML = `<span class="material-symbols-outlined text-[20px]">radio_button_unchecked</span> ${c.name}`;
+                el.className = "flex items-center gap-3 text-[14px] font-medium text-gray-400";
+            }
+        }
+    });
+
+    // 9. Pricing & Payout
+    const pb = document.getElementById('rev-panel-base');
+    if (pb) pb.textContent = `₹${basePrice.toLocaleString('en-IN')}`;
+    
+    let activeDiscounts = [];
+    if(discountsState.newListing) activeDiscounts.push({name: 'New Listing Promo', pct: 20});
+    if(discountsState.lastMinute) activeDiscounts.push({name: 'Last Minute', pct: 5});
+    if(discountsState.weekly) activeDiscounts.push({name: 'Weekly', pct: 10});
+    if(discountsState.monthly) activeDiscounts.push({name: 'Monthly', pct: 20});
+    
+    let discAmountTotal = 0;
+    const guestExpContainer = document.getElementById('rev-panel-guest-exp');
+    if (guestExpContainer) {
+        let expHtml = '';
+        activeDiscounts.forEach(d => {
+            const amt = basePrice * (d.pct / 100);
+            discAmountTotal += amt;
+            expHtml += `<div class="flex justify-between items-center text-[13px] text-orange-800 font-medium"><span>${d.name} (${d.pct}%)</span><span>-₹${amt.toLocaleString('en-IN', {maximumFractionDigits: 0})}</span></div>`;
+        });
+        if (expHtml === '') {
+            expHtml = `<div class="text-[13px] text-gray-500 italic">No discounts applied.</div>`;
+        }
+        guestExpContainer.innerHTML = expHtml;
+    }
+    
+    const priceAfterDiscounts = basePrice - discAmountTotal;
+    const fee = priceAfterDiscounts * 0.03; // 3% fee on discounted price
+    const hostPayout = priceAfterDiscounts - fee;
+    
+    const pf = document.getElementById('rev-panel-fee');
+    if (pf) pf.textContent = `-₹${fee.toLocaleString('en-IN', {maximumFractionDigits: 0})}`;
+    
+    const pt = document.getElementById('rev-panel-total');
+    if (pt) pt.textContent = `₹${hostPayout.toLocaleString('en-IN', {maximumFractionDigits: 0})}`;
+
+    // Update publish button state
+    window.isPublishReady = (pct === 100);
+    togglePublishButton();
+}
+
+function togglePublishButton() {
+    const isCheckedDesktop = document.getElementById('rev-confirm-check')?.checked;
+    const isCheckedMobile = document.getElementById('rev-confirm-check-mobile')?.checked;
+    const isChecked = isCheckedDesktop || isCheckedMobile;
+    
+    const btnDesktop = document.getElementById('final-publish-btn');
+    const btnMobile = document.getElementById('final-publish-btn-mobile');
+    
+    [btnDesktop, btnMobile].forEach(btn => {
+        if (!btn) return;
+        if (window.isPublishReady && isChecked) {
+            btn.disabled = false;
+            btn.classList.remove('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+            btn.classList.add('bg-[#F57C28]', 'hover:bg-[#e06918]', 'text-white');
+        } else {
+            btn.disabled = true;
+            btn.classList.add('bg-gray-300', 'text-gray-500', 'cursor-not-allowed');
+            btn.classList.remove('bg-[#F57C28]', 'hover:bg-[#e06918]', 'text-white');
+        }
+    });
+}
+
+function toggleDiscountNew(key) {
+    discountsState[key] = !discountsState[key];
+    updateDiscountUI();
+    onInputChanged();
+}
+
+function updateDiscountUI() {
+    ['newListing', 'lastMinute', 'weekly', 'monthly'].forEach(key => {
+        const card = document.getElementById(`disc-card-${key}`);
+        const check = document.getElementById(`disc-check-${key}`);
+        if (!card || !check) return;
+        
+        if (discountsState[key]) {
+            card.classList.add('bg-[rgba(245,124,40,0.06)]', 'border-[#F57C28]', 'shadow-[0_4px_16px_rgba(245,124,40,0.15)]');
+            card.classList.remove('bg-white', 'border-gray-200');
+            check.classList.remove('opacity-0', 'scale-50');
+            check.classList.add('opacity-100', 'scale-100');
+        } else {
+            card.classList.remove('bg-[rgba(245,124,40,0.06)]', 'border-[#F57C28]', 'shadow-[0_4px_16px_rgba(245,124,40,0.15)]');
+            card.classList.add('bg-white', 'border-gray-200');
+            check.classList.add('opacity-0', 'scale-50');
+            check.classList.remove('opacity-100', 'scale-100');
+        }
+    });
+    
+    // Live preview update
+    const basePrice = parseFloat(document.getElementById('price-base-input')?.value || 3000);
+    
+    let totalDiscountPct = 0;
+    if(discountsState.newListing) totalDiscountPct += 20;
+    if(discountsState.lastMinute) totalDiscountPct += 5;
+    
+    const amt = basePrice * (totalDiscountPct / 100);
+    const withDiscount = basePrice - amt;
+    
+    const pb = document.getElementById('disc-preview-base');
+    const pn = document.getElementById('disc-preview-new');
+    const ps = document.getElementById('disc-preview-save');
+    const pv = document.getElementById('disc-preview-visibility');
+    
+    if (pb) pb.textContent = `₹${basePrice.toLocaleString('en-IN')}`;
+    if (pn) pn.textContent = `₹${withDiscount.toLocaleString('en-IN', {maximumFractionDigits: 0})}`;
+    if (ps) ps.textContent = `₹${amt.toLocaleString('en-IN', {maximumFractionDigits: 0})}`;
+    
+    if (pv) {
+        if (totalDiscountPct >= 20) {
+            pv.innerHTML = '<span class="material-symbols-outlined text-[16px]">visibility</span> High';
+            pv.className = "font-extrabold text-[#F57C28] text-[14px] flex items-center gap-1";
+        } else if (totalDiscountPct > 0) {
+            pv.innerHTML = '<span class="material-symbols-outlined text-[16px]">visibility</span> Medium';
+            pv.className = "font-extrabold text-blue-600 text-[14px] flex items-center gap-1";
+        } else {
+            pv.innerHTML = '<span class="material-symbols-outlined text-[16px]">visibility</span> Standard';
+            pv.className = "font-extrabold text-gray-500 text-[14px] flex items-center gap-1";
+        }
+    }
+}
+
+function showStepErrorNotification(message, targetElementId = null) {
+    const existing = document.getElementById('step-error-toast');
+    if (existing) existing.remove();
+
+    const toast = document.createElement('div');
+    toast.id = 'step-error-toast';
+    toast.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-rose-600 text-white px-6 py-3.5 rounded-full shadow-2xl font-bold text-sm flex items-center gap-2.5 animate-bounce border-2 border-white';
+    toast.innerHTML = `
+        <span class="material-symbols-outlined text-xl">error</span>
+        <span>${message}</span>
+    `;
+    document.body.appendChild(toast);
+
+    if (targetElementId) {
+        const el = document.getElementById(targetElementId);
+        if (el) {
+            el.classList.add('error', 'border-rose-500', 'bg-rose-50/50', 'ring-2', 'ring-rose-500/20');
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.focus();
+        }
+    }
+
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.5s ease-out';
+        setTimeout(() => toast.remove(), 500);
+    }, 4500);
+}
+
+function clearFieldErrors() {
+    document.querySelectorAll('.form-input-field, textarea, input').forEach(el => {
+        el.classList.remove('error', 'border-rose-500', 'bg-rose-50/50', 'ring-2', 'ring-rose-500/20');
+    });
+}
+
+function validateAndShowErrors() {
+    clearFieldErrors();
+
+    if (currentStep === 2) {
+        const fields = [
+            { id: 'host-first-name', name: 'First Name' },
+            { id: 'host-last-name', name: 'Last Name' },
+            { id: 'host-email', name: 'Email Address' },
+            { id: 'host-phone', name: 'Mobile Number' },
+            { id: 'host-dob', name: 'Date of Birth' },
+            { id: 'host-gender', name: 'Gender' },
+            { id: 'host-id-number', name: 'Government ID Number' },
+            { id: 'host-emergency-name', name: 'Emergency Contact Name' },
+            { id: 'host-emergency-phone', name: 'Emergency Contact Phone' }
+        ];
+
+        for (let f of fields) {
+            const el = document.getElementById(f.id);
+            if (!el || !el.value || el.value.trim() === '') {
+                showStepErrorNotification(`Please fill in your ${f.name} to continue.`, f.id);
+                return false;
+            }
+        }
+
+        const terms = document.getElementById('host-terms-check');
+        if (terms && !terms.checked) {
+            showStepErrorNotification('Please accept the PauseHour Partner Terms to continue.', 'host-terms-check');
+            return false;
+        }
+    } else if (currentStep === 3) {
+        if (!selectedPropertyType) {
+            showStepErrorNotification('Please select what best describes your property (e.g. Villa, House, Apartment).');
+            return false;
+        }
+    } else if (currentStep === 4) {
+        if (!selectedPlaceType) {
+            showStepErrorNotification('Please select the type of place guests will have.');
+            return false;
+        }
+    } else if (currentStep === 5) {
+        const street = document.getElementById('loc-street');
+        const city = document.getElementById('loc-city');
+        const pin = document.getElementById('loc-pincode');
+
+        if (!street || !street.value.trim()) {
+            showStepErrorNotification('Please enter your Street Address.', 'loc-street');
+            return false;
+        }
+        if (!city || !city.value.trim()) {
+            showStepErrorNotification('Please enter your City.', 'loc-city');
+            return false;
+        }
+        if (!pin || !pin.value.trim()) {
+            showStepErrorNotification('Please enter your PIN code.', 'loc-pincode');
+            return false;
+        }
+    } else if (currentStep === 10) {
+        if (uploadedPhotos.length < 5) {
+            showStepErrorNotification(`Please upload at least 5 photos of your space. Currently uploaded: ${uploadedPhotos.length}/5.`);
+            return false;
+        }
+    } else if (currentStep === 11) {
+        const title = document.getElementById('property-title-input')?.value?.trim();
+        if (!title || title.length < 10) {
+            showStepErrorNotification('Please provide a title of at least 10 characters.', 'property-title-input');
+            return false;
+        }
+    } else if (currentStep === 12) {
+        if (selectedHighlights.size === 0 || selectedHighlights.size > 2) {
+            showStepErrorNotification('Please select 1 or 2 highlights.');
+            return false;
+        }
+    } else if (currentStep === 13) {
+        const desc = document.getElementById('property-desc-input');
+        if (!desc || desc.value.trim().length < 50) {
+            showStepErrorNotification('Please write a description of at least 50 characters.', 'property-desc-input');
+            return false;
+        }
+    } else if (currentStep === 16) {
+        const price = parseFloat(document.getElementById('price-base-input')?.value || 0);
+        if (isNaN(price) || price < 500) {
+            showStepErrorNotification('Please set a valid base price of at least ₹500.', 'price-base-input');
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function validateCurrentStep() {
+    return true;
+}
+
+function onInputChanged() {
+    saveStateToLocalStorage();
+}
+
+function updateContinueButtonState() {
+    const btn = document.getElementById('wizard-continue-btn');
+    if (!btn) return;
+    
+    let isComplete = true;
+    if (currentStep === 3) {
+        isComplete = !!selectedPropertyType;
+    } else if (currentStep === 4) {
+        isComplete = !!selectedPlaceType;
+    }
+    
+    if (isComplete) {
+        btn.disabled = false;
+        btn.classList.remove('opacity-50', 'cursor-not-allowed', 'bg-gray-300', 'hover:bg-gray-300', 'text-gray-500');
+        btn.classList.add('bg-[#F57C28]', 'hover:bg-[#e06918]', 'text-white', 'shadow-[0_8px_30px_rgb(245,124,40,0.3)]', 'active:scale-95');
+    } else {
+        btn.disabled = true;
+        btn.classList.add('opacity-50', 'cursor-not-allowed', 'bg-gray-300', 'hover:bg-gray-300', 'text-gray-500');
+        btn.classList.remove('bg-[#F57C28]', 'hover:bg-[#e06918]', 'text-white', 'shadow-[0_8px_30px_rgb(245,124,40,0.3)]', 'active:scale-95');
+    }
+}
+
+function goToStep(stepNumber) {
+    const isForward = stepNumber > currentStep;
+    const oldStep = currentStep;
+    currentStep = stepNumber;
+
+    const oldEl = document.getElementById(`step-${oldStep}-container`);
+    const activeEl = document.getElementById(`step-${stepNumber}-container`);
+
+    if (oldEl && oldEl !== activeEl) {
+        oldEl.style.transition = 'all 300ms cubic-bezier(0.4, 0, 0.2, 1)';
+        oldEl.style.opacity = '0';
+        oldEl.style.transform = isForward ? 'translateX(-30px)' : 'translateX(30px)';
+        
+        setTimeout(() => {
+            oldEl.classList.add('hidden');
+            oldEl.style.transform = '';
+            oldEl.style.opacity = '';
+            
+            showNextStep();
+        }, 200); // slightly overlap for fluidity
+    } else {
+        for (let i = 1; i <= 20; i++) {
+            const el = document.getElementById(`step-${i}-container`);
+            if (el && i !== stepNumber) el.classList.add('hidden');
+        }
+        showNextStep();
+    }
+
+    function showNextStep() {
+        if (!activeEl) return;
+        
+        if (stepNumber === 11) {
+            renderTitleSuggestions();
+            const c = document.getElementById('loc-city')?.value?.trim();
+            const st = document.getElementById('loc-state')?.value?.trim();
+            const locPreview = document.getElementById('title-preview-location');
+            if (locPreview) {
+                locPreview.textContent = (c && st) ? `${c}, ${st}` : 'Location pending...';
+            }
+        }
+        activeEl.classList.remove('hidden');
+        activeEl.style.transition = 'none';
+        activeEl.style.opacity = '0';
+        activeEl.style.transform = isForward ? 'translateX(30px)' : 'translateX(-30px)';
+        
+        // Trigger reflow
+        void activeEl.offsetWidth;
+        
+        activeEl.style.transition = 'all 300ms cubic-bezier(0.4, 0, 0.2, 1)';
+        activeEl.style.opacity = '1';
+        activeEl.style.transform = 'translateX(0)';
+        
+        setTimeout(() => {
+            activeEl.style.transform = '';
+            activeEl.style.opacity = '';
+        }, 300);
+    }
+
+    const progressFill = document.getElementById('progress-bar-fill');
+    const stepText = document.getElementById('step-indicator-text');
+    const catBadge = document.getElementById('progress-category-badge');
+
+    if (progressFill) progressFill.style.width = `${(stepNumber / 20) * 100}%`;
+    if (stepText) stepText.textContent = `Step ${stepNumber} of 20`;
+
+    if (catBadge) {
+        if (stepNumber <= 7) catBadge.textContent = '1. Property Details';
+        else if (stepNumber <= 13) catBadge.textContent = '2. Space Specs & Photos';
+        else catBadge.textContent = '3. Pricing & Publish';
+    }
+
+    const backBtn = document.getElementById('wizard-back-btn');
+    const bottomBar = document.getElementById('wizard-bottom-bar');
+    const continueBtnText = document.getElementById('continue-btn-text');
+
+    if (stepNumber === 1 || stepNumber === 20) {
+        if (bottomBar) bottomBar.classList.add('hidden');
+    } else {
+        if (bottomBar) bottomBar.classList.remove('hidden');
+        if (backBtn) {
+            backBtn.classList.remove('hidden');
+            backBtn.style.display = 'flex';
+        }
+    }
+
+    if (stepNumber === 19) {
+        continueBtnText.textContent = 'Publish Listing';
+        renderReviewScreen();
+    } else {
+        continueBtnText.textContent = 'Continue';
+    }
+
+    if (stepNumber === 5) setTimeout(initLeafletMap, 100);
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    updateContinueButtonState();
+}
+
+function handleWizardContinue() {
+    if (!validateAndShowErrors()) {
+        return;
+    }
+
+    if (currentStep === 19) {
+        publishFinalListing();
+    } else if (currentStep === 7) {
+        goToStep(9);
+    } else if (currentStep === 13) {
+        goToStep(15);
+    } else {
+        goToStep(currentStep + 1);
+    }
+}
+
+function handleWizardBack() {
+    const params = new URLSearchParams(window.location.search);
+    const isNewListing = params.get('action') === 'new_listing';
+
+    if (currentStep === 3 && isNewListing) {
+        const isInSubfolder = /\/pages\//.test(window.location.pathname);
+        window.location.href = isInSubfolder ? '../host-dashboard.html' : 'host-dashboard.html';
+        return;
+    }
+
+    if (currentStep === 9) {
+        goToStep(7);
+    } else if (currentStep === 15) {
+        goToStep(13);
+    } else if (currentStep > 1) {
+        goToStep(currentStep - 1);
+    }
+}
+
+
+function publishFinalListing() {
+    if (!window.isPublishReady) {
+        const toast = document.createElement('div');
+        toast.className = 'fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-rose-600 text-white px-6 py-3.5 rounded-full shadow-2xl font-bold text-sm flex items-center gap-2.5 animate-bounce border-2 border-white';
+        toast.innerHTML = `<span class="material-symbols-outlined text-xl">error</span><span>Complete all checklist items to publish.</span>`;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 3000);
+        return;
+    }
+
+    const finalDoc = {
+        id: "ph_listing_" + Date.now(),
+        title: document.getElementById('property-title-input')?.value || 'Luxury Villa with Private Pool',
+        highlights: Array.from(selectedHighlights),
+        description: document.getElementById('property-desc-input')?.value || '',
+        bookingMode: bookingMode,
+        basePrice: parseFloat(document.getElementById('price-base-input')?.value || 3000),
+        weekendAdjustment: parseFloat(document.getElementById('price-weekend-input')?.value || 2),
+        discounts: discountsState,
+        safety: {
+            cctv: document.getElementById('safety-cctv')?.checked || false,
+            noiseMonitor: document.getElementById('safety-noise')?.checked || false,
+            weapons: document.getElementById('safety-weapons')?.checked || false
+        },
+        city: document.getElementById('loc-city')?.value || '',
+        street: document.getElementById('loc-street')?.value || '',
+        pincode: document.getElementById('loc-pincode')?.value || '',
+        lat: propertyLocation.lat,
+        lng: propertyLocation.lng,
+        selectedPropertyType,
+        selectedPlaceType,
+        showPreciseLocation,
+        selectedAmenities: Array.from(selectedAmenities),
+        customAmenities: customAmenities,
+        counterState: counterState,
+        uploadedPhotos: uploadedPhotos,
+        status: "published",
+        completedSteps: 20,
+        publishedAt: new Date().toISOString()
+    };
+
+    const rawList = localStorage.getItem('pausehour_published_listings') || '[]';
+    const listings = JSON.parse(rawList);
+    listings.push(finalDoc);
+    localStorage.setItem('pausehour_published_listings', JSON.stringify(listings));
+    localStorage.removeItem('pausehour_partner_draft');
+
+    if (!localStorage.getItem('pausehour_partner_profile')) {
+        const partnerProfile = {
+            id: "ph_partner_" + Date.now(),
+            firstName: document.getElementById('host-first-name')?.value || 'New',
+            lastName: document.getElementById('host-last-name')?.value || 'Partner',
+            email: document.getElementById('host-email')?.value || localStorage.getItem('userEmail') || '',
+            phone: document.getElementById('host-phone')?.value || localStorage.getItem('userPhone') || '',
+            createdAt: new Date().toISOString()
+        };
+        localStorage.setItem('pausehour_partner_profile', JSON.stringify(partnerProfile));
+    }
+
+    const overlay = document.getElementById('publish-modal');
+    if(overlay) {
+        overlay.classList.remove('hidden');
+        overlay.style.display = 'flex';
+        setTimeout(() => {
+            const check = document.getElementById('publish-success-icon');
+            if(check) {
+                check.classList.remove('scale-0');
+                check.classList.add('scale-100');
+            }
+        }, 100);
+    }
+}
+
+function saveStateToLocalStorage() {
+    const draft = {
+        firstName: document.getElementById('host-first-name')?.value || '',
+        lastName: document.getElementById('host-last-name')?.value || '',
+        email: document.getElementById('host-email')?.value || '',
+        phone: document.getElementById('host-phone')?.value || '',
+        altPhone: document.getElementById('host-alt-phone')?.value || '',
+        dob: document.getElementById('host-dob')?.value || '',
+        gender: document.getElementById('host-gender')?.value || '',
+        nationality: document.getElementById('host-nationality')?.value || '',
+        language: document.getElementById('host-language')?.value || '',
+        idType: document.getElementById('host-id-type')?.value || '',
+        idNumber: document.getElementById('host-id-number')?.value || '',
+        emergencyName: document.getElementById('host-emergency-name')?.value || '',
+        emergencyPhone: document.getElementById('host-emergency-phone')?.value || '',
+        emergencyRel: document.getElementById('host-emergency-rel')?.value || '',
+        street: document.getElementById('loc-street')?.value || '',
+        apt: document.getElementById('loc-apt')?.value || '',
+        city: document.getElementById('loc-city')?.value || '',
+        pincode: document.getElementById('loc-pincode')?.value || '',
+        title: document.getElementById('property-title-input')?.value || '',
+        description: document.getElementById('property-desc-input')?.value || '',
+        basePrice: document.getElementById('price-base-input')?.value || '3000',
+        weekendPct: document.getElementById('price-weekend-input')?.value || '2',
+        selectedPropertyType, selectedPlaceType, showPreciseLocation, counterState,
+        selectedAmenities: Array.from(selectedAmenities),
+        customAmenities: customAmenities,
+        selectedHighlights: Array.from(selectedHighlights),
+        bookingMode, discountsState, uploadedPhotos, step: currentStep,
+        lat: propertyLocation.lat,
+        lng: propertyLocation.lng
+    };
+    try {
+        localStorage.setItem('pausehour_partner_draft', JSON.stringify(draft));
+    } catch (e) {
+        console.error("Storage save error:", e);
+    }
+}
+
+function loadStateFromLocalStorage() {
+    try {
+        const raw = localStorage.getItem('pausehour_partner_draft');
+        if (!raw) return;
+        const draft = JSON.parse(raw);
+
+        if (draft.firstName) document.getElementById('host-first-name').value = draft.firstName;
+        if (draft.lastName) document.getElementById('host-last-name').value = draft.lastName;
+        if (draft.email) document.getElementById('host-email').value = draft.email;
+        if (draft.phone) document.getElementById('host-phone').value = draft.phone;
+        if (draft.altPhone) document.getElementById('host-alt-phone').value = draft.altPhone;
+        if (draft.dob) document.getElementById('host-dob').value = draft.dob;
+        if (draft.gender) document.getElementById('host-gender').value = draft.gender;
+        if (draft.nationality) document.getElementById('host-nationality').value = draft.nationality;
+        if (draft.language) document.getElementById('host-language').value = draft.language;
+        if (draft.idType) document.getElementById('host-id-type').value = draft.idType;
+        if (draft.idNumber) document.getElementById('host-id-number').value = draft.idNumber;
+        if (draft.emergencyName) document.getElementById('host-emergency-name').value = draft.emergencyName;
+        if (draft.emergencyPhone) document.getElementById('host-emergency-phone').value = draft.emergencyPhone;
+        if (draft.emergencyRel) document.getElementById('host-emergency-rel').value = draft.emergencyRel;
+        if (draft.street) document.getElementById('loc-street').value = draft.street;
+        if (draft.apt) document.getElementById('loc-apt').value = draft.apt;
+        if (draft.city) document.getElementById('loc-city').value = draft.city;
+        if (draft.pincode) document.getElementById('loc-pincode').value = draft.pincode;
+        if (draft.title) document.getElementById('property-title-input').value = draft.title;
+        if (draft.description) document.getElementById('property-desc-input').value = draft.description;
+        if (draft.basePrice) document.getElementById('price-base-input').value = draft.basePrice;
+        if (draft.weekendPct) document.getElementById('price-weekend-input').value = draft.weekendPct;
+
+        if (draft.lat !== undefined && draft.lng !== undefined) {
+            propertyLocation.lat = draft.lat;
+            propertyLocation.lng = draft.lng;
+            const geoText = document.getElementById('geo-lat-lng');
+            if (geoText) geoText.textContent = `${draft.lat.toFixed(4)}° N, ${draft.lng.toFixed(4)}° E`;
+            if (leafletMap && leafletMarker) {
+                leafletMap.setView([draft.lat, draft.lng], 15);
+                leafletMarker.setLatLng([draft.lat, draft.lng]);
+            }
+        }
+        if (draft.selectedPropertyType) selectPropertyType(draft.selectedPropertyType);
+        if (draft.selectedPlaceType) selectPlaceType(draft.selectedPlaceType);
+        if (draft.selectedHighlights) selectedHighlights = new Set(draft.selectedHighlights);
+        if (draft.selectedAmenities) selectedAmenities = new Set(draft.selectedAmenities);
+        if (draft.customAmenities) customAmenities = draft.customAmenities;
+        if (draft.bookingMode) selectBookingMode(draft.bookingMode);
+        if (draft.counterState) counterState = draft.counterState;
+        
+        if (draft.uploadedPhotos && Array.isArray(draft.uploadedPhotos)) {
+            uploadedPhotos = draft.uploadedPhotos;
+            renderPhotosGrid();
+        }
+        
+        if (draft.step) {
+            goToStep(draft.step);
+        }
+
+    } catch(e) {
+        console.error("Draft load error:", e);
+    }
+}
+
+function saveAndExit() {
+    saveStateToLocalStorage();
+    alert('Partner onboarding draft saved!');
+    location.href = 'index.html';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    renderPropertyGrid();
+    window.PropertyComponents.renderPlaceTypeGrid('place-type-grid', selectedPlaceType, selectPlaceType);
+    renderHighlightsGrid();
+    renderAmenities();
+    loadStateFromLocalStorage();
+    calculatePricePreview();
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('action') === 'new_listing') {
+        if (typeof currentStep !== 'undefined' && currentStep < 3) {
+            goToStep(3);
+        }
+    }
+});
+</script>
+<script src="assets/js/shared/notifications.js"></script>
+<script src="assets/js/shared/favourites.js"></script>
+<script src="assets/js/shared/auth.js"></script>
+<script>
+function restrictAlphabets(e) {
+    if ([46, 8, 9, 27, 13, 110, 190].indexOf(e.keyCode) !== -1 ||
+        (e.keyCode === 65 && (e.ctrlKey === true || e.metaKey === true)) ||
+        (e.keyCode === 67 && (e.ctrlKey === true || e.metaKey === true)) ||
+        (e.keyCode === 86 && (e.ctrlKey === true || e.metaKey === true)) ||
+        (e.keyCode === 88 && (e.ctrlKey === true || e.metaKey === true)) ||
+        (e.keyCode >= 35 && e.keyCode <= 40)) {
+            return;
+    }
+    if ((e.shiftKey || (e.keyCode < 48 || e.keyCode > 57)) && (e.keyCode < 96 || e.keyCode > 105)) {
+        if (e.key === '+' || e.key === ' ') return;
+        e.preventDefault();
+    }
+}
+document.getElementById('host-phone')?.addEventListener('keydown', restrictAlphabets);
+document.getElementById('host-alt-phone')?.addEventListener('keydown', restrictAlphabets);
+document.getElementById('host-emergency-phone')?.addEventListener('keydown', restrictAlphabets);
+</script>
+
+    <!-- Premium Publish Modal -->
+    <div id="publish-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/60 backdrop-blur-md">
+        <div class="bg-white rounded-[24px] max-w-[400px] w-full mx-4 shadow-2xl p-8 relative overflow-hidden text-center slide-in-up">
+            <div class="relative z-10 space-y-4">
+                <div class="w-20 h-20 bg-emerald-100 text-emerald-500 rounded-full flex items-center justify-center mx-auto shadow-inner scale-0 transition-all duration-500 delay-100" id="publish-success-icon">
+                    <span class="material-symbols-outlined text-[40px]">check_circle</span>
+                </div>
+                
+                <h2 class="font-sans text-2xl font-bold text-gray-900 mt-2">Congratulations!</h2>
+                <p class="text-gray-600 text-[15px] font-medium leading-relaxed pb-2">Your listing has been published successfully. Guests can now discover and book your space.</p>
+                
+                <div class="pt-2 border-t border-gray-100">
+                    <button onclick="window.location.href='host-dashboard.html'" class="w-full mt-4 py-3.5 bg-[#F57C28] hover:bg-[#e06918] text-white font-bold rounded-xl transition-all shadow-md active:scale-95">Go to Host Dashboard</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <global-footer></global-footer>
+    <script src="assets/js/shared/footer.js"></script>
+</body>
+</html>

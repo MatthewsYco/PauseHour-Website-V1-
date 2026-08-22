@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>My Trips & Bookings | PauseHour</title>
+<meta name="description" content="View your upcoming, past, and cancelled luxury stay bookings on PauseHour.">    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "brand-orange": "#F57C28",
+                        "brand-orange-hover": "#e06b1b",
+                        "brand-orange-light": "#fef4ec",
+                        "primary": "#0f3b40",
+                        "primary-hover": "#0a2b2f",
+                        "gold-accent": "#d4a373",
+                        "sand": "#f8f6f2",
+                        "sand-muted": "#f1ede6",
+                        "dark": "#121617",
+                        "on-surface": "#1a1a1a",
+                        "on-surface-muted": "#687076",
+                        "surface": "#ffffff",
+                        "outline-light": "#e8e5df"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "2xl": "1.25rem",
+                        "3xl": "1.75rem",
+                        "4xl": "2.25rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "container-max": "1280px",
+                        "margin-desktop": "80px",
+                        "margin-mobile": "20px"
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+                        "serif": ["Playfair Display", "Georgia", "serif"]
+                    },
+                    boxShadow: {
+                        "apple": "0 10px 30px -10px rgba(0, 0, 0, 0.08)",
+                        "apple-hover": "0 20px 40px -15px rgba(0, 0, 0, 0.12)",
+                        "glass": "0 20px 50px rgba(0, 0, 0, 0.18)",
+                        "orange-glow": "0 8px 25px -4px rgba(245, 124, 40, 0.3)"
+                    }
+                }
+            }
+        }
+    </script>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/css/global.css">
+<style>
+    .trip-tab-btn {
+        padding: 10px 24px;
+        border-radius: 9999px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #6b7280;
+        transition: all 0.25s ease;
+        cursor: pointer;
+    }
+    .trip-tab-btn.active {
+        background-color: #F57C28;
+        color: #ffffff;
+        box-shadow: 0 4px 14px rgba(245, 124, 40, 0.3);
+    }
+    .trip-card {
+        background: #ffffff;
+        border: 1px solid rgba(0,0,0,0.08);
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .trip-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+    }
+</style>
+</head>
+<body class="bg-[#f8f6f2] text-gray-900 font-sans antialiased min-h-screen flex flex-col">
+
+<!-- Header -->
+<header class="fixed top-0 left-0 w-full z-50 bg-white border-b border-gray-200 shadow-sm px-6 md:px-12 py-3.5">
+    <div class="max-w-[1440px] mx-auto flex justify-between items-center">
+        <div class="flex items-center gap-10">
+            <a href="../" class="shrink-0">
+                <img src="../assets/images/pausehour_logo.png" alt="PauseHour Logo" class="h-7 md:h-8 w-auto object-contain">
+            </a>
+            <nav class="hidden md:flex gap-10">
+                <a class="text-gray-900 font-extrabold text-base border-b-2 border-[#F57C28] pb-1 tracking-tight" href="explore.html">Spaces</a>
+                <a class="text-gray-500 hover:text-gray-900 font-semibold text-base transition-colors tracking-tight" href="#">Partner</a>
+            </nav>
+        </div>
+        <div id="nav-auth-container" class="flex items-center gap-4 relative">
+            <div class="animate-pulse w-20 h-9 bg-gray-100 rounded-xl"></div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Section -->
+<main class="flex-1 pt-28 pb-24 px-6 md:px-10">
+    <div class="max-w-[1080px] mx-auto w-full">
+        
+        <!-- Header Title & Filter Tabs -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+            <div>
+                <h1 class="font-sans text-3xl md:text-4xl font-bold text-gray-900 mb-2">My Trips & Bookings</h1>
+                <p class="text-sm text-gray-500">Manage your luxury stays, view itineraries and digital boarding passes</p>
+            </div>
+
+            <!-- Tabs: Upcoming, Past, Cancelled -->
+            <div class="flex items-center gap-2 bg-white p-1.5 rounded-full border border-gray-200 shadow-sm w-fit">
+                <button onclick="switchTripTab('upcoming')" id="tab-upcoming" class="trip-tab-btn active">Upcoming</button>
+                <button onclick="switchTripTab('past')" id="tab-past" class="trip-tab-btn">Past</button>
+                <button onclick="switchTripTab('cancelled')" id="tab-cancelled" class="trip-tab-btn">Cancelled</button>
+            </div>
+        </div>
+
+        <!-- Trips List Container -->
+        <div id="trips-list-container" class="space-y-6">
+            <!-- Rendered by JS -->
+        </div>
+
+        <!-- Premium Empty State -->
+        <div id="trips-empty-state" class="hidden">
+            <div class="bg-white rounded-3xl border border-gray-200/80 p-12 text-center max-w-md mx-auto shadow-sm my-8">
+                <div class="w-24 h-24 rounded-full bg-orange-50 text-[#F57C28] flex items-center justify-center mx-auto mb-6 shadow-inner">
+                    <span class="material-symbols-outlined text-5xl">confirmation_number</span>
+                </div>
+                <h3 class="font-sans text-2xl font-bold text-gray-900 mb-2">No trips booked yet</h3>
+                <p class="text-sm text-gray-500 mb-8 leading-relaxed">
+                    When you reserve a luxury villa, penthouse, or boutique retreat on PauseHour, your itinerary will appear here.
+                </p>
+                <a href="explore.html" class="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-[#F57C28] hover:bg-[#e06918] text-white font-bold text-sm rounded-full transition-all shadow-md active:scale-95">
+                    <span class="material-symbols-outlined text-base">explore</span> Explore Spaces
+                </a>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<script>
+let activeTab = 'upcoming';
+
+function getBookingsFromStorage() {
+    try {
+        return JSON.parse(localStorage.getItem('pausehour_bookings')) || [];
+    } catch { return []; }
+}
+
+function renderTrips() {
+    const bookings = getBookingsFromStorage();
+    const container = document.getElementById('trips-list-container');
+    const emptyState = document.getElementById('trips-empty-state');
+
+    const filtered = bookings.filter(b => {
+        const status = (b.status || 'upcoming').toLowerCase();
+        return status === activeTab;
+    });
+
+    if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+    }
+
+    emptyState.classList.add('hidden');
+
+    container.innerHTML = filtered.map(b => `
+        <article class="trip-card flex flex-col md:flex-row items-center gap-6 p-6">
+            <img src="${b.image || 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&q=80&w=800'}" alt="${b.title || 'Luxury Space'}" class="w-full md:w-56 h-40 object-cover rounded-2xl shrink-0">
+            
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="px-3 py-1 bg-emerald-50 text-emerald-700 text-xs font-extrabold rounded-full uppercase tracking-wider">${b.status || 'Confirmed'}</span>
+                    <span class="text-xs text-gray-400 font-mono">ID: #${b.id || 'PH-8921'}</span>
+                </div>
+                <h3 class="font-sans text-xl font-bold text-gray-900 truncate mb-1">${b.title || b.spaceName || 'Luxury Stay'}</h3>
+                <p class="text-xs text-gray-500 truncate mb-3 flex items-center gap-1">
+                    <span class="material-symbols-outlined text-base text-gray-400">location_on</span> ${b.location || 'Hyderabad, Telangana'}
+                </p>
+                <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-gray-700">
+                    <span class="bg-gray-100 px-3 py-1.5 rounded-lg"><strong class="text-gray-900">Dates:</strong> ${b.dates || 'Aug 10 - Aug 15'}</span>
+                    <span class="bg-gray-100 px-3 py-1.5 rounded-lg"><strong class="text-gray-900">Guests:</strong> ${b.guests || '2 Adults'}</span>
+                    <span class="bg-gray-100 px-3 py-1.5 rounded-lg"><strong class="text-gray-900">Total:</strong> ₹${(b.totalAmount || b.price || 9999).toLocaleString('en-IN')}</span>
+                </div>
+            </div>
+
+
+        </article>
+    `).join('');
+}
+
+function switchTripTab(tabName) {
+    activeTab = tabName;
+    ['upcoming', 'past', 'cancelled'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) {
+            btn.classList.toggle('active', t === tabName);
+        }
+    });
+    renderTrips();
+}
+
+document.addEventListener('DOMContentLoaded', renderTrips);
+</script>
+
+<!-- Shared Scripts -->
+<script src="../assets/js/shared/notifications.js"></script>
+<script src="../assets/js/shared/favourites.js"></script>
+<script src="../assets/js/shared/auth.js"></script>
+    <global-footer></global-footer>
+    <script src="../assets/js/shared/footer.js"></script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Your Favourites | PauseHour</title>
+<meta name="description" content="View your saved favourite spaces on PauseHour. Pools, spas, workspaces and premium retreats you've loved across India.">    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "brand-orange": "#F57C28",
+                        "brand-orange-hover": "#e06b1b",
+                        "brand-orange-light": "#fef4ec",
+                        "primary": "#0f3b40",
+                        "primary-hover": "#0a2b2f",
+                        "gold-accent": "#d4a373",
+                        "sand": "#f8f6f2",
+                        "sand-muted": "#f1ede6",
+                        "dark": "#121617",
+                        "on-surface": "#1a1a1a",
+                        "on-surface-muted": "#687076",
+                        "surface": "#ffffff",
+                        "outline-light": "#e8e5df"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "2xl": "1.25rem",
+                        "3xl": "1.75rem",
+                        "4xl": "2.25rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "container-max": "1280px",
+                        "margin-desktop": "80px",
+                        "margin-mobile": "20px"
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+                        "serif": ["Playfair Display", "Georgia", "serif"]
+                    },
+                    boxShadow: {
+                        "apple": "0 10px 30px -10px rgba(0, 0, 0, 0.08)",
+                        "apple-hover": "0 20px 40px -15px rgba(0, 0, 0, 0.12)",
+                        "glass": "0 20px 50px rgba(0, 0, 0, 0.18)",
+                        "orange-glow": "0 8px 25px -4px rgba(245, 124, 40, 0.3)"
+                    }
+                }
+            }
+        }
+    </script>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/global.css">
+<style>
+    .fav-card {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        cursor: pointer;
+        background: #ffffff;
+        border: 1px solid rgba(0,0,0,0.06);
+        box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .fav-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+    }
+    .fav-card-img {
+        transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .fav-card:hover .fav-card-img {
+        transform: scale(1.05);
+    }
+    .empty-heart-float {
+        animation: emptyHeartFloat 3s ease-in-out infinite;
+    }
+    @keyframes emptyHeartFloat {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-8px) scale(1.03); }
+    }
+</style>
+</head>
+<body class="bg-[#f8f6f2] text-gray-900 font-sans antialiased min-h-screen flex flex-col">
+
+<!-- Header (Rendered dynamically by auth.js) -->
+<!-- Top Navigation Bar (Clean White Background) -->
+<header class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-6 md:px-10 py-3.5 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+            <a href="/" class="shrink-0 flex items-center transition-opacity hover:opacity-80">
+                <img src="assets/images/pausehour_logo.png" alt="PauseHour Logo" class="h-7 md:h-8 w-auto object-contain">
+            </a>
+
+            <nav class="hidden md:flex items-center gap-10">
+                <a class="text-gray-900 font-bold text-sm border-b-2 border-[#F57C28] pb-0.5 tracking-tight" href="pages/explore.html">Spaces</a>
+                <a class="text-gray-600 hover:text-gray-900 font-semibold text-sm transition-colors tracking-tight" href="pages/partner.html">Partner</a>
+            </nav>
+
+            <div id="nav-auth-container" class="flex items-center gap-5 relative shrink-0">
+                <a href="pages/favourites.html" class="text-gray-600 hover:text-gray-900 transition-all p-1 hover:scale-110 shrink-0" title="Wishlist">
+                    <span class="material-symbols-outlined text-2xl">favorite</span>
+                </a>
+                <div class="relative shrink-0" id="ph-bell-wrapper">
+                    <button class="text-gray-600 hover:text-gray-900 transition-all p-1.5 rounded-full hover:bg-gray-100 block focus:outline-none cursor-pointer" title="Notifications" id="ph-bell-btn" onclick="toggleNotifDropdown()">
+                        <span class="material-symbols-outlined text-2xl">notifications</span>
+                    </button>
+                </div>
+                <div class="relative shrink-0" id="ph-profile-wrapper">
+                    <button onclick="toggleProfileDropdown()" class="w-10 h-10 rounded-full bg-gray-100 text-gray-700 border border-gray-200 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer focus:outline-none" id="ph-profile-btn" title="Profile">
+                        <span class="material-symbols-outlined text-xl">person</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="flex-1 pt-28 pb-24 px-6 md:px-10">
+    <div class="max-w-[1080px] mx-auto w-full">
+        <!-- Page Title -->
+        <div class="mb-8">
+            <h1 class="font-sans text-3xl md:text-4xl font-bold text-gray-900 mb-2">Your Favourite Spaces</h1>
+            <p class="text-sm text-gray-500" id="fav-count-label"></p>
+        </div>
+
+        <!-- Favourites Grid (dynamically rendered) -->
+        <div id="favourites-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Cards injected by JS -->
+        </div>
+
+        <!-- Empty State (initially hidden, shown by JS) -->
+        <div id="favourites-empty" class="hidden">
+            <div class="flex flex-col items-center justify-center py-16 px-6 text-center max-w-md mx-auto">
+                <!-- Floating heart illustration -->
+                <div class="empty-heart-float mb-8">
+                    <div class="w-28 h-28 rounded-full bg-gradient-to-br from-orange-50 to-rose-50 flex items-center justify-center shadow-lg border border-orange-100">
+                        <span class="material-symbols-outlined text-6xl text-[#F57C28]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+                    </div>
+                </div>
+                <h2 class="font-sans text-2xl font-bold text-gray-900 mb-3">No favourite spaces yet</h2>
+                <p class="text-sm text-gray-500 leading-relaxed mb-8">
+                    Start exploring and save spaces you love. They'll appear right here.
+                </p>
+                <a href="pages/explore.html" class="px-8 py-3.5 rounded-full bg-[#F57C28] hover:bg-[#e06918] text-white text-sm font-bold inline-flex items-center gap-2 shadow-md transition-all active:scale-95">
+                    Browse Spaces <span class="material-symbols-outlined text-base">arrow_forward</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+function renderFavouritesPage() {
+    const favs = getFavourites();
+    const grid = document.getElementById('favourites-grid');
+    const empty = document.getElementById('favourites-empty');
+    const countLabel = document.getElementById('fav-count-label');
+
+    if (favs.length === 0) {
+        grid.classList.add('hidden');
+        empty.classList.remove('hidden');
+        countLabel.textContent = '';
+        return;
+    }
+
+    grid.classList.remove('hidden');
+    empty.classList.add('hidden');
+    countLabel.textContent = `${favs.length} saved space${favs.length > 1 ? 's' : ''}`;
+
+    grid.innerHTML = favs.map((f, i) => `
+        <div class="fav-card slide-in-up" style="animation-delay: ${i * 0.08}s" onclick="location.href='pages/property.html'">
+            <div class="aspect-[4/3] overflow-hidden relative">
+                <img src="${f.image}" alt="${f.name}" class="fav-card-img w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+                <button
+                    class="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center shadow-md hover:bg-white transition-colors z-10"
+                    data-fav-id="${f.id}" data-fav-name="${f.name}" data-fav-location="${f.location}" data-fav-price="${f.price}" data-fav-rating="${f.rating}" data-fav-reviews="${f.reviews}" data-fav-image="${f.image}"
+                    onclick="handleHeartClick(event, this);">
+                    <span class="material-symbols-outlined text-red-500 text-xl" style="font-variation-settings: 'FILL' 1;">favorite</span>
+                </button>
+            </div>
+            <div class="p-5">
+                <div class="flex justify-between items-start mb-1">
+                    <h3 class="font-bold text-base text-gray-900 truncate pr-2">${f.name}</h3>
+                    <div class="flex items-center gap-1 text-sm font-semibold text-gray-700 shrink-0">
+                        <span class="material-symbols-outlined text-amber-500 text-sm" style="font-variation-settings: 'FILL' 1;">star</span>
+                        ${f.rating}
+                    </div>
+                </div>
+                <p class="text-sm text-gray-500 mb-2">${f.location}</p>
+                <p class="font-bold text-gray-900">${f.price}</p>
+            </div>
+        </div>
+    `).join('');
+
+    setTimeout(initFavouriteButtons, 50);
+}
+
+window.addEventListener('favouritesChanged', renderFavouritesPage);
+
+document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(renderFavouritesPage, 100);
+});
+</script>
+
+<!-- Shared Scripts -->
+<script src="assets/js/shared/notifications.js"></script>
+<script src="assets/js/shared/favourites.js"></script>
+<script src="assets/js/shared/auth.js"></script>
+    <global-footer></global-footer>
+    <script src="assets/js/shared/footer.js"></script>
+</body>
+</html>

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>PauseHour Spaces | Premium Luxury Homes & Retreats</title>
+<meta name="description" content="Discover luxury villas, penthouses, lake palaces, and private retreats across India on PauseHour.">    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "brand-orange": "#F57C28",
+                        "brand-orange-hover": "#e06b1b",
+                        "brand-orange-light": "#fef4ec",
+                        "primary": "#0f3b40",
+                        "primary-hover": "#0a2b2f",
+                        "gold-accent": "#d4a373",
+                        "sand": "#f8f6f2",
+                        "sand-muted": "#f1ede6",
+                        "dark": "#121617",
+                        "on-surface": "#1a1a1a",
+                        "on-surface-muted": "#687076",
+                        "surface": "#ffffff",
+                        "outline-light": "#e8e5df"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "2xl": "1.25rem",
+                        "3xl": "1.75rem",
+                        "4xl": "2.25rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "container-max": "1280px",
+                        "margin-desktop": "80px",
+                        "margin-mobile": "20px"
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+                        "serif": ["Playfair Display", "Georgia", "serif"]
+                    },
+                    boxShadow: {
+                        "apple": "0 10px 30px -10px rgba(0, 0, 0, 0.08)",
+                        "apple-hover": "0 20px 40px -15px rgba(0, 0, 0, 0.12)",
+                        "glass": "0 20px 50px rgba(0, 0, 0, 0.18)",
+                        "orange-glow": "0 8px 25px -4px rgba(245, 124, 40, 0.3)"
+                    }
+                }
+            }
+        }
+    </script>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<!-- Leaflet.js for interactive maps -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><link rel="stylesheet" href="../assets/css/global.css">
+<link rel="stylesheet" href="../assets/css/homepage.css?v=29.0">
+<style>
+    body {
+        background-color: #f8f6f2;
+        color: #1a1a1a;
+    }
+    .explore-card {
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        border-radius: 20px;
+        transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                    border-color 0.35s ease;
+    }
+    .explore-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 16px 36px -10px rgba(0, 0, 0, 0.12);
+        border-color: rgba(245, 124, 40, 0.4);
+    }
+    .explore-card.active-highlight {
+        border-color: #F57C28 !important;
+        box-shadow: 0 0 0 3px rgba(245, 124, 40, 0.25), 0 16px 36px rgba(0,0,0,0.12) !important;
+        transform: translateY(-4px);
+    }
+    .search-compact-segment {
+        transition: background-color 0.2s ease;
+        cursor: pointer;
+    }
+    .search-compact-segment:hover {
+        background-color: #f3f4f6;
+    }
+    .filter-chip {
+        padding: 8px 16px;
+        border-radius: 9999px;
+        border: 1.5px solid #e5e7eb;
+        font-size: 13px;
+        font-weight: 600;
+        color: #374151;
+        background: #ffffff;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        user-select: none;
+    }
+    .filter-chip:hover {
+        border-color: #F57C28;
+        color: #F57C28;
+        background: #fff8f3;
+    }
+    .filter-chip.active {
+        border-color: #F57C28;
+        background-color: #F57C28;
+        color: #ffffff;
+        font-weight: 700;
+        box-shadow: 0 4px 12px rgba(245, 124, 40, 0.3);
+    }
+    .custom-switch {
+        position: relative;
+        display: inline-block;
+        width: 44px;
+        height: 24px;
+    }
+    .custom-switch input { opacity: 0; width: 0; height: 0; }
+    .custom-switch-slider {
+        position: absolute; cursor: pointer; inset: 0;
+        background-color: #d1d5db; transition: .3s; border-radius: 9999px;
+    }
+    .custom-switch-slider:before {
+        position: absolute; content: ""; height: 18px; width: 18px;
+        left: 3px; bottom: 3px; background-color: white;
+        transition: .3s; border-radius: 50%;
+    }
+    input:checked + .custom-switch-slider { background-color: #F57C28; }
+    input:checked + .custom-switch-slider:before { transform: translateX(20px); }
+</style>
+</head>
+<body class="bg-[#f8f6f2] text-gray-900 font-sans antialiased min-h-screen flex flex-col">
+
+<!-- Top Navigation Bar (Clean White Background, Spacious 2-Row Airbnb Layout) -->
+<header class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-6 md:px-10 py-3.5 flex flex-col gap-3.5">
+        
+        <!-- LINE 1: Logo (Left) | Spaces & Partner (Center) | Favourites, Notifications, Profile (Right) -->
+        <div class="flex items-center justify-between">
+            <!-- Left: PauseHour Logo (White + Orange) -->
+            <a href="../" class="shrink-0 flex items-center transition-opacity hover:opacity-80">
+                <img src="../assets/images/pausehour_logo.png" alt="PauseHour Logo" class="h-7 md:h-8 w-auto object-contain">
+            </a>
+
+            <!-- Center: Spaces & Partner Navigation Links -->
+            <nav class="flex items-center gap-10">
+                <a class="text-gray-900 font-bold text-sm border-b-2 border-[#F57C28] pb-0.5 tracking-tight" href="explore.html">Spaces</a>
+                <a class="text-gray-600 hover:text-[#F57C28] font-semibold text-sm transition-colors tracking-tight" href="partner.html">Partner</a>
+            </nav>
+
+            <!-- Right: Auth Container (Wishlist Heart, Notification Bell, Profile Avatar) -->
+            <div id="nav-auth-container" class="flex items-center gap-5 relative shrink-0">
+                <a href="favourites.html" class="text-gray-600 hover:text-[#F57C28] transition-all p-1 hover:scale-110 shrink-0" title="Wishlist">
+                    <span class="material-symbols-outlined text-2xl">favorite</span>
+                </a>
+                <div class="relative shrink-0" id="ph-bell-wrapper">
+                    <button class="text-gray-600 hover:text-[#F57C28] transition-all p-1.5 rounded-full hover:bg-orange-50 block focus:outline-none cursor-pointer" title="Notifications" id="ph-bell-btn" onclick="toggleNotifDropdown()">
+                        <span class="material-symbols-outlined text-2xl">notifications</span>
+                    </button>
+                </div>
+                <div class="relative shrink-0" id="ph-profile-wrapper">
+                    <button onclick="toggleProfileDropdown()" class="w-10 h-10 rounded-full bg-gray-100 text-gray-700 border border-gray-200 flex items-center justify-center hover:scale-105 transition-all cursor-pointer focus:outline-none hover:border-[#F57C28] hover:text-[#F57C28] hover:bg-orange-50" id="ph-profile-btn" title="Profile">
+                        <span class="material-symbols-outlined text-xl">person</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- LINE 2: Search Bar & Filters/Sort -->
+        <div class="flex items-center justify-between gap-4">
+            
+            <!-- Spacer to perfectly center the search bar on desktop -->
+            <div class="hidden xl:block w-[220px] shrink-0"></div>
+
+            <!-- Search Bar (Takes up maximum available width) -->
+            <div id="search-bar-container" class="flex-1 w-full max-w-3xl airbnb-search-container p-1.5 text-left border border-gray-300 shadow-md hover:shadow-xl rounded-full bg-white relative transition-all mx-auto">
+                <div class="flex flex-col md:flex-row items-center justify-between">
+
+                    <!-- Segment 1: Where -->
+                    <div id="segment-where" onclick="setActiveSegment('where')" class="airbnb-segment w-full md:flex-1 px-5 py-1.5 rounded-full cursor-pointer hover:bg-orange-50 transition-colors">
+                        <label class="block text-[10px] font-extrabold text-gray-900 uppercase tracking-wider mb-0.5 pointer-events-none">Where</label>
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-gray-400 text-base">search</span>
+                            <input type="text" id="search-destination" placeholder="Search destinations" class="w-full bg-transparent border-0 p-0 text-xs font-semibold text-gray-900 placeholder-gray-400 focus:ring-0">
+                        </div>
+                    </div>
+
+                    <div class="hidden md:block w-px h-7 bg-gray-200"></div>
+
+                    <!-- Segment 2: When -->
+                    <div id="segment-when" onclick="setActiveSegment('when')" class="airbnb-segment w-full md:w-[220px] px-5 py-1.5 rounded-full cursor-pointer hover:bg-orange-50 transition-colors">
+                        <label class="block text-[10px] font-extrabold text-gray-900 uppercase tracking-wider mb-0.5 pointer-events-none">When</label>
+                        <span id="display-when" class="text-xs font-semibold text-gray-400 block truncate">Add dates</span>
+                    </div>
+
+                    <div class="hidden md:block w-px h-7 bg-gray-200"></div>
+
+                    <!-- Segment 3: Who & Action Search Button -->
+                    <div id="segment-who" onclick="setActiveSegment('who')" class="airbnb-segment w-full md:w-[250px] pl-5 pr-1 py-1 flex items-center justify-between rounded-full cursor-pointer hover:bg-orange-50 transition-colors">
+                        <div>
+                            <label class="block text-[10px] font-extrabold text-gray-900 uppercase tracking-wider mb-0.5 pointer-events-none">Who</label>
+                            <span id="display-who" class="text-xs font-semibold text-gray-400 block truncate">Add guests</span>
+                        </div>
+                        <button data-action="search" class="px-5 h-9 rounded-full btn-brand-orange flex items-center justify-center gap-2 shrink-0 shadow-md text-white font-bold text-xs bg-[#F57C28] hover:bg-[#e06918] transition-all">
+                            <span class="material-symbols-outlined text-base">search</span>
+                            <span class="hidden sm:inline">Search</span>
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- FLOATING PANEL 1: DESTINATION SEARCH -->
+                <div id="destination-panel" class="search-floating-panel hidden left-0 right-0 md:right-auto md:w-[420px] p-5 bg-white rounded-3xl shadow-2xl border border-gray-200 absolute top-full mt-3 z-[300]">
+                    <div id="destination-panel-header" class="mb-3"></div>
+                    <div id="destination-suggestions" class="flex flex-col gap-0.5 max-h-[380px] overflow-y-auto pr-1 no-scrollbar"></div>
+                </div>
+
+                <!-- FLOATING PANEL 2: WHEN PANEL -->
+                <div id="when-panel" class="search-floating-panel hidden left-0 right-0 md:left-1/2 md:-translate-x-1/2 md:w-[720px] p-7 bg-white rounded-3xl shadow-2xl border border-gray-200 absolute top-full mt-3 z-[300]">
+                    <div id="when-panel-content"></div>
+                </div>
+
+                <!-- FLOATING PANEL 3: WHO PANEL -->
+                <div id="who-panel" class="search-floating-panel hidden right-0 left-0 md:left-auto md:w-[380px] p-6 bg-white rounded-3xl shadow-2xl border border-gray-200 absolute top-full mt-3 z-[300]">
+                    <div id="who-panel-content"></div>
+                    <div class="mt-6 pt-4 border-t border-gray-100 flex justify-between items-center">
+                        <button data-action="close-panels" class="text-xs font-bold text-gray-500 hover:text-[#F57C28] underline">Done</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Controls: Filters & Sort -->
+            <div class="flex items-center gap-3 shrink-0">
+                <!-- Filter Trigger -->
+                <button onclick="openFilterModal()" class="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-300 hover:border-[#F57C28] hover:text-[#F57C28] hover:bg-orange-50 rounded-full text-sm font-bold text-gray-800 transition-all shadow-sm">
+                    <span class="material-symbols-outlined text-lg">tune</span> Filters
+                    <span id="filter-badge" class="hidden w-4 h-4 bg-[#F57C28] text-white text-[9px] font-bold rounded-full flex items-center justify-center">0</span>
+                </button>
+
+                <!-- Sort Dropdown Trigger -->
+                <div class="relative">
+                    <button onclick="toggleSortDropdown()" class="flex items-center gap-2 px-5 py-2.5 bg-white border border-gray-300 hover:border-[#F57C28] hover:text-[#F57C28] hover:bg-orange-50 rounded-full text-sm font-bold text-gray-800 transition-all shadow-sm cursor-pointer">
+                        <span class="material-symbols-outlined text-lg">swap_vert</span> Sort
+                    </button>
+                    <div id="sort-dropdown" class="hidden absolute right-0 mt-2 w-52 bg-white text-gray-900 rounded-2xl border border-gray-200 shadow-2xl py-2 z-[200] text-left">
+                        <button onclick="applySort('rating')" class="w-full text-left px-4 py-2.5 text-xs hover:bg-orange-50 text-gray-800 font-semibold flex items-center justify-between">
+                            Highest Rated 
+                            <span id="sort-rating-check" class="material-symbols-outlined text-[#F57C28] text-sm">check</span>
+                        </button>
+                        <button onclick="applySort('price-asc')" class="w-full text-left px-4 py-2.5 text-xs hover:bg-orange-50 text-gray-800 font-semibold flex items-center justify-between">
+                            Price: Low to High 
+                            <span id="sort-price-asc-check" class="material-symbols-outlined text-[#F57C28] text-sm hidden">check</span>
+                        </button>
+                        <button onclick="applySort('price-desc')" class="w-full text-left px-4 py-2.5 text-xs hover:bg-orange-50 text-gray-800 font-semibold flex items-center justify-between">
+                            Price: High to Low 
+                            <span id="sort-price-desc-check" class="material-symbols-outlined text-[#F57C28] text-sm hidden">check</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</header>
+
+<!-- Main Split View Layout (Compact Header Offset) -->
+<main class="pt-[148px] flex flex-col md:flex-row h-screen">
+    <!-- Left Column: Property List -->
+    <section class="w-full md:w-[52%] lg:w-[48%] flex flex-col bg-[#f8f6f2] overflow-hidden border-r border-gray-200/80">
+        <div class="flex-1 overflow-y-auto p-6 custom-scrollbar" id="listings-scroll-container">
+            <div id="listings-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6 pb-28">
+                <!-- Injected dynamically by JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Right Column: Interactive Map -->
+    <section class="hidden md:block md:w-[48%] lg:w-[52%] relative h-full bg-gray-100">
+        <div id="map" class="w-full h-full z-10"></div>
+    </section>
+</main>
+
+<!-- WORLD-CLASS AIRBNB-INSPIRED FILTER MODAL -->
+<div id="filter-modal" class="hidden fixed inset-0 z-[1000] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-[680px] rounded-3xl border border-gray-200 shadow-2xl flex flex-col justify-between max-h-[88vh] overflow-hidden slide-in-up text-left">
+        <!-- Modal Header -->
+        <div class="flex justify-between items-center px-8 py-5 border-b border-gray-100">
+            <h3 class="font-sans text-2xl font-bold text-gray-900">Filters</h3>
+            <button onclick="closeFilterModal()" class="p-2 rounded-full text-gray-400 hover:text-gray-900 hover:bg-gray-100 transition-colors">
+                <span class="material-symbols-outlined text-xl">close</span>
+            </button>
+        </div>
+
+        <!-- Scrollable Modal Body -->
+        <div class="flex-1 overflow-y-auto px-8 py-6 space-y-8 custom-scrollbar">
+
+            <!-- 1. Collections & Highlights -->
+            <div>
+                <h4 class="font-bold text-xs uppercase text-gray-400 tracking-wider mb-3">Collections & Highlights</h4>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="toggleFilterTag(this, 'col-recommended')" class="filter-chip active">Recommended</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'col-couples')" class="filter-chip">Couple Friendly</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'col-work')" class="filter-chip">Work Friendly</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'col-pets')" class="filter-chip">Pet Friendly</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'col-family')" class="filter-chip">Family Friendly</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'col-business')" class="filter-chip">Business Travel</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'col-weekend')" class="filter-chip">Weekend Escape</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'col-luxury')" class="filter-chip">Luxury</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'col-budget')" class="filter-chip">Budget</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'col-premium')" class="filter-chip">Premium</button>
+                </div>
+            </div>
+
+            <!-- 2. Price Range Slider -->
+            <div>
+                <div class="flex justify-between items-center mb-3">
+                    <h4 class="font-bold text-xs uppercase text-gray-400 tracking-wider">Price Range (per night)</h4>
+                    <span class="text-xs font-bold text-[#F57C28]" id="modal-price-label">₹3,000 - ₹50,000+</span>
+                </div>
+                <div class="flex gap-4 items-center mb-3">
+                    <div class="flex-1 border border-gray-200 rounded-xl p-3 bg-gray-50">
+                        <label class="block text-[10px] font-extrabold uppercase text-gray-400">Minimum</label>
+                        <input type="number" id="filter-price-min" value="3000" min="0" max="50000" step="1000" oninput="updatePriceLabel()" class="w-full bg-transparent border-0 p-0 text-sm font-bold text-gray-900 focus:ring-0">
+                    </div>
+                    <span class="text-gray-300 font-bold">—</span>
+                    <div class="flex-1 border border-gray-200 rounded-xl p-3 bg-gray-50">
+                        <label class="block text-[10px] font-extrabold uppercase text-gray-400">Maximum</label>
+                        <input type="number" id="filter-price-max" value="50000" min="0" max="50000" step="1000" oninput="updatePriceLabel()" class="w-full bg-transparent border-0 p-0 text-sm font-bold text-gray-900 focus:ring-0">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Stay Duration -->
+            <div>
+                <h4 class="font-bold text-xs uppercase text-gray-400 tracking-wider mb-3">Stay Duration</h4>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="toggleFilterTag(this, 'dur-short')" class="filter-chip active">1 - 3 Nights</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'dur-medium')" class="filter-chip">4 - 7 Nights</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'dur-weekly')" class="filter-chip">1 - 2 Weeks</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'dur-monthly')" class="filter-chip">Monthly</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'dur-flexible')" class="filter-chip">Flexible</button>
+                </div>
+            </div>
+
+            <!-- 4. Property Type -->
+            <div>
+                <h4 class="font-bold text-xs uppercase text-gray-400 tracking-wider mb-3">Property Type</h4>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <button type="button" onclick="toggleFilterTag(this, 'pt-villa')" class="filter-chip text-center active">Luxury Villa</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'pt-apartment')" class="filter-chip text-center">Apartment / Suite</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'pt-resort')" class="filter-chip text-center">Boutique Resort</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'pt-farmhouse')" class="filter-chip text-center">Farmhouse</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'pt-homestay')" class="filter-chip text-center">Heritage Estate</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'pt-treehouse')" class="filter-chip text-center">Treehouse</button>
+                </div>
+            </div>
+
+            <!-- 5. Amenities -->
+            <div>
+                <h4 class="font-bold text-xs uppercase text-gray-400 tracking-wider mb-3">Amenities</h4>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <label class="flex items-center gap-2.5 text-xs font-semibold text-gray-800 cursor-pointer"><input type="checkbox" id="am-wifi" checked class="rounded border-gray-300 text-[#F57C28] focus:ring-[#F57C28] w-4 h-4"> High-Speed Wi-Fi</label>
+                    <label class="flex items-center gap-2.5 text-xs font-semibold text-gray-800 cursor-pointer"><input type="checkbox" id="am-ac" checked class="rounded border-gray-300 text-[#F57C28] focus:ring-[#F57C28] w-4 h-4"> Air Conditioning</label>
+                    <label class="flex items-center gap-2.5 text-xs font-semibold text-gray-800 cursor-pointer"><input type="checkbox" id="am-parking" class="rounded border-gray-300 text-[#F57C28] focus:ring-[#F57C28] w-4 h-4"> Parking</label>
+                    <label class="flex items-center gap-2.5 text-xs font-semibold text-gray-800 cursor-pointer"><input type="checkbox" id="am-pool" checked class="rounded border-gray-300 text-[#F57C28] focus:ring-[#F57C28] w-4 h-4"> Private Pool</label>
+                    <label class="flex items-center gap-2.5 text-xs font-semibold text-gray-800 cursor-pointer"><input type="checkbox" id="am-kitchen" class="rounded border-gray-300 text-[#F57C28] focus:ring-[#F57C28] w-4 h-4"> Fully Equipped Kitchen</label>
+                    <label class="flex items-center gap-2.5 text-xs font-semibold text-gray-800 cursor-pointer"><input type="checkbox" id="am-tv" class="rounded border-gray-300 text-[#F57C28] focus:ring-[#F57C28] w-4 h-4"> Smart TV</label>
+                    <label class="flex items-center gap-2.5 text-xs font-semibold text-gray-800 cursor-pointer"><input type="checkbox" id="am-balcony" class="rounded border-gray-300 text-[#F57C28] focus:ring-[#F57C28] w-4 h-4"> Balcony / Lawn</label>
+                    <label class="flex items-center gap-2.5 text-xs font-semibold text-gray-800 cursor-pointer"><input type="checkbox" id="am-security" checked class="rounded border-gray-300 text-[#F57C28] focus:ring-[#F57C28] w-4 h-4"> 24/7 Security</label>
+                </div>
+            </div>
+
+            <!-- 6. Verification Toggles -->
+            <div class="pt-4 border-t border-gray-100 space-y-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="font-bold text-sm text-gray-900">Verified Hosts & Elite Spaces</p>
+                        <p class="text-xs text-gray-500">Show only top-rated partner spaces</p>
+                    </div>
+                    <label class="custom-switch">
+                        <input type="checkbox" id="toggle-super-partners" checked>
+                        <span class="custom-switch-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 7. Host Languages (Indian Languages ONLY) -->
+            <div class="pt-4 border-t border-gray-100">
+                <h4 class="font-bold text-xs uppercase text-gray-400 tracking-wider mb-3">Host Languages (India)</h4>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="toggleFilterTag(this, 'lang-en')" class="filter-chip active">English</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'lang-hi')" class="filter-chip active">Hindi</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'lang-te')" class="filter-chip">Telugu</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'lang-ta')" class="filter-chip">Tamil</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'lang-kn')" class="filter-chip">Kannada</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'lang-ml')" class="filter-chip">Malayalam</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'lang-mr')" class="filter-chip">Marathi</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'lang-gu')" class="filter-chip">Gujarati</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'lang-pa')" class="filter-chip">Punjabi</button>
+                    <button type="button" onclick="toggleFilterTag(this, 'lang-bn')" class="filter-chip">Bengali</button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Modal Footer -->
+        <div class="flex justify-between items-center px-8 py-4 border-t border-gray-100 bg-white">
+            <button onclick="clearAllFilters()" class="text-xs font-bold text-gray-500 hover:text-gray-900 underline">Clear all</button>
+            <button onclick="applyFilters()" class="bg-[#F57C28] text-white text-xs font-bold px-8 py-3 rounded-full hover:bg-[#e06918] transition-all shadow-md">Apply Filters</button>
+        </div>
+    </div>
+</div>
+
+<!-- Scripts -->
+<script src="../assets/js/explore/homepage.js?v=29.0"></script>
+<script src="../assets/js/explore/explore-page.js?v=29.0"></script>
+<script src="../assets/js/shared/notifications.js?v=29.0"></script>
+<script src="../assets/js/shared/favourites.js?v=29.0"></script>
+<script src="../assets/js/shared/auth.js?v=29.0"></script>
+    <global-footer></global-footer>
+    <script src="../assets/js/shared/footer.js"></script>
+</body>
+</html>

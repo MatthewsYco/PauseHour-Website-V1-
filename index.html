@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>PauseHour | Discover & Book Exceptional Spaces</title>
+    <meta name="description"
+        content="Discover and book handpicked luxury spaces, private villas, mountain cabins, and beach sanctuaries across India.">
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "brand-orange": "#F57C28",
+                        "brand-orange-hover": "#e06b1b",
+                        "brand-orange-light": "#fef4ec",
+                        "primary": "#0f3b40",
+                        "primary-hover": "#0a2b2f",
+                        "gold-accent": "#d4a373",
+                        "sand": "#f8f6f2",
+                        "sand-muted": "#f1ede6",
+                        "dark": "#121617",
+                        "on-surface": "#1a1a1a",
+                        "on-surface-muted": "#687076",
+                        "surface": "#ffffff",
+                        "outline-light": "#e8e5df"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "2xl": "1.25rem",
+                        "3xl": "1.75rem",
+                        "4xl": "2.25rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "container-max": "1280px",
+                        "margin-desktop": "80px",
+                        "margin-mobile": "20px"
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+                        "serif": ["Playfair Display", "Georgia", "serif"]
+                    },
+                    boxShadow: {
+                        "apple": "0 10px 30px -10px rgba(0, 0, 0, 0.08)",
+                        "apple-hover": "0 20px 40px -15px rgba(0, 0, 0, 0.12)",
+                        "glass": "0 20px 50px rgba(0, 0, 0, 0.18)",
+                        "orange-glow": "0 8px 25px -4px rgba(245, 124, 40, 0.3)"
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/global.css?v=22.0">
+    <link rel="stylesheet" href="assets/css/homepage.css?v=22.0">
+</head>
+
+<body class="bg-[#f8f6f2] text-on-surface font-sans antialiased">
+
+    <!-- ONE-TIME INTRO VIDEO OVERLAY -->
+    <div id="intro-video-overlay"
+        class="fixed inset-0 z-[100] bg-black hidden flex items-center justify-center transition-opacity duration-1000">
+        <video id="intro-video" class="w-full h-full object-cover" muted playsinline>
+            <source src="assets/images/PauseHour%20loading%20video.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const overlay = document.getElementById('intro-video-overlay');
+            const video = document.getElementById('intro-video');
+
+            if (localStorage.getItem('pausehour_intro_seen') !== 'true') {
+                overlay.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+
+                const playPromise = video.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch(() => finishIntro());
+                }
+
+                video.addEventListener('ended', finishIntro);
+                overlay.addEventListener('click', finishIntro);
+            }
+
+            function finishIntro() {
+                localStorage.setItem('pausehour_intro_seen', 'true');
+                overlay.classList.add('opacity-0');
+                document.body.style.overflow = '';
+                setTimeout(() => overlay.remove(), 1000);
+            }
+        });
+    </script>
+
+    <!-- TOP NAVIGATION BAR -->
+    <header
+        class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-black/30 backdrop-blur-md border-b border-white/10">
+        <div class="max-w-container-max mx-auto flex justify-between items-center px-6 md:px-margin-desktop py-4">
+            <!-- Official Logo Asset -->
+            <a href="/" class="flex items-center gap-3 shrink-0">
+                <img src="assets/images/Logo white&organge trans.png" alt="PauseHour Logo"
+                    class="h-9 md:h-11 w-auto object-contain">
+            </a>
+
+            <!-- Main Nav Links (Only Spaces & Partner) -->
+            <nav class="hidden md:flex items-center gap-9">
+                <a class="text-white font-semibold text-sm border-b-2 border-brand-orange pb-0.5" href="/">Spaces</a>
+                <a class="text-white/85 hover:text-white font-medium text-sm transition-colors"
+                    href="pages/partner.html">Partner</a>
+            </nav>
+
+            <!-- Right Utility Actions (rendered by auth.js) -->
+            <div id="nav-auth-container" class="flex items-center gap-5">
+                <a href="pages/favourites.html"
+                    class="text-white/85 hover:text-white transition-all p-1 hover:scale-110" title="Saved Spaces">
+                    <span class="material-symbols-outlined text-2xl">favorite</span>
+                </a>
+                <div class="relative" id="ph-bell-wrapper">
+                    <button class="text-white/85 hover:text-white transition-all p-1" title="Notifications"
+                        onclick="toggleNotifDropdown()">
+                        <span class="material-symbols-outlined text-2xl">notifications</span>
+                    </button>
+                </div>
+                <div class="relative" id="ph-profile-wrapper">
+                    <button onclick="toggleProfileDropdown()"
+                        class="w-9 h-9 rounded-full overflow-hidden border-2 border-white/40 hover:scale-110 transition-transform flex items-center justify-center bg-white/10 backdrop-blur-sm"
+                        title="Account">
+                        <span class="material-symbols-outlined text-white text-xl">person</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION (75% - 80vh Screen Domination) -->
+    <section
+        class="relative w-full min-h-[75vh] md:min-h-[80vh] flex items-center justify-center pt-28 pb-16 px-6 bg-[#0c1214]">
+        <!-- Hero Background Image (Asset 634984f0...) -->
+        <img class="absolute inset-0 w-full h-full object-cover"
+            src="assets/images/634984f0-eda2-4354-b1dc-415567e1473a.png" alt="Luxury resort sanctuary at golden hour">
+        <!-- Clean Dark Luxury Overlay -->
+        <div class="hero-dark-overlay absolute inset-0"></div>
+
+        <div class="relative z-10 max-w-[980px] mx-auto text-center flex flex-col items-center">
+            <!-- Hero Headline -->
+            <h1
+                class="font-sans text-5xl md:text-7xl text-white font-bold leading-tight mb-12 md:mb-14 tracking-tight drop-shadow-md">
+                Every stay deserves <span class="text-gold-italic">unforgettable </span> moments
+            </h1>
+
+            <!-- AIRBNB-STYLE 3-SEGMENT SEARCH ENGINE (WHERE | WHEN | WHO) -->
+            <div id="search-bar-container" class="w-full max-w-[860px] airbnb-search-container p-2.5 text-left">
+                <div class="flex flex-col md:flex-row items-center justify-between">
+
+                    <!-- Segment 1: Where -->
+                    <div id="segment-where" onclick="setActiveSegment('where')"
+                        class="airbnb-segment w-full md:flex-1 px-6 py-3">
+                        <label
+                            class="block text-[11px] font-bold text-gray-900 uppercase tracking-wider mb-0.5 pointer-events-none">Where</label>
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-gray-400 text-lg">search</span>
+                            <input type="text" id="search-destination" placeholder="Search destinations"
+                                class="w-full bg-transparent border-0 p-0 text-sm font-semibold text-gray-900 placeholder-gray-400 focus:ring-0">
+                        </div>
+                    </div>
+
+                    <div class="hidden md:block w-px h-8 bg-gray-200/80"></div>
+
+                    <!-- Segment 2: When -->
+                    <div id="segment-when" onclick="setActiveSegment('when')"
+                        class="airbnb-segment w-full md:w-[240px] px-6 py-3">
+                        <label
+                            class="block text-[11px] font-bold text-gray-900 uppercase tracking-wider mb-0.5 pointer-events-none">When</label>
+                        <span id="display-when" class="text-sm font-semibold text-gray-400 block truncate">Add
+                            dates</span>
+                    </div>
+
+                    <div class="hidden md:block w-px h-8 bg-gray-200/80"></div>
+
+                    <!-- Segment 3: Who & Action Search Button -->
+                    <div id="segment-who" onclick="setActiveSegment('who')"
+                        class="airbnb-segment w-full md:w-[260px] pl-6 pr-2 py-2 flex items-center justify-between">
+                        <div>
+                            <label
+                                class="block text-[11px] font-bold text-gray-900 uppercase tracking-wider mb-0.5 pointer-events-none">Who</label>
+                            <span id="display-who" class="text-sm font-semibold text-gray-400 block truncate">Add
+                                guests</span>
+                        </div>
+                        <button data-action="search"
+                            class="px-5 h-12 rounded-full btn-brand-orange flex items-center justify-center gap-2 shrink-0 shadow-orange-glow text-white font-bold text-sm">
+                            <span
+                                class="material-symbols-outlined text-xl transition-transform duration-200">search</span>
+                            <span class="hidden sm:inline">Search</span>
+                        </button>
+                    </div>
+
+                </div>
+
+                <!-- FLOATING PANEL 1: DESTINATION SEARCH (Airbnb-Style Geocoding) -->
+                <div id="destination-panel"
+                    class="search-floating-panel hidden left-0 right-0 md:right-auto md:w-[420px] p-5">
+                    <div id="destination-panel-header" class="mb-3">
+                        <!-- Dynamic header rendered by JS: "Recent searches" or empty -->
+                    </div>
+                    <div id="destination-suggestions"
+                        class="flex flex-col gap-0.5 max-h-[380px] overflow-y-auto pr-1 no-scrollbar">
+                        <!-- Dynamic geocoding results rendered via JS -->
+                    </div>
+                </div>
+
+                <!-- FLOATING PANEL 2: WHEN PANEL (DATES & FLEXIBLE TABS) -->
+                <div id="when-panel"
+                    class="search-floating-panel hidden left-0 right-0 md:left-1/2 md:-translate-x-1/2 md:w-[720px] p-7">
+                    <div id="when-panel-content">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- FLOATING PANEL 3: WHO PANEL (GUEST COUNTER) -->
+                <div id="who-panel" class="search-floating-panel hidden right-0 left-0 md:left-auto md:w-[380px] p-6">
+                    <div id="who-panel-content">
+                        <!-- Rendered by JS -->
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-gray-100 flex justify-between items-center">
+                        <button data-action="close-panels"
+                            class="text-xs font-bold text-gray-500 hover:text-[#F57C28] underline">Done</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- TRUST & RECOGNITION BANNER -->
+    <section class="max-w-container-max mx-auto px-6 md:px-margin-desktop pt-12 pb-6">
+        <div class="border border-gray-100 shadow-sm rounded-2xl py-6 bg-white">
+            <div
+                class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-0 divide-y lg:divide-y-0 lg:divide-x divide-gray-100">
+
+                <!-- Column 1: Heading -->
+                <div
+                    class="flex flex-row items-center justify-start gap-4 text-left px-4 md:px-8 xl:px-12 py-4 lg:py-0">
+                    <div class="shrink-0 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-[64px] text-[var(--ph-orange)]"
+                            style="font-variation-settings: 'FILL' 1;">local_police</span>
+                    </div>
+                    <div>
+                        <h3
+                            class="font-sans text-[16px] xl:text-[18px] font-black text-gray-900 uppercase tracking-wide mb-1">
+                            Trusted & Recognised</h3>
+                        <p class="text-[13px] xl:text-[14px] text-gray-500 font-medium leading-tight">Built with Pride
+                            in India<br>Recognised by Government of India</p>
+                    </div>
+                </div>
+
+                <!-- Column 2: Udyam -->
+                <button onclick="document.getElementById('modal-udyam').classList.remove('hidden')"
+                    class="flex flex-row items-center justify-start gap-4 text-left px-4 md:px-8 xl:px-12 py-4 lg:py-0 cursor-pointer group transition-all duration-300 w-full outline-none hover:bg-gray-50/50">
+                    <div
+                        class="w-[84px] h-[72px] shrink-0 flex items-center justify-center transition-all duration-300 overflow-hidden relative">
+                        <img src="assets/images/MSME Logo.jpeg" alt="Udyam Logo" onerror="this.style.display='none'"
+                            class="w-full h-full object-contain scale-[1.1] transition-all duration-300">
+                    </div>
+                    <div>
+                        <h3
+                            class="font-sans text-[16px] xl:text-[18px] font-black text-gray-900 uppercase tracking-wide mb-1 group-hover:text-[var(--ph-orange)] transition-colors duration-300">
+                            Udyam Registered</h3>
+                        <p
+                            class="text-[13px] xl:text-[14px] text-gray-500 font-medium leading-tight group-hover:text-gray-700 transition-colors">
+                            Certified MSME Enterprise<br>Government of India</p>
+                    </div>
+                </button>
+
+                <!-- Column 3: DPIIT -->
+                <button onclick="document.getElementById('modal-dpiit').classList.remove('hidden')"
+                    class="flex flex-row items-center justify-start gap-4 text-left px-4 md:px-8 xl:px-12 py-4 lg:py-0 cursor-pointer group transition-all duration-300 w-full outline-none hover:bg-gray-50/50 rounded-r-2xl">
+                    <div
+                        class="w-[160px] h-[72px] shrink-0 flex items-center justify-center transition-all duration-300 overflow-hidden relative">
+                        <img src="assets/images/DPIIT Logo.png" alt="Startup India Logo"
+                            onerror="this.style.display='none'"
+                            class="w-full h-full object-contain scale-[1.4] transition-all duration-300">
+                    </div>
+                    <div>
+                        <h3
+                            class="font-sans text-[16px] xl:text-[18px] font-black text-gray-900 uppercase tracking-wide mb-1 group-hover:text-[var(--ph-orange)] transition-colors duration-300">
+                            DPIIT Recognised</h3>
+                        <p
+                            class="text-[13px] xl:text-[14px] text-gray-500 font-medium leading-tight group-hover:text-gray-700 transition-colors">
+                            Official Startup India<br>Recognition</p>
+                    </div>
+                </button>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 1: POPULAR DESTINATIONS -->
+    <section class="max-w-container-max mx-auto px-6 md:px-margin-desktop pt-16 mb-24">
+        <div class="flex justify-between items-end mb-8">
+            <div>
+                <h2 class="font-sans text-3xl md:text-4xl font-bold text-gray-900">Popular destinations</h2>
+            </div>
+            <a href="pages/explore.html"
+                class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-orange hover:underline">
+                Explore all destinations <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
+        </div>
+
+        <!-- Destination Grid (4 Cards Layout) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- 1. Goa -->
+            <a href="pages/explore.html?q=goa" class="unified-card group block">
+                <img src="assets/images/cities/goa.jpg" alt="Goa"
+                    class="unified-card-img absolute inset-0 w-full h-full object-cover">
+                <div class="stay-card-overlay absolute inset-0"></div>
+                <div class="absolute bottom-6 left-6 text-white z-10">
+                    <h3 class="font-sans text-2xl font-bold drop-shadow">Goa</h3>
+                </div>
+            </a>
+
+            <!-- 2. Manali -->
+            <a href="pages/explore.html?q=manali" class="unified-card group block">
+                <img src="assets/images/cities/Manali.jpg" alt="Manali"
+                    class="unified-card-img absolute inset-0 w-full h-full object-cover">
+                <div class="stay-card-overlay absolute inset-0"></div>
+                <div class="absolute bottom-6 left-6 text-white z-10">
+                    <h3 class="font-sans text-2xl font-bold drop-shadow">Manali</h3>
+                </div>
+            </a>
+
+            <!-- 3. Hyderabad -->
+            <a href="pages/explore.html?q=hyderabad" class="unified-card group block">
+                <img src="assets/images/cities/hyderabad.jpeg" alt="Hyderabad"
+                    class="unified-card-img absolute inset-0 w-full h-full object-cover">
+                <div class="stay-card-overlay absolute inset-0"></div>
+                <div class="absolute bottom-6 left-6 text-white z-10">
+                    <h3 class="font-sans text-2xl font-bold drop-shadow">Hyderabad</h3>
+                </div>
+            </a>
+
+            <!-- 4. Mumbai -->
+            <a href="pages/explore.html?q=mumbai" class="unified-card group block">
+                <img src="assets/images/cities/mumbai.webp" alt="Mumbai"
+                    class="unified-card-img absolute inset-0 w-full h-full object-cover">
+                <div class="stay-card-overlay absolute inset-0"></div>
+                <div class="absolute bottom-6 left-6 text-white z-10">
+                    <h3 class="font-sans text-2xl font-bold drop-shadow">Mumbai</h3>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- SECTION 2: FEATURED STAYS -->
+    <section class="max-w-container-max mx-auto px-6 md:px-margin-desktop mb-24 relative">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
+            <div>
+                <h2 class="font-sans text-3xl md:text-4xl font-bold text-gray-900">Featured Stays</h2>
+            </div>
+            <a href="pages/explore.html"
+                class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-orange hover:underline">
+                View all spaces <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </a>
+        </div>
+
+        <!-- Featured Stays 4-Column Grid -->
+        <div id="spaces-carousel" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Card 1 -->
+            <div class="unified-card group" onclick="location.href='pages/property.html'">
+                <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=800"
+                    alt="Cliffside Infinity Villa" class="unified-card-img absolute inset-0 w-full h-full object-cover">
+                <div class="stay-card-overlay absolute inset-0"></div>
+
+                <div class="absolute top-4 left-4 right-4 flex justify-between items-center z-10">
+
+                    <button
+                        class="w-8 h-8 rounded-full bg-black/20 backdrop-blur-md flex items-center justify-center text-white hover:text-red-400 transition-colors"
+                        title="Save" data-fav-id="cliffside-villa" data-fav-name="Cliffside Infinity Villa"
+                        data-fav-location="Vagator Cliff, Goa" data-fav-price="₹9,999/night" data-fav-rating="4.9"
+                        data-fav-reviews="128"
+                        data-fav-image="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=800">
+                        <span class="material-symbols-outlined text-lg">favorite</span>
+                    </button>
+                </div>
+
+                <div class="absolute bottom-5 left-5 right-5 flex justify-between items-end z-10 text-white">
+                    <div>
+                        <h3 class="font-sans text-lg font-bold leading-tight mb-0.5 drop-shadow">Cliffside Infinity
+                            Villa</h3>
+                        <p class="text-xs text-white/80 mb-2">Vagator Cliff, Goa</p>
+                        <div class="flex items-center gap-1.5 text-xs font-semibold">
+                            <span class="material-symbols-outlined text-amber-400 text-sm fill-current">star</span>
+                            <span>4.9</span>
+                            <span class="text-white/70 text-[11px]">(128)</span>
+                        </div>
+                        <p class="text-xs font-bold mt-1">₹9,999 <span class="font-normal text-[11px] text-white/80">/
+                                night</span></p>
+                    </div>
+                    <button
+                        class="bg-white text-gray-900 font-bold text-xs px-4 py-2 rounded-full hover:bg-gray-100 transition-all flex items-center gap-1 shadow-md shrink-0">
+                        Reserve <span class="material-symbols-outlined text-xs">arrow_forward</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="unified-card group" onclick="location.href='pages/property.html'">
+                <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&q=80&w=800"
+                    alt="Glass Alpine Cabin" class="unified-card-img absolute inset-0 w-full h-full object-cover">
+                <div class="stay-card-overlay absolute inset-0"></div>
+
+                <div class="absolute top-4 left-4 right-4 flex justify-between items-center z-10">
+
+                    <button
+                        class="w-8 h-8 rounded-full bg-black/20 backdrop-blur-md flex items-center justify-center text-white hover:text-red-400 transition-colors"
+                        title="Save" data-fav-id="glass-alpine-cabin" data-fav-name="Glass Alpine Cabin"
+                        data-fav-location="Old Manali, Himachal Pradesh" data-fav-price="₹6,499/night"
+                        data-fav-rating="4.8" data-fav-reviews="98"
+                        data-fav-image="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&q=80&w=800">
+                        <span class="material-symbols-outlined text-lg">favorite</span>
+                    </button>
+                </div>
+
+                <div class="absolute bottom-5 left-5 right-5 flex justify-between items-end z-10 text-white">
+                    <div>
+                        <h3 class="font-sans text-lg font-bold leading-tight mb-0.5 drop-shadow">Glass Alpine Cabin
+                        </h3>
+                        <p class="text-xs text-white/80 mb-2">Old Manali, Himachal Pradesh</p>
+                        <div class="flex items-center gap-1.5 text-xs font-semibold">
+                            <span class="material-symbols-outlined text-amber-400 text-sm fill-current">star</span>
+                            <span>4.8</span>
+                            <span class="text-white/70 text-[11px]">(98)</span>
+                        </div>
+                        <p class="text-xs font-bold mt-1">₹6,499 <span class="font-normal text-[11px] text-white/80">/
+                                night</span></p>
+                    </div>
+                    <button
+                        class="bg-white text-gray-900 font-bold text-xs px-4 py-2 rounded-full hover:bg-gray-100 transition-all flex items-center gap-1 shadow-md shrink-0">
+                        Reserve <span class="material-symbols-outlined text-xs">arrow_forward</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="unified-card group" onclick="location.href='pages/property.html'">
+                <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=800"
+                    alt="Royal Lake Palace" class="unified-card-img absolute inset-0 w-full h-full object-cover">
+                <div class="stay-card-overlay absolute inset-0"></div>
+
+                <div class="absolute top-4 left-4 right-4 flex justify-between items-center z-10">
+
+                    <button
+                        class="w-8 h-8 rounded-full bg-black/20 backdrop-blur-md flex items-center justify-center text-white hover:text-red-400 transition-colors"
+                        title="Save" data-fav-id="royal-lake-palace" data-fav-name="Royal Lake Palace"
+                        data-fav-location="Pichola Lake, Udaipur" data-fav-price="₹12,499/night" data-fav-rating="4.9"
+                        data-fav-reviews="156"
+                        data-fav-image="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=800">
+                        <span class="material-symbols-outlined text-lg">favorite</span>
+                    </button>
+                </div>
+
+                <div class="absolute bottom-5 left-5 right-5 flex justify-between items-end z-10 text-white">
+                    <div>
+                        <h3 class="font-sans text-lg font-bold leading-tight mb-0.5 drop-shadow">Royal Lake Palace</h3>
+                        <p class="text-xs text-white/80 mb-2">Pichola Lake, Udaipur</p>
+                        <div class="flex items-center gap-1.5 text-xs font-semibold">
+                            <span class="material-symbols-outlined text-amber-400 text-sm fill-current">star</span>
+                            <span>4.9</span>
+                            <span class="text-white/70 text-[11px]">(156)</span>
+                        </div>
+                        <p class="text-xs font-bold mt-1">₹12,499 <span class="font-normal text-[11px] text-white/80">/
+                                night</span></p>
+                    </div>
+                    <button
+                        class="bg-white text-gray-900 font-bold text-xs px-4 py-2 rounded-full hover:bg-gray-100 transition-all flex items-center gap-1 shadow-md shrink-0">
+                        Reserve <span class="material-symbols-outlined text-xs">arrow_forward</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="unified-card group" onclick="location.href='pages/property.html'">
+                <img src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&q=80&w=800"
+                    alt="Whispering Woods" class="unified-card-img absolute inset-0 w-full h-full object-cover">
+                <div class="stay-card-overlay absolute inset-0"></div>
+
+                <div class="absolute top-4 left-4 right-4 flex justify-between items-center z-10">
+
+                    <button
+                        class="w-8 h-8 rounded-full bg-black/20 backdrop-blur-md flex items-center justify-center text-white hover:text-red-400 transition-colors"
+                        title="Save" data-fav-id="whispering-woods" data-fav-name="Whispering Woods"
+                        data-fav-location="Nainital, Uttarakhand" data-fav-price="₹7,999/night" data-fav-rating="4.7"
+                        data-fav-reviews="76"
+                        data-fav-image="https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&q=80&w=800">
+                        <span class="material-symbols-outlined text-lg">favorite</span>
+                    </button>
+                </div>
+
+                <div class="absolute bottom-5 left-5 right-5 flex justify-between items-end z-10 text-white">
+                    <div>
+                        <h3 class="font-sans text-lg font-bold leading-tight mb-0.5 drop-shadow">Whispering Woods</h3>
+                        <p class="text-xs text-white/80 mb-2">Nainital, Uttarakhand</p>
+                        <div class="flex items-center gap-1.5 text-xs font-semibold">
+                            <span class="material-symbols-outlined text-amber-400 text-sm fill-current">star</span>
+                            <span>4.7</span>
+                            <span class="text-white/70 text-[11px]">(76)</span>
+                        </div>
+                        <p class="text-xs font-bold mt-1">₹7,999 <span class="font-normal text-[11px] text-white/80">/
+                                night</span></p>
+                    </div>
+                    <button
+                        class="bg-white text-gray-900 font-bold text-xs px-4 py-2 rounded-full hover:bg-gray-100 transition-all flex items-center gap-1 shadow-md shrink-0">
+                        Reserve <span class="material-symbols-outlined text-xs">arrow_forward</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: CLEAN ULTRA-LUXURY PARTNER BANNER -->
+    <section class="max-w-container-max mx-auto px-6 md:px-margin-desktop mb-24">
+        <div
+            class="partner-clean-banner p-10 md:p-14 flex flex-col md:flex-row justify-between items-start md:items-center gap-8 relative overflow-hidden">
+            <div class="max-w-2xl z-10">
+                <h2 class="font-sans text-3xl md:text-4xl font-bold text-white mb-3 leading-tight">Partner with
+                    PauseHour</h2>
+                <p class="text-white/85 text-sm md:text-base font-light leading-relaxed">
+                    Join the PauseHour family and grow with a community that values quality, trust and unforgettable
+                    hospitality.
+                </p>
+            </div>
+            <a href="pages/partner.html"
+                class="z-10 btn-brand-orange px-8 py-4 rounded-full text-xs font-bold shadow-orange-glow inline-flex items-center gap-2 shrink-0">
+                Become a Partner <span class="material-symbols-outlined text-base">arrow_forward</span>
+            </a>
+        </div>
+    </section>
+
+    <global-footer></global-footer>
+    <script src="assets/js/shared/footer.js"></script>
+
+    <script src="assets/js/explore/homepage.js?v=26.0"></script>
+    <script src="assets/js/shared/notifications.js?v=26.0"></script>
+    <script src="assets/js/shared/favourites.js?v=26.0"></script>
+    <script src="assets/js/shared/auth.js?v=26.0"></script>
+    <!-- TRUST MODALS -->
+    <!-- Udyam Modal -->
+    <div id="modal-udyam"
+        class="fixed inset-0 z-[9999] hidden flex justify-center items-center bg-black/50 backdrop-blur-sm transition-opacity duration-300">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden m-4 relative">
+            <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+                <h3 class="font-bold text-gray-900 text-lg">Udyam Registration</h3>
+                <button onclick="document.getElementById('modal-udyam').classList.add('hidden')"
+                    class="w-8 h-8 flex justify-center items-center rounded-full hover:bg-gray-100 transition">
+                    <span class="material-symbols-outlined text-xl">close</span>
+                </button>
+            </div>
+            <div class="p-6 space-y-6">
+                <div class="flex justify-center h-24 items-center bg-white rounded-xl relative overflow-hidden">
+                    <span
+                        class="absolute text-xs text-gray-400 font-semibold tracking-widest text-center leading-tight">UDYAM<br>LOGO</span>
+                    <img src="assets/images/MSME Logo.jpeg" alt="Udyam Logo" onerror="this.style.display='none'"
+                        class="h-full object-contain relative z-10 bg-white">
+                </div>
+                <div class="text-center">
+                    <p class="text-sm text-gray-500 mb-1">Registration Number</p>
+                    <p class="font-bold text-[var(--ph-orange)] text-lg tracking-wider">UDYAM-TS-02-0364946</p>
+                    <p class="text-xs text-gray-400 mt-2">Ministry of Micro, Small & Medium Enterprises, Government of
+                        India</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DPIIT Modal -->
+    <div id="modal-dpiit"
+        class="fixed inset-0 z-[9999] hidden flex justify-center items-center bg-black/50 backdrop-blur-sm transition-opacity duration-300">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden m-4 relative">
+            <div class="p-6 border-b border-gray-100 flex items-center justify-between">
+                <h3 class="font-bold text-gray-900 text-lg">DPIIT Recognition</h3>
+                <button onclick="document.getElementById('modal-dpiit').classList.add('hidden')"
+                    class="w-8 h-8 flex justify-center items-center rounded-full hover:bg-gray-100 transition">
+                    <span class="material-symbols-outlined text-xl">close</span>
+                </button>
+            </div>
+            <div class="p-6 space-y-6">
+                <div class="flex justify-center h-24 items-center bg-white rounded-xl relative overflow-hidden">
+                    <span
+                        class="absolute text-xs text-gray-400 font-semibold tracking-widest text-center leading-tight">DPIIT<br>LOGO</span>
+                    <img src="assets/images/DPIIT Logo.png" alt="Startup India Logo" onerror="this.style.display='none'"
+                        class="h-full object-contain relative z-10 bg-white p-2">
+                </div>
+                <div class="text-center">
+                    <p class="text-sm text-gray-500 mb-1">DIPP Number</p>
+                    <p class="font-bold text-[var(--ph-orange)] text-lg tracking-wider">DIPP278273</p>
+                    <p class="text-xs text-gray-400 mt-2">Department for Promotion of Industry and Internal Trade,
+                        Startup India</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

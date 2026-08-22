@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Partner Dashboard | PauseHour</title>
+<meta name="description" content="Manage your PauseHour property listings, reservations, calendar, messages, and earnings from one place.">
+
+<!-- Security Routing — runs before any paint -->
+<script>
+(function() {
+    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+    if (!isLoggedIn) { window.location.replace('login.html?redirect=host-dashboard.html'); return; }
+    const isPartner = !!localStorage.getItem('pausehour_partner_profile');
+    if (!isPartner) { window.location.replace('partner.html'); }
+})();
+</script>    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "brand-orange": "#F57C28",
+                        "brand-orange-hover": "#e06b1b",
+                        "brand-orange-light": "#fef4ec",
+                        "primary": "#0f3b40",
+                        "primary-hover": "#0a2b2f",
+                        "gold-accent": "#d4a373",
+                        "sand": "#f8f6f2",
+                        "sand-muted": "#f1ede6",
+                        "dark": "#121617",
+                        "on-surface": "#1a1a1a",
+                        "on-surface-muted": "#687076",
+                        "surface": "#ffffff",
+                        "outline-light": "#e8e5df"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "2xl": "1.25rem",
+                        "3xl": "1.75rem",
+                        "4xl": "2.25rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "container-max": "1280px",
+                        "margin-desktop": "80px",
+                        "margin-mobile": "20px"
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+                        "serif": ["Playfair Display", "Georgia", "serif"]
+                    },
+                    boxShadow: {
+                        "apple": "0 10px 30px -10px rgba(0, 0, 0, 0.08)",
+                        "apple-hover": "0 20px 40px -15px rgba(0, 0, 0, 0.12)",
+                        "glass": "0 20px 50px rgba(0, 0, 0, 0.18)",
+                        "orange-glow": "0 8px 25px -4px rgba(245, 124, 40, 0.3)"
+                    }
+                }
+            }
+        }
+    </script>
+
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/global.css">
+<link rel="stylesheet" href="assets/css/listing-discounts.css">
+<link rel="stylesheet" href="assets/css/messaging.css">
+<link rel="stylesheet" href="assets/css/finance.css">
+
+<style>
+    /* ── Base ── */
+    *, *::before, *::after { box-sizing: border-box; }
+    body { background: var(--ph-bg-alt); color: var(--ph-text); }
+
+    /* ── Scrollbar ── */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 99px; }
+
+    /* ── Layout Shell ── */
+    .ph-header {
+        position: fixed; top: 0; left: 0; width: 100%; z-index: 60;
+        background: #fff; border-bottom: 1px solid #e5e7eb;
+        height: 60px; display: flex; align-items: center;
+    }
+    .ph-subnav {
+        position: fixed; top: 60px; left: 0; width: 100%; z-index: 50;
+        background: #fff; border-bottom: 1px solid #e5e7eb;
+        height: 48px; display: flex; align-items: center; overflow-x: auto;
+    }
+    .ph-subnav::-webkit-scrollbar { display: none; }
+    .ph-main { padding-top: 108px; min-height: 100vh; }
+
+    /* ── Nav Tab Buttons ── */
+    .nav-tab {
+        padding: 0 20px; height: 48px; font-size: 13.5px; font-weight: 500;
+        color: #6b7280; white-space: nowrap; border-bottom: 2px solid transparent;
+        transition: color .18s, border-color .18s; cursor: pointer;
+        background: none; border-top: none; border-left: none; border-right: none;
+        display: flex; align-items: center; gap: 6px;
+    }
+    .nav-tab:hover { color: #111; }
+    .nav-tab.active { color: #111; font-weight: 600; border-bottom-color: #F57C28; }
+
+    /* ── Cards ── */
+    .card {
+        background: #fff; border: 1px solid #e8e8e6; border-radius: 16px;
+        padding: 24px;
+    }
+    .card-sm { padding: 18px; }
+
+    /* ── Stat row ── */
+    .stat-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #9ca3af; }
+    .stat-value { font-size: 26px; font-weight: 700; color: #111; line-height: 1.1; margin-top: 6px; }
+    .stat-sub { font-size: 12px; color: #6b7280; margin-top: 4px; }
+
+    /* ── Section title ── */
+    .section-title { font-size: 22px; font-weight: 700; color: #111; }
+    .section-sub { font-size: 13px; color: #6b7280; margin-top: 2px; }
+
+    /* ── Pill badge ── */
+    .badge { display: inline-flex; align-items: center; font-size: 11px; font-weight: 600;
+        padding: 3px 10px; border-radius: 99px; }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-gray  { background: #f3f4f6; color: #374151; }
+    .badge-orange{ background: #fff3e8; color: #b45309; }
+
+    /* ── Action buttons ── */
+    .btn-primary {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: #F57C28; color: #fff; font-size: 13px; font-weight: 600;
+        padding: 9px 18px; border-radius: 10px; border: none; cursor: pointer;
+        transition: background .15s, transform .1s;
+    }
+    .btn-primary:hover { background: #e06918; }
+    .btn-ghost {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: none; color: #374151; font-size: 13px; font-weight: 500;
+        padding: 9px 18px; border-radius: 10px; border: 1.5px solid #e5e7eb; cursor: pointer;
+        transition: border-color .15s, background .15s;
+    }
+    .btn-ghost:hover { border-color: #111; background: #fafaf9; }
+    .btn-danger {
+        background: none; color: #dc2626; font-size: 13px; font-weight: 500;
+        padding: 9px 18px; border-radius: 10px; border: 1.5px solid #fecaca; cursor: pointer;
+        transition: background .15s;
+    }
+    .btn-danger:hover { background: #fef2f2; }
+
+    /* ── Row items ── */
+    .activity-row {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 0; border-bottom: 1px solid #f3f3f1;
+    }
+    .activity-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    /* ── Calendar ── */
+    .cal-day {
+        aspect-ratio: 1; border: 1px solid #e8e8e6; border-radius: 10px;
+        padding: 8px 6px; display: flex; flex-direction: column; gap: 2px;
+        cursor: pointer; background: #fff; transition: border-color .15s;
+        font-size: 12px;
+    }
+    .cal-day:hover { border-color: #F57C28; }
+    .cal-day.is-booked { background: #fff8f3; border-color: #F57C28; }
+    .cal-day.is-empty { background: none; border: none; cursor: default; }
+    .cal-day.is-past { opacity: .45; }
+    .cal-day .day-num { font-weight: 600; color: #111; font-size: 13px; }
+    .cal-day .day-price { font-size: 10px; color: #9ca3af; font-weight: 500; }
+    .cal-day.is-booked .day-price { color: #F57C28; font-weight: 700; }
+
+    /* ── Chat ── */
+    .msg-bubble-host {
+        background: #F57C28; color: #fff;
+        border-radius: 18px 18px 4px 18px; padding: 10px 14px;
+        font-size: 13px; line-height: 1.5; max-width: 280px; margin-left: auto;
+    }
+    .msg-bubble-guest {
+        background: #f3f3f1; color: #111;
+        border-radius: 18px 18px 18px 4px; padding: 10px 14px;
+        font-size: 13px; line-height: 1.5; max-width: 280px;
+    }
+    .msg-thread-item {
+        display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+        cursor: pointer; border-bottom: 1px solid #f3f3f1; transition: background .12s;
+    }
+    .msg-thread-item:hover { background: #fafaf8; }
+    .msg-thread-item.active { background: #fff8f3; }
+
+    /* ── Listings ── */
+    .listing-row {
+        display: flex; align-items: center; gap: 16px; padding: 16px 0;
+        border-bottom: 1px solid #f3f3f1;
+    }
+    .listing-row:last-child { border-bottom: none; }
+
+    /* ── Form inputs (dashboard context overrides — height adjusted for compact dashboard) ── */
+    .ph-input {
+        height: auto; padding: 10px 14px; border: 1.5px solid var(--ph-border); border-radius: var(--ph-radius-sm);
+        font-size: var(--ph-text-body-sm); color: var(--ph-text);
+        outline: none; transition: border-color .15s;
+    }
+    .ph-input:focus { border-color: var(--ph-orange); box-shadow: none; }
+    .ph-select {
+        height: auto; padding: 10px 14px; border: 1.5px solid var(--ph-border); border-radius: var(--ph-radius-sm);
+        font-size: var(--ph-text-body-sm); color: var(--ph-text);
+        background: var(--ph-surface); outline: none; cursor: pointer;
+    }
+    label.ph-label { display: block; font-size: var(--ph-text-sm); font-weight: var(--ph-weight-semibold); color: var(--ph-text-secondary); margin-bottom: 6px; }
+
+    /* ── Finance table ── */
+    .finance-row {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 12px 0; border-bottom: 1px solid #f3f3f1; font-size: 13px;
+    }
+    .finance-row:last-child { border-bottom: none; }
+
+    /* ── Slide animation ── */
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in { animation: slideUp .22s ease both; }
+
+    /* ── Profile dropdown ── */
+    #ph-profile-dropdown {
+        position: absolute; top: calc(100% + 10px); right: 0;
+        background: #fff; border: 1px solid #e5e7eb; border-radius: 14px;
+        padding: 8px; min-width: 180px; box-shadow: 0 8px 32px rgba(0,0,0,.10); z-index: 200;
+    }
+    #ph-profile-dropdown a, #ph-profile-dropdown button {
+        display: block; width: 100%; padding: 9px 14px; border-radius: 8px;
+        font-size: 13px; color: #374151; text-align: left; text-decoration: none;
+        background: none; border: none; cursor: pointer; transition: background .12s;
+    }
+    #ph-profile-dropdown a:hover, #ph-profile-dropdown button:hover { background: #f7f7f5; color: #111; }
+
+    /* ── Quick action grid ── */
+    .quick-btn {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 6px; padding: 18px 12px; border-radius: 14px; border: 1.5px solid #e8e8e6;
+        background: #fff; cursor: pointer; transition: border-color .15s, background .15s;
+        font-size: 12px; font-weight: 600; color: #374151; text-decoration: none;
+        text-align: center;
+    }
+    .quick-btn:hover { border-color: #F57C28; background: #fff8f3; color: #F57C28; }
+
+    /* ── Calendar Cells ── */
+    .cal-cell {
+        min-height: 90px; border: 1px solid #e5e7eb; border-radius: 12px;
+        padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between;
+        cursor: pointer; background: #fff; transition: border-color .15s, background .15s, box-shadow .15s, transform .15s;
+        position: relative; min-width: 0;
+    }
+    @media (min-width: 768px) {
+        .cal-cell { min-height: 100px; }
+    }
+    .cal-cell:hover:not(.empty):not(.past) { border-color: #d1d5db; box-shadow: 0 4px 12px rgba(0,0,0,0.03); transform: translateY(-1px); z-index: 10; }
+    .cal-cell.selected { border-color: #F57C28; box-shadow: 0 0 0 1px #F57C28; z-index: 10; }
+    
+    .cal-cell.booked { background: #fff8f3; border-color: #fed7aa; }
+    .cal-cell.booked:hover:not(.empty):not(.past) { border-color: #F57C28; }
+    
+    .cal-cell.blocked { background: #f8fafc; border-color: #e2e8f0; cursor: not-allowed; }
+    
+    .cal-cell.weekend { background: #fafafa; }
+    .cal-cell.seasonal { background: #f5f3ff; border-color: #ddd6fe; }
+    .cal-cell.special { background: #fffbeb; border-color: #fde68a; }
+    
+    .cal-cell.past { opacity: .4; pointer-events: none; }
+    .cal-cell.today { outline: 2px solid #F57C28; outline-offset: -2px; }
+    .cal-cell.empty { border: none; background: none; pointer-events: none; box-shadow: none; }
+    
+    /* ── Internal cell text ── */
+    .cal-day-num { font-size: 13px; font-weight: 700; color: #111; line-height: 1; margin-bottom: 8px; }
+    .cal-day-price { font-size: 11px; color: #6b7280; font-weight: 500; line-height: 1; margin-top: auto; }
+    .cal-day-status { font-size: 11px; font-weight: 700; margin-top: 4px; line-height: 1; }
+    
+    /* ── Status Text Colors ── */
+    .cal-cell.booked .cal-day-status { color: #F57C28; }
+    .cal-cell.booked .cal-day-price { color: #F57C28; opacity: 0.8; font-weight: 600; }
+    
+    .cal-cell.blocked .cal-day-status { color: #64748b; }
+    .cal-cell.blocked .cal-day-price { display: none; }
+
+    .cal-cell.special .cal-day-price { color: #d97706; font-weight: 600; }
+
+    .dot { display: none; } /* Replaced by background styles in new design */
+
+    /* ── Timeline ── */
+    .timeline { position: relative; padding-left: 20px; margin-top: 8px; }
+    .timeline::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: #e5e7eb; }
+    .timeline-step { position: relative; padding-bottom: 16px; }
+    .timeline-step:last-child { padding-bottom: 0; }
+    .timeline-step::before {
+        content: ''; position: absolute; left: -20px; top: 4px; width: 10px; height: 10px;
+        border-radius: 50%; background: #e5e7eb; border: 2px solid #fff; box-shadow: 0 0 0 1px #e5e7eb;
+    }
+    .timeline-step.active::before { background: #F57C28; box-shadow: 0 0 0 1px #F57C28; }
+    .timeline-title { font-size: 12px; font-weight: 600; color: #9ca3af; }
+    .timeline-step.active .timeline-title { color: #111; }
+    .dot-booked  { background: #F57C28; }
+    .dot-special { background: #ec4899; }
+    .dot-seasonal{ background: #8b5cf6; }
+    .cal-legend {
+        display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #6b7280;
+    }
+    .cal-legend::before {
+        content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px;
+        background: var(--bg); border: 1.5px solid var(--dot);
+    }
+
+    /* ── Sidebar panels ── */
+    .cal-panel {
+        position: absolute; top: 0; left: 0; right: 0;
+        background: #fff; border: 1px solid #e8e8e6; border-radius: 16px;
+        padding: 20px; overflow-y: auto; max-height: 680px;
+    }
+    .panel-back {
+        font-size: 12px; font-weight: 600; color: #6b7280; background: none; border: none;
+        cursor: pointer; padding: 0; margin-bottom: 14px; display: block;
+        transition: color .15s;
+    }
+    .panel-back:hover { color: #111; }
+    .panel-title { font-size: 18px; font-weight: 700; color: #111; margin-bottom: 4px; }
+    .panel-sub   { font-size: 12px; color: #6b7280; margin-bottom: 16px; line-height: 1.5; }
+
+    .sidebar-card {
+        border: 1.5px solid #e8e8e6; border-radius: 14px; padding: 14px 16px;
+        background: #fff; transition: border-color .15s; cursor: default;
+    }
+    button.sidebar-card, a.sidebar-card { cursor: pointer; }
+    button.sidebar-card:hover { border-color: #9ca3af; }
+    .canx-option.selected { border-color: #F57C28 !important; background: #fff8f3; }
+
+    /* ── Toggle switch ── */
+    .ph-toggle { display: inline-flex; align-items: center; cursor: pointer; }
+    .ph-toggle input { display: none; }
+    .ph-toggle-track {
+        width: 40px; height: 24px; background: #e5e7eb; border-radius: 99px;
+        position: relative; transition: background .2s;
+    }
+    .ph-toggle-track::after {
+        content: ''; position: absolute; width: 18px; height: 18px;
+        background: #fff; border-radius: 50%; top: 3px; left: 3px;
+        box-shadow: 0 1px 3px rgba(0,0,0,.15); transition: transform .2s;
+    }
+    .ph-toggle input:checked + .ph-toggle-track { background: #F57C28; }
+    .ph-toggle input:checked + .ph-toggle-track::after { transform: translateX(16px); }
+
+    /* ── Day chips (check-in/checkout days) ── */
+    .day-chip {
+        display: inline-flex; align-items: center; gap: 4px;
+        font-size: 11px; font-weight: 500; color: #374151;
+        border: 1.5px solid #e5e7eb; border-radius: 8px; padding: 4px 8px;
+        cursor: pointer; transition: border-color .12s, background .12s;
+    }
+    .day-chip:has(input:checked) { border-color: #F57C28; background: #fff8f3; color: #F57C28; }
+    .day-chip input { display: none; }
+</style>
+
+</head>
+
+<body>
+
+<!-- ════════════════════════════════════
+     HEADER
+════════════════════════════════════ -->
+<header class="ph-header">
+    <div class="w-full max-w-[1440px] mx-auto px-6 md:px-10 flex items-center justify-between">
+        <!-- Logo -->
+        <a href="index.html" class="shrink-0">
+            <img src="assets/images/pausehour_logo.png" alt="PauseHour" class="h-7 md:h-8 w-auto object-contain">
+        </a>
+
+        <!-- Center Nav -->
+        <nav class="hidden md:flex items-center gap-9 absolute left-1/2 transform -translate-x-1/2">
+            <a class="text-gray-500 hover:text-gray-900 font-bold text-sm transition-colors duration-200" href="index.html">Spaces</a>
+            <a class="text-gray-900 font-bold text-sm border-b-2 border-[#F57C28] pb-0.5 transition-colors duration-200" href="host-dashboard.html">Partner</a>
+        </nav>
+
+        <!-- Right -->
+        <div class="flex items-center gap-4 relative">
+            <div class="relative" id="ph-profile-wrapper">
+                <button id="ph-profile-btn"
+                    onclick="toggleProfileDropdown()"
+                    class="w-9 h-9 rounded-full bg-[#F57C28] text-white font-bold text-sm flex items-center justify-center cursor-pointer border-2 border-transparent hover:border-orange-200 transition-all"
+                    title="Profile">
+                    <span id="profile-initial">H</span>
+                </button>
+                <!-- Dropdown -->
+                <div id="ph-profile-dropdown" class="hidden">
+                    <a href="index.html">View Website</a>
+                    <a href="pages/explore.html">Browse Spaces</a>
+                    <hr class="my-1 border-gray-100">
+                    <button onclick="logoutHost()" class="text-red-500 hover:text-red-600">Log out</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- ════════════════════════════════════
+     SUB-NAVIGATION
+════════════════════════════════════ -->
+<nav class="ph-subnav">
+    <div class="w-full max-w-[1440px] mx-auto px-6 md:px-10 flex items-center justify-center h-full gap-2">
+        <button onclick="switchTab('overview')" id="tab-btn-overview" class="nav-tab active">Overview</button>
+        <button onclick="switchTab('calendar')" id="tab-btn-calendar" class="nav-tab">Calendar</button>
+        <button onclick="switchTab('listings')" id="tab-btn-listings" class="nav-tab">Listings</button>
+        <button onclick="switchTab('finance')" id="tab-btn-finance" class="nav-tab">Finance</button>
+        <button onclick="switchTab('messages')" id="tab-btn-messages" class="nav-tab">
+            Messages
+            <span id="msg-nav-badge" class="ml-1.5 min-w-[18px] h-[18px] bg-[#F57C28] text-white text-[10px] font-bold rounded-full flex items-center justify-center px-1 leading-none">3</span>
+        </button>
+        <button onclick="switchTab('settings')" id="tab-btn-settings" class="nav-tab">Settings</button>
+    </div>
+</nav>
+
+<!-- ════════════════════════════════════
+     MAIN CONTENT
+════════════════════════════════════ -->
+<main class="ph-main" id="ph-main">
+<div class="max-w-[1280px] mx-auto px-6 md:px-10 py-10" id="ph-tab-container">
+
+    <!-- ──────────────── TAB: OVERVIEW ──────────────── -->
+    <section id="tab-overview" class="fade-in">
+        <div id="overview-content-wrapper" class="max-w-[1280px] mx-auto hidden">
+
+            <!-- A. Page Header -->
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">Overview</h1>
+                    <p class="text-[13px] text-gray-500 mt-1">Your hosting business at a glance.</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <select id="ov-period-select" class="text-[13px] font-semibold text-gray-700 bg-white border border-gray-200 rounded-lg px-3 py-2 focus:outline-none focus:border-[#F57C28] cursor-pointer" onchange="PH_OVERVIEW.onPeriodChange(this.value)">
+                        <option value="month">This month</option>
+                        <option value="last_month">Last month</option>
+                        <option value="3months">Last 3 months</option>
+                        <option value="6months">Last 6 months</option>
+                        <option value="year">This year</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- B. Elite Progress Bar (compact) -->
+            <div id="ov-elite-bar" class="mb-6 px-5 py-4 bg-white border border-gray-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="animate-pulse h-4 bg-gray-100 rounded w-64"></div>
+            </div>
+
+            <!-- C. KPI Strip -->
+            <div class="bg-white border border-gray-200 rounded-xl mb-6 overflow-hidden">
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-x divide-y lg:divide-y-0 divide-gray-100">
+                    <div class="px-6 py-5" id="ov-kpi-revenue">
+                        <div class="animate-pulse space-y-2"><div class="h-3 bg-gray-100 rounded w-16"></div><div class="h-7 bg-gray-100 rounded w-24"></div></div>
+                    </div>
+                    <div class="px-6 py-5" id="ov-kpi-occupancy">
+                        <div class="animate-pulse space-y-2"><div class="h-3 bg-gray-100 rounded w-16"></div><div class="h-7 bg-gray-100 rounded w-16"></div></div>
+                    </div>
+                    <div class="px-6 py-5" id="ov-kpi-bookings">
+                        <div class="animate-pulse space-y-2"><div class="h-3 bg-gray-100 rounded w-16"></div><div class="h-7 bg-gray-100 rounded w-12"></div></div>
+                    </div>
+                    <div class="px-6 py-5" id="ov-kpi-rate">
+                        <div class="animate-pulse space-y-2"><div class="h-3 bg-gray-100 rounded w-16"></div><div class="h-7 bg-gray-100 rounded w-20"></div></div>
+                    </div>
+                    <div class="px-6 py-5" id="ov-kpi-rating">
+                        <div class="animate-pulse space-y-2"><div class="h-3 bg-gray-100 rounded w-16"></div><div class="h-7 bg-gray-100 rounded w-14"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- D. Revenue Performance Chart -->
+            <div class="bg-white border border-gray-200 rounded-xl mb-6 p-6" id="ov-chart-card">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1">Revenue Performance</p>
+                        <p class="text-[13px] text-gray-500">Your earnings over the selected period</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="ov-chart-metric" class="text-xs font-semibold text-gray-700 bg-gray-50 border border-gray-200 rounded-lg px-3 py-1.5 focus:outline-none cursor-pointer" onchange="PH_OVERVIEW.updateChart()">
+                            <option value="revenue">Revenue</option>
+                            <option value="bookings">Bookings</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="ov-revenue-chart" class="animate-pulse h-44 bg-gray-50 rounded-xl w-full"></div>
+                <!-- Tooltip -->
+                <div id="ov-chart-tooltip" class="absolute hidden z-50 bg-gray-900 text-white text-xs rounded-lg px-3 py-2 pointer-events-none shadow-lg">
+                    <p id="ov-tt-label" class="font-bold mb-0.5"></p>
+                    <p id="ov-tt-revenue" class="text-gray-300"></p>
+                    <p id="ov-tt-bookings" class="text-gray-300"></p>
+                </div>
+                <div id="ov-chart-summary" class="mt-4 pt-4 border-t border-gray-100 grid grid-cols-3 gap-4 text-center text-xs text-gray-500 hidden">
+                    <div><p class="font-semibold text-gray-900 text-sm" id="ov-cs-total"></p><p>Total revenue</p></div>
+                    <div><p class="font-semibold text-gray-900 text-sm" id="ov-cs-avg"></p><p>Monthly average</p></div>
+                    <div><p class="font-semibold text-gray-900 text-sm" id="ov-cs-peak"></p><p>Best month</p></div>
+                </div>
+            </div>
+
+            <!-- E. Upcoming Bookings (full-width) -->
+            <div class="bg-white border border-gray-200 rounded-xl mb-6 overflow-hidden">
+                <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                    <h2 class="text-[14px] font-bold text-gray-900">Upcoming bookings</h2>
+                    <button onclick="switchTab('calendar')" class="text-[12px] font-semibold text-[#F57C28] hover:underline">View calendar →</button>
+                </div>
+                <div id="ov-bookings-table">
+                    <div class="animate-pulse space-y-px">
+                        <div class="h-16 bg-gray-50"></div>
+                        <div class="h-16 bg-gray-50"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- F + G. Two-column: Spaces (left) + Sidebar (right) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+
+                <!-- Left: Your Spaces -->
+                <div class="lg:col-span-7">
+                    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden h-full">
+                        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-100">
+                            <h2 class="text-[14px] font-bold text-gray-900">Your spaces</h2>
+                            <button onclick="switchTab('listings')" class="text-[12px] font-semibold text-[#F57C28] hover:underline">View all →</button>
+                        </div>
+                        <div id="ov-listings-container" class="p-6">
+                            <div class="animate-pulse h-28 bg-gray-100 rounded-xl w-full"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Action Required + Activity + Messages -->
+                <div class="lg:col-span-5 space-y-4">
+
+                    <!-- Action Required -->
+                    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                        <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+                            <h2 class="text-[14px] font-bold text-gray-900 flex items-center gap-2">
+                                Action required
+                                <span id="ov-actions-dot" class="w-2 h-2 rounded-full bg-red-500 hidden"></span>
+                            </h2>
+                        </div>
+                        <div id="ov-actions-container" class="px-5 py-3">
+                            <div class="animate-pulse h-10 bg-gray-100 rounded w-full"></div>
+                        </div>
+                    </div>
+
+                    <!-- Today's Activity -->
+                    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                        <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+                            <h2 class="text-[14px] font-bold text-gray-900">Today's activity</h2>
+                            <button onclick="switchTab('calendar')" class="text-[12px] font-semibold text-[#F57C28] hover:underline">View all →</button>
+                        </div>
+                        <div id="ov-activity-container" class="px-5 py-3">
+                            <div class="animate-pulse h-10 bg-gray-100 rounded w-full"></div>
+                        </div>
+                    </div>
+
+                    <!-- Messages -->
+                    <div class="bg-white border border-gray-200 rounded-xl overflow-hidden">
+                        <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+                            <h2 class="text-[14px] font-bold text-gray-900">Messages</h2>
+                            <button onclick="switchTab('messages')" class="text-[12px] font-semibold text-[#F57C28] hover:underline">Open messages →</button>
+                        </div>
+                        <div id="ov-messages-container" class="px-5 py-3">
+                            <div class="animate-pulse h-10 bg-gray-100 rounded w-full"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- H. Performance Insights -->
+            <div id="ov-insights" class="hidden bg-white border border-gray-200 rounded-xl px-6 py-5 mb-6">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-3">Performance insights</p>
+                <div id="ov-insights-list" class="space-y-2"></div>
+            </div>
+
+            <!-- I. Quick Actions (text-only) -->
+            <div class="flex flex-wrap items-center gap-3 pb-10 pt-2">
+                <button onclick="switchTab('calendar')" class="btn-ghost text-[13px] py-2 px-4 border border-gray-200 bg-white">Manage calendar</button>
+                <button onclick="switchTab('listings')" class="btn-ghost text-[13px] py-2 px-4 border border-gray-200 bg-white">Edit space</button>
+                <button onclick="switchTab('finance')" class="btn-ghost text-[13px] py-2 px-4 border border-gray-200 bg-white">View finance</button>
+                <button onclick="switchTab('messages')" class="btn-ghost text-[13px] py-2 px-4 border border-gray-200 bg-white">Open messages</button>
+                <a href="partner.html?action=new_listing" class="btn-ghost text-[13px] py-2 px-4 border border-gray-200 bg-white">Add listing</a>
+            </div>
+
+        </div>
+
+        <!-- Elite Requirements Modal -->
+        <div id="ov-elite-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/50 backdrop-blur-sm fade-in">
+            <div class="bg-white rounded-2xl w-full max-w-md mx-4 p-6 shadow-xl relative">
+                <button onclick="PH_OVERVIEW.closeEliteModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600">
+                    <span class="material-symbols-outlined text-lg">close</span>
+                </button>
+                <h3 class="text-xl font-bold text-gray-900 mb-1">PauseHour Elite</h3>
+                <p class="text-[13px] text-gray-500 mb-5">Elite recognition is awarded to partners who consistently deliver an exceptional guest experience.</p>
+                <div class="space-y-3 mb-5" id="ov-elite-modal-content">
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100 text-sm">
+                        <span class="font-semibold text-gray-900">Guest rating</span><span class="text-gray-500">Required: 4.7+</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100 text-sm">
+                        <span class="font-semibold text-gray-900">Response rate</span><span class="text-gray-500">Required: 90%+</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-gray-100 text-sm">
+                        <span class="font-semibold text-gray-900">Cancellation rate</span><span class="text-gray-500">Required: &lt; 5%</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 text-sm">
+                        <span class="font-semibold text-gray-900">Completed bookings</span><span class="text-gray-500">Required: 20+</span>
+                    </div>
+                </div>
+                <div class="bg-orange-50 border border-orange-100 p-4 rounded-xl">
+                    <p class="text-xs font-bold text-[#F57C28] uppercase tracking-wider mb-1">Your path to Elite</p>
+                    <p class="text-[13px] text-gray-900 font-semibold leading-tight" id="ov-elite-modal-tip">Keep delivering great experiences to reach Elite.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ──────────────── TAB: CALENDAR ──────────────── -->
+    <section id="tab-calendar" class="hidden fade-in">
+
+        <!-- ── Top bar ── -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+                <h1 class="section-title">Calendar</h1>
+                <p class="section-sub">Manage pricing, availability, and blocked dates.</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="CAL.openSeasonalPricing()" class="btn-ghost text-xs">Seasonal pricing</button>
+                <button onclick="CAL.openExternalSync()" class="btn-ghost text-xs">Sync calendars</button>
+            </div>
+        </div>
+
+        <!-- ── Legend ── -->
+        <div class="flex flex-wrap items-center gap-5 mb-4">
+            <span class="text-[11px] font-medium text-gray-500 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border border-gray-200 bg-white"></span> Available</span>
+            <span class="text-[11px] font-medium text-gray-500 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border border-orange-200 bg-[#fff8f3]"></span> Booked</span>
+            <span class="text-[11px] font-medium text-gray-500 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border border-gray-300 bg-[#f8fafc]"></span> Blocked</span>
+            <span class="text-[11px] font-medium text-gray-500 flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border border-[#fde68a] bg-[#fffbeb]"></span> Special price</span>
+        </div>
+
+        <!-- ── Main two-column layout ── -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 xl:gap-8">
+
+            <!-- ──── Calendar Grid (left 9 cols) ──── -->
+            <div class="xl:col-span-9 card p-6 md:p-8">
+                <!-- Month nav -->
+                <div class="flex items-center justify-between mb-8">
+                    <button onclick="CAL.goToday()" class="btn-ghost text-[13px] px-3 py-1.5 rounded-lg border border-gray-200 hover:border-gray-300 hover:bg-gray-50 transition-colors">Today</button>
+                    
+                    <div class="flex items-center gap-5 absolute left-1/2 transform -translate-x-1/2">
+                        <button onclick="CAL.shiftMonth(-1)" class="w-8 h-8 rounded-full hover:bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-900 transition-colors">
+                            <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+                        </button>
+                        <h2 id="cal-month-label" class="text-[20px] font-bold text-gray-900 w-[160px] text-center tracking-tight">August 2026</h2>
+                        <button onclick="CAL.shiftMonth(1)" class="w-8 h-8 rounded-full hover:bg-gray-50 flex items-center justify-center text-gray-400 hover:text-gray-900 transition-colors">
+                            <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+                        </button>
+                    </div>
+                    
+                    <div class="w-[60px]"></div> <!-- Spacer for center balance -->
+                </div>
+
+                <!-- Day headers -->
+                <div class="grid grid-cols-7 mb-2">
+                    <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider text-center">Sun</span>
+                    <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider text-center">Mon</span>
+                    <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider text-center">Tue</span>
+                    <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider text-center">Wed</span>
+                    <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider text-center">Thu</span>
+                    <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider text-center">Fri</span>
+                    <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider text-center">Sat</span>
+                </div>
+
+                <!-- Day cells -->
+                <div id="cal-grid" class="grid grid-cols-7 gap-1.5 md:gap-2"></div>
+            </div>
+
+            <!-- ──── Right Sidebar (3 cols) ──── -->
+            <div class="xl:col-span-3 relative" style="min-height:520px">
+
+                <!-- PANEL: Main settings -->
+                <div id="panel-main" class="cal-panel space-y-3">
+                    <p class="text-[11px] font-semibold uppercase text-gray-400 tracking-wider mb-4">Settings</p>
+
+                    <button onclick="CAL.openPricing()" class="sidebar-card w-full text-left">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900">Pricing</p>
+                                <p class="text-xs text-gray-400 mt-0.5" id="panel-pricing-summary">₹3,000 – ₹3,300 per night</p>
+                            </div>
+                            <span class="text-gray-300 text-lg">›</span>
+                        </div>
+                    </button>
+
+                    <button onclick="CAL.openDiscounts()" class="sidebar-card w-full text-left">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900">Discounts</p>
+                                <p class="text-xs text-gray-400 mt-0.5" id="panel-discounts-summary">No discounts set</p>
+                            </div>
+                            <span class="text-gray-300 text-lg">›</span>
+                        </div>
+                    </button>
+
+                    <button onclick="CAL.openAvailability()" class="sidebar-card w-full text-left">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900">Availability</p>
+                                <p class="text-xs text-gray-400 mt-0.5" id="panel-availability-summary">1–365 nights · Same-day notice</p>
+                            </div>
+                            <span class="text-gray-300 text-lg">›</span>
+                        </div>
+                    </button>
+
+                    <button onclick="CAL.openCancellation()" class="sidebar-card w-full text-left">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900">Cancellation Policy</p>
+                                <p class="text-xs text-gray-400 mt-0.5" id="panel-cancellation-summary">Flexible</p>
+                            </div>
+                            <span class="text-gray-300 text-lg">›</span>
+                        </div>
+                    </button>
+
+                    <button onclick="CAL.openSeasonalPricing()" class="sidebar-card w-full text-left">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900">Seasonal Pricing</p>
+                                <p class="text-xs text-gray-400 mt-0.5">Diwali, Christmas, peak season</p>
+                            </div>
+                            <span class="text-gray-300 text-lg">›</span>
+                        </div>
+                    </button>
+
+                    <button onclick="CAL.openExternalSync()" class="sidebar-card w-full text-left">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-semibold text-gray-900">Sync Calendars</p>
+                                <p class="text-xs text-gray-400 mt-0.5">Google, Airbnb, iCal</p>
+                            </div>
+                            <span class="text-gray-300 text-lg">›</span>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- ════ PANEL: PRICING ════ -->
+                <div id="panel-pricing" class="cal-panel hidden">
+                    <button onclick="CAL.backPanel()" class="panel-back">← Back</button>
+                    <h2 class="panel-title">Pricing</h2>
+                    <p class="panel-sub">These apply to all nights, unless you customise them by date.</p>
+
+                    <!-- Base price -->
+                    <div class="sidebar-card mb-3">
+                        <label class="ph-label">Base price</label>
+                        <div class="flex items-center gap-2 mt-1">
+                            <span class="text-gray-400 text-sm">₹</span>
+                            <input id="price-base" type="number" class="ph-input" placeholder="3000" oninput="CAL.updateWeekendPreview()">
+                        </div>
+                    </div>
+
+                    <!-- Weekend adjustment -->
+                    <div class="sidebar-card mb-3">
+                        <label class="ph-label">Weekend adjustment</label>
+                        <div class="flex items-center gap-2 mt-2">
+                            <select id="price-weekend-type" class="ph-select w-28" onchange="CAL.updateWeekendPreview()">
+                                <option value="percent">%</option>
+                                <option value="fixed">₹ Fixed</option>
+                            </select>
+                            <input id="price-weekend-adj" type="number" class="ph-input flex-1" placeholder="10" oninput="CAL.updateWeekendPreview()">
+                        </div>
+                        <p class="text-xs text-gray-400 mt-2" id="price-weekend-preview"></p>
+                    </div>
+
+                    <!-- Smart Pricing -->
+                    <div class="sidebar-card mb-3 flex items-center justify-between gap-3">
+                        <div>
+                            <p class="text-sm font-semibold text-gray-900">Smart Pricing</p>
+                            <p class="text-xs text-gray-400 mt-0.5">Auto-adjusts price based on demand</p>
+                        </div>
+                        <label class="ph-toggle">
+                            <input type="checkbox" id="price-smart">
+                            <span class="ph-toggle-track"></span>
+                        </label>
+                    </div>
+
+                    <!-- Fees link -->
+                    <button onclick="CAL.openFees()" class="sidebar-card w-full text-left flex items-center justify-between mb-4">
+                        <div>
+                            <p class="text-sm font-semibold text-gray-900">Fees</p>
+                            <p class="text-xs text-gray-400 mt-0.5">Cleaning, pets, extra guests</p>
+                        </div>
+                        <span class="text-gray-300 text-lg">›</span>
+                    </button>
+
+                    <button onclick="CAL.savePricing()" class="btn-primary w-full justify-center">Save pricing</button>
+                </div>
+
+                <!-- ════ PANEL: FEES ════ -->
+                <div id="panel-fees" class="cal-panel hidden">
+                    <button onclick="CAL.backPanel()" class="panel-back">← Pricing</button>
+                    <h2 class="panel-title">Fees</h2>
+
+                    <div class="space-y-3 mb-4">
+                        <div class="sidebar-card">
+                            <label class="ph-label">Cleaning fee (per stay)</label>
+                            <div class="flex items-center gap-1 mt-1"><span class="text-gray-400 text-sm">₹</span><input id="fee-cleaning" type="number" class="ph-input" placeholder="0"></div>
+                        </div>
+                        <div class="sidebar-card">
+                            <label class="ph-label">Cleaning fee for 1–2 night stays</label>
+                            <div class="flex items-center gap-1 mt-1"><span class="text-gray-400 text-sm">₹</span><input id="fee-cleaning-short" type="number" class="ph-input" placeholder="0"></div>
+                            <p class="text-xs text-gray-400 mt-1">Attract short-stay guests with a lower fee</p>
+                        </div>
+                    </div>
+
+                    <p class="text-sm font-semibold text-gray-800 mb-2">Pet fee</p>
+                    <div class="sidebar-card mb-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-sm font-medium text-gray-700">Allow pets</span>
+                            <label class="ph-toggle"><input type="checkbox" id="fee-pet-enabled"><span class="ph-toggle-track"></span></label>
+                        </div>
+                        <label class="ph-label">Pet fee (per stay)</label>
+                        <div class="flex items-center gap-1 mt-1"><span class="text-gray-400 text-sm">₹</span><input id="fee-pet" type="number" class="ph-input" placeholder="0"></div>
+                        <p class="text-xs text-gray-400 mt-1">Service animals stay for free</p>
+                    </div>
+
+                    <p class="text-sm font-semibold text-gray-800 mb-2">Extra guest fee</p>
+                    <div class="sidebar-card mb-4">
+                        <label class="ph-label">Guests included in base price</label>
+                        <input id="fee-extra-guest-after" type="number" class="ph-input mt-1" placeholder="2" min="1">
+                        <label class="ph-label mt-3">Fee per extra guest / night</label>
+                        <div class="flex items-center gap-1 mt-1"><span class="text-gray-400 text-sm">₹</span><input id="fee-extra-guest" type="number" class="ph-input" placeholder="0"></div>
+                    </div>
+
+                    <p class="text-sm font-semibold text-gray-800 mb-2">Security deposit</p>
+                    <div class="sidebar-card mb-4">
+                        <div class="flex items-center gap-1 mt-1"><span class="text-gray-400 text-sm">₹</span><input id="fee-security" type="number" class="ph-input" placeholder="0"></div>
+                    </div>
+
+                    <button onclick="CAL.saveFees()" class="btn-primary w-full justify-center">Save fees</button>
+                </div>
+
+                <!-- ════ PANEL: DISCOUNTS ════ -->
+                <div id="panel-discounts" class="cal-panel hidden">
+                    <button onclick="CAL.backPanel()" class="panel-back">← Back</button>
+
+                    <div id="disc-panel-date-header" style="margin-bottom:20px">
+                        <p class="disc-cal-panel-date" id="disc-cal-panel-date">Select a date</p>
+                        <p class="disc-cal-panel-day" id="disc-cal-panel-day">Click on any unbooked date</p>
+                    </div>
+
+                    <div class="disc-cal-summary-card">
+                        <div class="disc-cal-summary-row">
+                            <span class="disc-cal-summary-label">Nightly Rate</span>
+                            <span class="disc-cal-summary-val" id="cal-summary-base">₹--</span>
+                        </div>
+                        <div class="disc-cal-summary-row">
+                            <span class="disc-cal-summary-label">Active Discount</span>
+                            <span id="cal-discount-status" class="disc-cal-no-discount">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg>
+                                No discount applied
+                            </span>
+                        </div>
+                        <div class="disc-cal-summary-divider"></div>
+                        <div class="disc-cal-total-row">
+                            <span class="disc-cal-total-label">Guest Pays</span>
+                            <span class="disc-cal-total-val" id="cal-summary-guest-pays">₹--</span>
+                        </div>
+                        <div class="disc-cal-host-row">
+                            <span>Host receives (after 3% fee)</span>
+                            <span class="disc-cal-host-val" id="cal-summary-host-receives">₹--</span>
+                        </div>
+                    </div>
+
+                    <a href="listing-editor.html#section-discounts" class="disc-manage-link" style="margin-bottom:10px">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        Manage All Discounts
+                    </a>
+                </div>
+
+                <!-- ════ PANEL: AVAILABILITY ════ -->
+                <div id="panel-availability" class="cal-panel hidden">
+                    <button onclick="CAL.backPanel()" class="panel-back">← Back</button>
+                    <h2 class="panel-title">Availability</h2>
+                    <p class="panel-sub">These apply to all nights unless customised by date.</p>
+
+                    <div class="space-y-3 mb-4">
+                        <div class="sidebar-card">
+                            <label class="ph-label">Minimum nights</label>
+                            <input id="avail-min" type="number" class="ph-input mt-1" placeholder="1" min="1">
+                        </div>
+                        <div class="sidebar-card">
+                            <label class="ph-label">Maximum nights</label>
+                            <input id="avail-max" type="number" class="ph-input mt-1" placeholder="365" min="1">
+                        </div>
+                        <div class="sidebar-card">
+                            <label class="ph-label">Advance notice</label>
+                            <select id="avail-advance" class="ph-select mt-1">
+                                <option value="same-day">Same day</option>
+                                <option value="1-day">1 day notice</option>
+                                <option value="2-days">2 days notice</option>
+                                <option value="3-days">3 days notice</option>
+                                <option value="7-days">7 days notice</option>
+                            </select>
+                        </div>
+                        <div class="sidebar-card">
+                            <label class="ph-label">Same-day cutoff time</label>
+                            <input id="avail-cutoff" type="time" class="ph-input mt-1" value="12:00">
+                        </div>
+                        <div class="sidebar-card">
+                            <label class="ph-label">Preparation time between stays</label>
+                            <select id="avail-prep" class="ph-select mt-1">
+                                <option value="0">None</option>
+                                <option value="1">1 day</option>
+                                <option value="2">2 days</option>
+                                <option value="3">3 days</option>
+                            </select>
+                        </div>
+                        <div class="sidebar-card">
+                            <label class="ph-label">Availability window</label>
+                            <select id="avail-window" class="ph-select mt-1">
+                                <option value="3months">3 months in advance</option>
+                                <option value="6months">6 months in advance</option>
+                                <option value="9months">9 months in advance</option>
+                                <option value="12months" selected>12 months in advance</option>
+                                <option value="24months">24 months in advance</option>
+                                <option value="all">All future dates</option>
+                            </select>
+                        </div>
+                        <!-- Check-in days -->
+                        <div class="sidebar-card">
+                            <label class="ph-label mb-2">Check-in days allowed</label>
+                            <div class="flex flex-wrap gap-1.5">
+                                <label class="day-chip"><input type="checkbox" id="avail-checkin-0" checked> Sun</label>
+                                <label class="day-chip"><input type="checkbox" id="avail-checkin-1" checked> Mon</label>
+                                <label class="day-chip"><input type="checkbox" id="avail-checkin-2" checked> Tue</label>
+                                <label class="day-chip"><input type="checkbox" id="avail-checkin-3" checked> Wed</label>
+                                <label class="day-chip"><input type="checkbox" id="avail-checkin-4" checked> Thu</label>
+                                <label class="day-chip"><input type="checkbox" id="avail-checkin-5" checked> Fri</label>
+                                <label class="day-chip"><input type="checkbox" id="avail-checkin-6" checked> Sat</label>
+                            </div>
+                        </div>
+                        <!-- Checkout days -->
+                        <div class="sidebar-card">
+                            <label class="ph-label mb-2">Checkout days allowed</label>
+                            <div class="flex flex-wrap gap-1.5">
+                                <label class="day-chip"><input type="checkbox" id="avail-checkout-0" checked> Sun</label>
+                                <label class="day-chip"><input type="checkbox" id="avail-checkout-1" checked> Mon</label>
+                                <label class="day-chip"><input type="checkbox" id="avail-checkout-2" checked> Tue</label>
+                                <label class="day-chip"><input type="checkbox" id="avail-checkout-3" checked> Wed</label>
+                                <label class="day-chip"><input type="checkbox" id="avail-checkout-4" checked> Thu</label>
+                                <label class="day-chip"><input type="checkbox" id="avail-checkout-5" checked> Fri</label>
+                                <label class="day-chip"><input type="checkbox" id="avail-checkout-6" checked> Sat</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="CAL.saveAvailability()" class="btn-primary w-full justify-center">Save availability</button>
+                </div>
+
+                <!-- ════ PANEL: CANCELLATION ════ -->
+                <div id="panel-cancellation" class="cal-panel hidden">
+                    <button onclick="CAL.backPanel()" class="panel-back">← Back</button>
+                    <h2 class="panel-title">Cancellation Policy</h2>
+                    <p class="panel-sub">Choose a policy that works for your space.</p>
+
+                    <div class="space-y-2 mb-4">
+                        <button class="canx-option sidebar-card w-full text-left" data-policy="flexible" onclick="CAL.selectCancellationPolicy('flexible')">
+                            <p class="text-sm font-semibold text-gray-900">Flexible</p>
+                            <p class="text-xs text-gray-400">Full refund 1 day prior</p>
+                        </button>
+                        <button class="canx-option sidebar-card w-full text-left" data-policy="moderate" onclick="CAL.selectCancellationPolicy('moderate')">
+                            <p class="text-sm font-semibold text-gray-900">Moderate</p>
+                            <p class="text-xs text-gray-400">Full refund 5 days prior</p>
+                        </button>
+                        <button class="canx-option sidebar-card w-full text-left" data-policy="firm" onclick="CAL.selectCancellationPolicy('firm')">
+                            <p class="text-sm font-semibold text-gray-900">Firm</p>
+                            <p class="text-xs text-gray-400">Full refund within 48h of booking if 14+ days away</p>
+                        </button>
+                        <button class="canx-option sidebar-card w-full text-left" data-policy="strict" onclick="CAL.selectCancellationPolicy('strict')">
+                            <p class="text-sm font-semibold text-gray-900">Strict</p>
+                            <p class="text-xs text-gray-400">50% refund if cancelled 1 week before</p>
+                        </button>
+                        <button class="canx-option sidebar-card w-full text-left" data-policy="long-term" onclick="CAL.selectCancellationPolicy('long-term')">
+                            <p class="text-sm font-semibold text-gray-900">Long-term</p>
+                            <p class="text-xs text-gray-400">For stays of 28+ nights</p>
+                        </button>
+                    </div>
+
+                    <!-- Policy description -->
+                    <div class="p-3 bg-gray-50 rounded-xl mb-4">
+                        <p class="text-xs text-gray-600" id="canx-policy-desc"></p>
+                    </div>
+
+                    <!-- Non-refundable option -->
+                    <div class="sidebar-card flex items-start justify-between gap-3 mb-4">
+                        <div>
+                            <p class="text-sm font-semibold text-gray-900">Non-refundable option</p>
+                            <p class="text-xs text-gray-400 mt-0.5">Offer guests a discount in exchange for no refund</p>
+                            <div class="flex items-center gap-1 mt-2"><span class="text-gray-400 text-sm">Discount</span><input id="canx-nr-discount" type="number" class="ph-input w-16 ml-1" value="10"><span class="text-sm text-gray-500">%</span></div>
+                        </div>
+                        <label class="ph-toggle shrink-0"><input type="checkbox" id="canx-non-refundable"><span class="ph-toggle-track"></span></label>
+                    </div>
+
+                    <button onclick="CAL.saveCancellation()" class="btn-primary w-full justify-center">Save policy</button>
+                </div>
+
+                <!-- ════ PANEL: SEASONAL PRICING ════ -->
+                <div id="panel-seasonal" class="cal-panel hidden">
+                    <button onclick="CAL.backPanel()" class="panel-back">← Back</button>
+                    <h2 class="panel-title">Seasonal Pricing</h2>
+                    <p class="panel-sub">Override your base price for specific date ranges.</p>
+
+                    <div id="seasonal-list" class="space-y-2 mb-4"></div>
+
+                    <div class="sidebar-card space-y-3 mb-4">
+                        <p class="text-xs font-semibold text-gray-600 uppercase tracking-wider">Add season</p>
+                        <input id="season-name" type="text" class="ph-input" placeholder="e.g. Diwali, Christmas, Summer">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div><label class="ph-label">Start date</label><input id="season-start" type="date" class="ph-input mt-1"></div>
+                            <div><label class="ph-label">End date</label><input id="season-end" type="date" class="ph-input mt-1"></div>
+                        </div>
+                        <div><label class="ph-label">Price per night</label><div class="flex items-center gap-1 mt-1"><span class="text-gray-400 text-sm">₹</span><input id="season-price" type="number" class="ph-input" placeholder="5000"></div></div>
+                        <button onclick="CAL.addSeasonalPricing()" class="btn-primary w-full justify-center">Add season</button>
+                    </div>
+                </div>
+
+                <!-- ════ PANEL: EXTERNAL SYNC ════ -->
+                <div id="panel-ext-sync" class="cal-panel hidden">
+                    <button onclick="CAL.backPanel()" class="panel-back">← Back</button>
+                    <h2 class="panel-title">Calendar Sync</h2>
+                    <p class="panel-sub">Sync with external platforms to avoid double bookings.</p>
+
+                    <div class="space-y-3">
+                        <div class="sidebar-card flex items-center justify-between">
+                            <div><p class="text-sm font-semibold text-gray-900">Google Calendar</p><p class="text-xs text-gray-400">Import & export via iCal</p></div>
+                            <span class="badge badge-gray text-[10px]">Coming soon</span>
+                        </div>
+                        <div class="sidebar-card flex items-center justify-between">
+                            <div><p class="text-sm font-semibold text-gray-900">Airbnb</p><p class="text-xs text-gray-400">Block booked dates automatically</p></div>
+                            <span class="badge badge-gray text-[10px]">Coming soon</span>
+                        </div>
+                        <div class="sidebar-card flex items-center justify-between">
+                            <div><p class="text-sm font-semibold text-gray-900">Booking.com</p><p class="text-xs text-gray-400">Two-way sync</p></div>
+                            <span class="badge badge-gray text-[10px]">Coming soon</span>
+                        </div>
+                        <div class="sidebar-card flex items-center justify-between">
+                            <div><p class="text-sm font-semibold text-gray-900">iCal / VRBO</p><p class="text-xs text-gray-400">Universal calendar format</p></div>
+                            <span class="badge badge-gray text-[10px]">Coming soon</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Day Editor Panel -->
+                <div id="day-editor" class="cal-panel hidden"><button onclick="CAL.backPanel()" class="panel-back">← Back</button><h2 class="panel-title" id="day-editor-label">Edit Date</h2><div class="space-y-3 mb-4"><div class="sidebar-card flex items-center justify-between gap-3"><div><p class="text-sm font-semibold text-gray-900">Block this date</p><p class="text-xs text-gray-400 mt-0.5">Guests cannot book this night</p></div><label class="ph-toggle"><input type="checkbox" id="day-blocked"><span class="ph-toggle-track"></span></label></div><div class="sidebar-card"><label class="ph-label">Custom price</label><div class="flex items-center gap-1 mt-1"><span class="text-gray-400 text-sm">₹</span><input id="day-price" type="number" class="ph-input" placeholder="3000"></div></div><div class="sidebar-card"><label class="ph-label">Minimum stay (nights)</label><input id="day-min-nights" type="number" class="ph-input mt-1" placeholder="1" min="1"></div><div class="sidebar-card"><label class="ph-label">Maximum stay (nights)</label><input id="day-max-nights" type="number" class="ph-input mt-1" placeholder="365" min="1"></div><div class="sidebar-card"><label class="ph-label">Note (internal)</label><textarea id="day-notes" class="ph-input mt-1 resize-none" rows="2" placeholder="e.g. Owner staying"></textarea></div></div><button onclick="CAL.saveDayEditor()" class="btn-primary w-full justify-center">Save date</button></div>
+
+                <!-- Skeleton Loader -->
+                <div id="panel-booking-loading" class="cal-panel hidden animate-pulse">
+                    <div class="flex items-center gap-4 mb-6">
+                        <div class="w-14 h-14 bg-gray-200 rounded-full"></div>
+                        <div class="flex-1 space-y-2"><div class="h-4 bg-gray-200 rounded w-1/2"></div><div class="h-3 bg-gray-200 rounded w-1/3"></div></div>
+                    </div>
+                    <div class="space-y-4">
+                        <div class="h-24 bg-gray-100 rounded-xl"></div>
+                        <div class="h-24 bg-gray-100 rounded-xl"></div>
+                        <div class="h-24 bg-gray-100 rounded-xl"></div>
+                    </div>
+                </div>
+                <!-- Booking Details Panel -->
+                <div id="panel-booking-details" class="cal-panel hidden">
+                    <button onclick="CAL.backPanel()" class="panel-back">← Back to Calendar</button>
+                    <!-- Guest Profile -->
+                    <div class="flex flex-col items-center text-center mb-6">
+                        <div class="relative inline-block mb-3">
+                            <img id="bk-guest-photo" src="" alt="Guest" class="w-16 h-16 rounded-full object-cover shadow-sm">
+                            <span id="bk-guest-verified" class="absolute bottom-0 right-0 w-5 h-5 bg-green-500 border-2 border-white rounded-full flex items-center justify-center text-white" title="Verified Guest"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg></span>
+                        </div>
+                        <h2 id="bk-guest-name" class="text-lg font-bold text-gray-900">Guest Name</h2>
+                        <span id="bk-status-badge" class="badge badge-blue text-[10px] mt-1">Confirmed</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Reservation Info -->
+                        <div class="sidebar-card">
+                            <div class="flex justify-between items-center mb-3 pb-3 border-b border-gray-100">
+                                <span class="text-xs text-gray-500 font-medium uppercase">Reservation</span>
+                                <span id="bk-id" class="text-xs font-bold text-gray-800">#PH-000000</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mb-3">
+                                <div>
+                                    <p class="text-xs text-gray-400 mb-0.5">Check-in</p>
+                                    <p id="bk-checkin" class="text-sm font-semibold text-gray-900"></p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-400 mb-0.5">Check-out</p>
+                                    <p id="bk-checkout" class="text-sm font-semibold text-gray-900"></p>
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center bg-gray-50 p-2 rounded-lg">
+                                <div class="text-xs"><span id="bk-nights" class="font-bold text-gray-800"></span></div>
+                                <div class="text-xs text-right"><span id="bk-guests-total" class="font-bold text-gray-800"></span><br><span id="bk-guests-breakdown" class="text-gray-500 text-[10px]"></span></div>
+                            </div>
+                        </div>
+
+                        <!-- Financials -->
+                        <div class="sidebar-card flex justify-between items-center">
+                            <div>
+                            <input id="day-max-nights" type="number" class="ph-input mt-1" placeholder="365" min="1">
+                        </div>
+                        <div class="sidebar-card">
+                            <label class="ph-label">Note (internal, guests won't see this)</label>
+                            <textarea id="day-notes" class="ph-input mt-1 resize-none" rows="2" placeholder="e.g. Owner staying"></textarea>
+                        </div>
+                    </div>
+
+                    <button onclick="CAL.saveDayEditor()" class="btn-primary w-full justify-center">Save date</button>
+                </div>
+
+            </div><!-- /sidebar col -->
+        </div><!-- /grid -->
+    </section>
+
+    <!-- ──────────────── TAB: LISTINGS ──────────────── -->
+    <section id="tab-listings" class="hidden fade-in">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+            <div>
+                <h1 class="section-title">Your Listings</h1>
+                <p class="section-sub" id="listings-count-label">Manage your published spaces and drafts.</p>
+            </div>
+            <a href="partner.html?action=new_listing" class="btn-primary">Add listing</a>
+        </div>
+
+        <!-- Card Grid Container -->
+        <div id="listings-table-body" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <p class="col-span-full py-8 text-center text-sm text-gray-400">Loading your listings…</p>
+        </div>
+    </section>
+
+    <!-- ──────────────── TAB: FINANCE ──────────────── -->
+    <!-- ──────────────── TAB: FINANCE ──────────────── -->
+    <section id="tab-finance" class="hidden fade-in">
+      <div class="fn-shell">
+        <!-- Header -->
+        <div class="fn-header">
+          <div>
+            <h1 class="fn-title">Finance</h1>
+            <p class="fn-subtitle">Track your earnings, payouts, transactions and financial activity.</p>
+          </div>
+          <div class="fn-header-controls">
+            <div class="fn-select-wrap">
+              <select id="fn-property-select" class="fn-property-select"
+                onchange="PH_FINANCE.onPropertyChange(this.value)">
+                <option value="all">All properties</option>
+              </select>
+            </div>
+            <div class="fn-search-wrap">
+              <input type="text" id="fn-search-input" class="fn-search-input"
+                placeholder="Search"
+                oninput="PH_FINANCE.onSearch(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-nav -->
+        <nav class="fn-subnav">
+          <button class="fn-subnav-btn active" id="fn-tab-btn-overview"
+            onclick="PH_FINANCE.switchView('overview')">Overview</button>
+          <button class="fn-subnav-btn" id="fn-tab-btn-transactions"
+            onclick="PH_FINANCE.switchView('transactions')">Transactions</button>
+          <button class="fn-subnav-btn" id="fn-tab-btn-payouts"
+            onclick="PH_FINANCE.switchView('payouts')">Payouts</button>
+          <button class="fn-subnav-btn" id="fn-tab-btn-reports"
+            onclick="PH_FINANCE.switchView('reports')">Reports</button>
+          <button class="fn-subnav-btn" id="fn-tab-btn-forecast"
+            onclick="PH_FINANCE.switchView('forecast')">Forecast</button>
+          <button class="fn-subnav-btn" id="fn-tab-btn-documents"
+            onclick="PH_FINANCE.switchView('documents')">Tax & Documents</button>
+        </nav>
+
+        <!-- Finance Views -->
+        <div id="fn-view-overview"   class="fn-view fn-view-active"></div>
+        <div id="fn-view-transactions" class="fn-view"></div>
+        <div id="fn-view-payouts"    class="fn-view"></div>
+        <div id="fn-view-reports"    class="fn-view"></div>
+        <div id="fn-view-forecast"   class="fn-view"></div>
+        <div id="fn-view-documents"  class="fn-view"></div>
+      </div>
+
+    </section>
+
+    <!-- tab-messages moved outside padded container below -->
+
+
+    <!-- ──────────────── TAB: SETTINGS ──────────────── -->
+    <section id="tab-settings" class="hidden fade-in">
+        <div class="ph-settings-container" style="max-width:800px; margin:0 auto; padding-bottom:60px;">
+            <div class="mb-8 pt-6">
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">Settings</h1>
+                <p class="text-gray-500">Manage your personal information, partner information, tax details and account security.</p>
+            </div>
+
+            <div class="space-y-8">
+                
+                <!-- Card 1: Personal Information -->
+                <div class="card space-y-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-900 mb-1">Personal information</h2>
+                        <p class="text-sm text-gray-500">Manage the personal information associated with your PauseHour account.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="ph-label">First name</label>
+                            <input id="set-fname" type="text" class="ph-input">
+                        </div>
+                        <div>
+                            <label class="ph-label">Last name</label>
+                            <input id="set-lname" type="text" class="ph-input">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="ph-label flex justify-between">Email <span id="set-email-status"></span></label>
+                            <input id="set-email" type="email" class="ph-input">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="ph-label flex justify-between">Phone number <span id="set-phone-status"></span></label>
+                            <input id="set-phone" type="tel" class="ph-input">
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-4 border-t border-gray-100">
+                        <button onclick="PH_SETTINGS.saveProfile()" class="btn-primary">Save changes</button>
+                    </div>
+                </div>
+
+                <!-- Card 2: Tax Information -->
+                <div class="card space-y-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-900 mb-1">Tax information</h2>
+                        <p class="text-sm text-gray-500">Keep your tax and identity information up to date for PauseHour financial records and applicable withholding.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="ph-label flex justify-between">PAN <span id="set-tax-pan-status" class="text-emerald-600 font-bold text-[10px]"></span></label>
+                            <input id="set-tax-pan" type="text" class="ph-input uppercase" placeholder="Enter PAN">
+                        </div>
+                        <div>
+                            <label class="ph-label">GSTIN (Optional)</label>
+                            <input id="set-tax-gst" type="text" class="ph-input uppercase" placeholder="Enter GSTIN">
+                        </div>
+                    </div>
+                    <div class="flex justify-end pt-4 border-t border-gray-100">
+                        <button onclick="PH_SETTINGS.saveTaxProfile()" class="btn-primary">Save tax information</button>
+                    </div>
+                </div>
+
+                <!-- Card 3: Account & Security -->
+                <div class="card space-y-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-900 mb-1">Account & Security</h2>
+                        <p class="text-sm text-gray-500">Manage your account access and security.</p>
+                    </div>
+                    <div class="space-y-0 divide-y divide-gray-100 border-t border-gray-100 mt-4">
+                        
+                        <div class="py-5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+                            <div>
+                                <h3 class="text-sm font-bold text-gray-900">Password</h3>
+                                <p class="text-sm text-gray-500 mt-1">Change your PauseHour account password.</p>
+                            </div>
+                            <button onclick="PH_SETTINGS.openModal('modal-change-password')" class="btn-secondary whitespace-nowrap">Change password</button>
+                        </div>
+
+                        <div class="py-5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+                            <div>
+                                <h3 class="text-sm font-bold text-gray-900">Two-factor authentication</h3>
+                                <p class="text-sm text-gray-500 mt-1">Add an extra layer of security to your account.</p>
+                            </div>
+                            <button id="set-2fa-btn" onclick="PH_SETTINGS.openModal('modal-enable-2fa')" class="btn-secondary whitespace-nowrap">Enable 2FA</button>
+                        </div>
+
+                        <div class="py-5 flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4">
+                            <div>
+                                <h3 class="text-sm font-bold text-gray-900">Active sessions</h3>
+                                <p class="text-sm text-gray-500 mt-1">Manage devices currently signed into your account.</p>
+                                <div id="set-active-sessions" class="mt-3 space-y-2">
+                                    <!-- Sessions injected via JS -->
+                                    <p class="text-xs font-bold text-gray-700">Loading...</p>
+                                </div>
+                            </div>
+                            <button onclick="PH_SETTINGS.openModal('modal-logout-others')" class="text-sm font-bold text-red-600 hover:text-red-700 hover:underline">Log out other devices</button>
+                        </div>
+
+                        <div class="py-5 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+                            <div>
+                                <h3 class="text-sm font-bold text-gray-900">Current session</h3>
+                                <p class="text-sm text-gray-500 mt-1">You are currently signed in on this device.</p>
+                            </div>
+                            <button onclick="PH_SETTINGS.handleExplicitLogout()" class="btn-secondary whitespace-nowrap px-8">Log out</button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Card 4: Danger Zone -->
+                <div class="pt-6">
+                    <h2 class="text-[11px] uppercase tracking-widest font-bold text-gray-500 mb-3 ml-1">Danger Zone</h2>
+                    <div class="card border border-red-100 bg-white shadow-sm">
+                        <div class="space-y-0 divide-y divide-gray-100">
+                            <div class="py-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+                                <div>
+                                    <h3 class="text-sm font-bold text-gray-900">Deactivate account</h3>
+                                    <p class="text-sm text-gray-500 mt-1 max-w-lg">Temporarily hide your partner activity. Your listings and account data will remain stored.</p>
+                                </div>
+                                <button onclick="PH_SETTINGS.openModal('modal-deactivate-account')" class="btn-secondary whitespace-nowrap text-gray-700">Deactivate account</button>
+                            </div>
+                            <div class="py-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
+                                <div>
+                                    <h3 class="text-sm font-bold text-gray-900">Delete account</h3>
+                                    <p class="text-sm text-gray-500 mt-1 max-w-lg">Permanently delete your PauseHour account and associated account data.</p>
+                                </div>
+                                <button onclick="PH_SETTINGS.openModal('modal-delete-account')" class="btn-secondary whitespace-nowrap text-red-600 border-red-200 hover:bg-red-50 hover:border-red-300 transition-colors">Delete account</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+</div><!-- /inner wrapper -->
+
+    <!-- ──────────────── TAB: MESSAGES (full-viewport) ──────────────── -->
+    <section id="tab-messages" class="hidden ph-messages-section">
+        <div id="ph-messaging-mount"></div>
+    </section>
+
+</main>
+
+<!-- ════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════ -->
+<script>
+// ── Tab switching ──────────────────────────────────
+const TABS = ['overview','calendar','listings','finance','messages','settings'];
+
+function switchTab(name) {
+    const container = document.getElementById('ph-tab-container');
+    TABS.forEach(t => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const sec = document.getElementById(`tab-${t}`);
+        if (!btn || !sec) return;
+        const isActive = t === name;
+        btn.classList.toggle('active', isActive);
+        sec.classList.toggle('hidden', !isActive);
+        if (isActive) sec.classList.add('fade-in');
+    });
+    // Messages lives outside the padded container — toggle accordingly
+    if (container) {
+        container.style.display = name === 'messages' ? 'none' : '';
+    }
+    if (name === 'calendar') renderCalendarGrid();
+    if (name === 'listings') renderHostListings();
+    // Settings loaded asynchronously via PH_SETTINGS in switchTab hook below
+}
+
+// ── Data helpers ──────────────────────────────────
+function loadHostData() {
+    let published = [], draft = null;
+    try { published = JSON.parse(localStorage.getItem('pausehour_published_listings') || '[]'); } catch(e){}
+    try { const r = localStorage.getItem('pausehour_partner_draft'); if(r) draft = JSON.parse(r); } catch(e){}
+    return { published, draft };
+}
+
+// ── Profile init ──────────────────────────────────
+function initProfile() {
+    try {
+        const p = JSON.parse(localStorage.getItem('pausehour_partner_profile') || '{}');
+        const nameEl = document.getElementById('host-welcome-name');
+        const initEl = document.getElementById('profile-initial');
+        if (p.firstName) {
+            if (nameEl) nameEl.textContent = p.firstName;
+            if (initEl) initEl.textContent = p.firstName[0].toUpperCase();
+        }
+    } catch(e) {}
+}
+
+// ── Draft banner ──────────────────────────────────
+function initDraftBanner() {
+    const { draft } = loadHostData();
+    const banner = document.getElementById('draft-banner');
+    const sub = document.getElementById('draft-banner-sub');
+    if (draft && draft.title) {
+        banner.classList.remove('hidden');
+        if (sub) sub.textContent = `"${draft.title}" — Step ${draft.step || 1} incomplete`;
+    }
+}
+
+// ── Overview stats ──────────────────────────────────
+// Now handled centrally by overview-engine.js
+
+// ── Calendar ──────────────────────────────────────
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth(); // 0-indexed
+
+function shiftMonth(delta) {
+    calMonth += delta;
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    if (calMonth < 0)  { calMonth = 11; calYear--; }
+    renderCalendarGrid();
+}
+
+function renderCalendarGrid() {
+    const grid = document.getElementById('calendar-days-grid');
+    const label = document.getElementById('cal-month-label');
+    if (!grid) return;
+
+    const { published, draft } = loadHostData();
+    let basePrice = 3000;
+    if (published.length > 0 && published[0].basePrice) basePrice = parseFloat(published[0].basePrice);
+    else if (draft && draft.basePrice) basePrice = parseFloat(draft.basePrice);
+
+    const input = document.getElementById('cal-base-price-input');
+    if (input && !input.dataset.userEdited) input.value = `₹${basePrice.toLocaleString('en-IN')}`;
+
+    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    if (label) label.textContent = `${months[calMonth]} ${calYear}`;
+
+    const firstDay = new Date(calYear, calMonth, 1).getDay(); // 0=Sun
+    const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+    const today = new Date();
+    const bookedDays = [12, 13, 28, 29];
+
+    let html = '';
+    // Empty cells for offset
+    for (let i = 0; i < firstDay; i++) html += '<div class="cal-day is-empty"></div>';
+
+    for (let d = 1; d <= daysInMonth; d++) {
+        const isBooked = bookedDays.includes(d);
+        const isPast = new Date(calYear, calMonth, d) < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const isToday = d === today.getDate() && calMonth === today.getMonth() && calYear === today.getFullYear();
+        const priceNum = (d % 7 === 5 || d % 7 === 6) ? Math.round(basePrice * 1.02) : basePrice;
+        const priceStr = `₹${priceNum.toLocaleString('en-IN')}`;
+        const cls = ['cal-day', isBooked && 'is-booked', isPast && 'is-past'].filter(Boolean).join(' ');
+        const todayDot = isToday ? '<span style="width:5px;height:5px;background:#F57C28;border-radius:50%;display:inline-block;margin-bottom:2px;"></span>' : '';
+        html += `<div class="${cls}" onclick="selectCalDate(${d}, '${isBooked ? 'Booked' : 'Available'}', '${priceStr}')">
+            ${todayDot}
+            <span class="day-num">${d}</span>
+            <span class="day-price">${isBooked ? 'Booked' : priceStr}</span>
+        </div>`;
+    }
+    grid.innerHTML = html;
+}
+
+function selectCalDate(day, status, price) {
+    const el = document.getElementById('cal-selected-date-display');
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    if (el) el.innerHTML = `<strong>${months[calMonth]} ${day}, ${calYear}</strong><br>
+        <span class="${status === 'Booked' ? 'text-[#F57C28]' : 'text-emerald-600'} font-medium text-xs">${status}</span>
+        ${status !== 'Booked' ? `<br><span class="text-gray-400 text-xs">${price} / night</span>` : ''}`;
+}
+
+// ── Listings ──────────────────────────────────────
+function renderHostListings() {
+    const container = document.getElementById('listings-table-body');
+    if (!container) return;
+
+    const { published, draft } = loadHostData();
+    let all = [...published];
+    if (draft && (draft.title || draft.selectedPropertyType)) {
+        all.push({
+            title: draft.title || 'Untitled Draft',
+            basePrice: draft.basePrice || 3000,
+            status: 'draft',
+            city: draft.city || 'Hyderabad',
+            street: draft.street || '',
+            uploadedPhotos: draft.uploadedPhotos || [],
+            counterState: draft.counterState || { guests: 4, bedrooms: 2 }
+        });
+    }
+    if (all.length === 0) {
+        all = [{
+            title: 'The Azure Infinity Pool Villa',
+            basePrice: 3000, status: 'published',
+            city: 'Hyderabad', street: 'Jubilee Hills',
+            uploadedPhotos: ['https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&q=80&w=800'],
+            counterState: { guests: 6, bedrooms: 3 }
+        }];
+    }
+
+    const label = document.getElementById('listings-count-label');
+    if (label) label.textContent = `${published.length} published · ${draft ? 1 : 0} draft`;
+
+    container.innerHTML = all.map((l, index) => {
+        const cover = (l.uploadedPhotos && l.uploadedPhotos[0]) || 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&q=80&w=800';
+        const isDraft = l.status === 'draft';
+        const price = l.basePrice ? `₹${parseFloat(l.basePrice).toLocaleString('en-IN')}` : '₹3,000';
+        const locString = l.street ? `${l.street}, ${l.city || 'Hyderabad'}` : (l.city || 'Hyderabad');
+        
+        let editUrl = isDraft ? 'listing-editor.html?draft=true' : `listing-editor.html?id=${index}`;
+        
+        return `
+        <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col relative group">
+            <div class="relative w-full aspect-[4/3] bg-gray-100 overflow-hidden">
+                <img src="${cover}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="${l.title}">
+                <div class="absolute top-4 right-4 z-10">
+                    <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold shadow-sm backdrop-blur-md border ${isDraft ? 'bg-amber-50/90 text-amber-800 border-amber-200' : 'bg-emerald-50/90 text-emerald-800 border-emerald-200'}">
+                        ${isDraft ? 'Draft' : 'Published'}
+                    </span>
+                </div>
+            </div>
+            
+            <div class="p-6 flex-1 flex flex-col">
+                <div class="flex-1">
+                    <h3 class="text-[20px] font-bold text-gray-900 leading-tight mb-1 truncate">${l.title}</h3>
+                    <p class="text-sm text-gray-500 truncate mb-4"><span class="material-symbols-outlined text-[14px] align-middle -mt-0.5 mr-1">location_on</span>${locString}</p>
+                    
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[18px] text-gray-400">home</span>
+                            <span class="text-sm font-medium text-gray-700">Entire place</span>
+                        </div>
+                        <div class="w-1 h-1 bg-gray-300 rounded-full"></div>
+                        <div class="text-sm font-bold text-gray-900">
+                            ${price} <span class="font-normal text-gray-500 text-[13px]">/ night</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-5 border-t border-gray-100 flex items-center justify-between gap-3">
+                    <a href="${editUrl}" class="flex-1 btn-primary justify-center h-[42px]">
+                        ${isDraft ? 'Resume' : 'Edit'}
+                    </a>
+                    <a href="listing-editor.html" class="flex-1 btn-ghost justify-center h-[42px]">
+                        Preview
+                    </a>
+                </div>
+            </div>
+        </div>
+        `;
+    }).join('');
+}
+
+// ── Messages ──────────────────────────────────────
+function selectThread(name) {
+    document.querySelectorAll('.msg-thread-item').forEach(el => el.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+}
+
+function sendMessage() {
+    const input = document.getElementById('chat-input');
+    if (!input || !input.value.trim()) return;
+    input.value = '';
+    // In production this would send via API
+    alert('Message sent!');
+}
+
+
+// ── Profile dropdown ──────────────────────────────
+// Handled by auth.js globally
+
+// ── Logout ──────────────────────────────────────
+function logoutHost() {
+    if (!confirm('Are you sure you want to log out?')) return;
+    if (typeof PH_SETTINGS !== 'undefined' && PH_SETTINGS.handleExplicitLogout) {
+        PH_SETTINGS.handleExplicitLogout();
+    } else {
+        localStorage.clear();
+        window.location.replace('login.html');
+    }
+}
+
+// ── Boot ──────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    initProfile();
+    initDraftBanner();
+
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get('tab') || 'overview';
+    switchTab(tab);
+});
+
+// Wire calendar + messaging init into tab switching
+const _origSwitchTab = switchTab;
+let _messagingInitialized = false;
+window.switchTab = function(name) {
+    _origSwitchTab(name);
+    if (name === 'overview' && typeof PH_OVERVIEW !== 'undefined') {
+        PH_OVERVIEW.loadOverview();
+    }
+    if (name === 'calendar' && typeof CAL !== 'undefined') {
+        setTimeout(() => CAL.init(), 0);
+    }
+    if (name === 'finance' && typeof PH_FINANCE !== 'undefined') {
+        PH_FINANCE.initFinanceTab();
+    }
+    if (name === 'settings' && typeof PH_SETTINGS !== 'undefined') {
+        PH_SETTINGS.loadAllSettings(); // load all settings sections
+    }
+    if (name === 'messages') {
+        if (!_messagingInitialized) {
+            _messagingInitialized = true;
+            setTimeout(() => {
+                if (typeof PH_MESSAGING_UI !== 'undefined') {
+                    PH_MESSAGING_UI.render('ph-messaging-mount');
+                }
+            }, 0);
+        } else {
+            // Re-render conversation list to refresh unread counts
+            if (typeof PH_MESSAGING_UI !== 'undefined') {
+                PH_MESSAGING_UI.updateNavUnreadBadge();
+            }
+        }
+    }
+};
+</script>
+
+<div id="cal-tooltip" class="hidden opacity-0 transition-opacity duration-150 absolute z-[999] pointer-events-none transform -translate-x-1/2 -translate-y-full mb-2 bg-gray-900 text-white rounded-xl p-3 shadow-xl" style="min-width: 160px;">
+    <div class="flex items-center justify-between mb-1">
+        <p id="tt-guest" class="text-sm font-bold">Name</p>
+        <span id="tt-status" class="text-[9px] uppercase tracking-wider font-semibold bg-gray-800 px-1.5 py-0.5 rounded">Status</span>
+    </div>
+    <div class="flex items-center justify-between text-xs text-gray-300">
+        <span id="tt-guests-count">2 Guests</span>
+        <span id="tt-price" class="font-medium text-white">₹0</span>
+    </div>
+    <div class="absolute w-3 h-3 bg-gray-900 transform rotate-45 left-1/2 -translate-x-1/2 -bottom-1.5"></div>
+</div>
+
+<script src="assets/js/finance/finance-engine.js"></script>
+<script src="assets/js/dashboard/settings-engine.js"></script>
+<script src="assets/js/dashboard/overview-engine.js"></script>
+<script src="assets/js/listing-editor/listing-discount-manager.js"></script>
+<script src="assets/js/listing-editor/listing-calendar-manager.js"></script>
+<script src="assets/js/shared/notifications.js"></script>
+<script src="assets/js/shared/favourites.js"></script>
+<script src="assets/js/shared/auth.js"></script>
+<!-- Unified Messaging Engine -->
+<script src="assets/js/messaging/messaging-moderation.js"></script>
+<script src="assets/js/messaging/messaging-service.js"></script>
+<script src="assets/js/messaging/messaging-realtime.js"></script>
+<script src="assets/js/messaging/messaging-ui.js"></script>
+<!-- Finance Drawer (Viewport overlay) -->
+<div id="fn-drawer-overlay" class="fn-drawer-overlay"
+     onclick="PH_FINANCE.closeDrawer()"></div>
+<aside id="fn-drawer" class="fn-drawer" role="complementary" aria-label="Details panel">
+  <div id="fn-drawer-content"></div>
+</aside>
+
+<!-- Settings Modals -->
+<div id="modal-change-password" class="fixed inset-0 bg-gray-900/50 hidden flex items-center justify-center z-[1000]">
+    <div class="bg-white rounded-2xl w-full max-w-md mx-4 p-6 shadow-xl relative">
+        <h2 class="text-xl font-bold text-gray-900 mb-4">Change Password</h2>
+        <form onsubmit="PH_SETTINGS.submitChangePassword(event)" class="space-y-4">
+            <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Current Password</label>
+                <input id="cp-current" type="password" required class="ph-input">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">New Password</label>
+                <input id="cp-new" type="password" required minlength="8" class="ph-input">
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">Confirm New Password</label>
+                <input id="cp-confirm" type="password" required minlength="8" class="ph-input">
+            </div>
+            <p id="cp-error" class="text-xs text-red-600 font-medium hidden"></p>
+            <div class="flex justify-end gap-3 pt-4 mt-2 border-t border-gray-100">
+                <button type="button" onclick="PH_SETTINGS.closeModal('modal-change-password')" class="btn-ghost">Cancel</button>
+                <button type="submit" class="btn-primary" id="cp-submit">Update password</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="modal-enable-2fa" class="fixed inset-0 bg-gray-900/50 hidden flex items-center justify-center z-[1000]">
+    <div class="bg-white rounded-2xl w-full max-w-md mx-4 p-6 shadow-xl relative">
+        <h2 class="text-xl font-bold text-gray-900 mb-2">Two-Factor Authentication</h2>
+        <p class="text-sm text-gray-600 mb-6">Setup two-factor authentication (2FA) to add an additional layer of security to your PauseHour account.</p>
+        <div class="bg-blue-50 border border-blue-100 rounded-xl p-4 mb-6">
+            <p class="text-sm font-medium text-blue-800">For security reasons, you must verify your identity before enabling 2FA. Click continue to begin the setup flow.</p>
+        </div>
+        <div class="flex justify-end gap-3">
+            <button type="button" onclick="PH_SETTINGS.closeModal('modal-enable-2fa')" class="btn-ghost">Cancel</button>
+            <button type="button" onclick="PH_SETTINGS.submitEnable2FA()" class="btn-primary">Begin Setup</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-logout-others" class="fixed inset-0 bg-gray-900/50 hidden flex items-center justify-center z-[1000]">
+    <div class="bg-white rounded-2xl w-full max-w-sm mx-4 p-6 shadow-xl relative text-center">
+        <div class="w-12 h-12 bg-gray-100 text-gray-600 rounded-full flex items-center justify-center mx-auto mb-4">
+            <span class="material-symbols-outlined">devices</span>
+        </div>
+        <h2 class="text-xl font-bold text-gray-900 mb-2">Log out of all other devices?</h2>
+        <p class="text-sm text-gray-600 mb-6">Your current device will remain signed in, but you will be signed out everywhere else.</p>
+        <div class="flex gap-3 justify-center">
+            <button type="button" onclick="PH_SETTINGS.closeModal('modal-logout-others')" class="btn-ghost w-1/2 justify-center">Cancel</button>
+            <button type="button" onclick="PH_SETTINGS.submitLogoutOthers()" class="btn-primary w-1/2 justify-center">Log out others</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-deactivate-account" class="fixed inset-0 bg-gray-900/50 hidden flex items-center justify-center z-[1000]">
+    <div class="bg-white rounded-2xl w-full max-w-sm mx-4 p-6 shadow-xl relative">
+        <h2 class="text-xl font-bold text-gray-900 mb-2">Deactivate your account?</h2>
+        <p class="text-sm text-gray-600 mb-6">Your partner activity and listings will be temporarily hidden. You can reactivate your account later by simply logging back in.</p>
+        <div class="flex justify-end gap-3">
+            <button type="button" onclick="PH_SETTINGS.closeModal('modal-deactivate-account')" class="btn-ghost">Cancel</button>
+            <button type="button" onclick="PH_SETTINGS.submitDeactivate()" class="btn-secondary text-red-700 bg-red-50 border-red-200 hover:bg-red-100">Deactivate account</button>
+        </div>
+    </div>
+</div>
+
+<div id="modal-delete-account" class="fixed inset-0 bg-gray-900/50 hidden flex items-center justify-center z-[1000]">
+    <div class="bg-white rounded-2xl w-full max-w-md mx-4 p-6 shadow-xl relative">
+        <h2 class="text-xl font-bold text-red-600 mb-2">Delete your PauseHour account?</h2>
+        <p class="text-sm text-gray-800 font-semibold mb-1">This action is permanent and cannot be undone.</p>
+        <p class="text-sm text-gray-600 mb-6">All your listings, reservations, and personal data will be permanently removed. Financial records will be retained as required by law.</p>
+        
+        <form onsubmit="PH_SETTINGS.submitDelete(event)">
+            <label class="block text-sm font-bold text-gray-900 mb-2">Please type <span class="text-red-600 font-mono">DELETE</span> to confirm:</label>
+            <input id="delete-confirm-input" type="text" oninput="PH_SETTINGS.checkDeleteInput()" required class="ph-input uppercase mb-6" placeholder="DELETE">
+            
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="PH_SETTINGS.closeModal('modal-delete-account')" class="btn-ghost">Cancel</button>
+                <button type="submit" id="delete-submit-btn" disabled class="btn-primary bg-red-600 border-red-600 text-white opacity-50 cursor-not-allowed">Delete account permanently</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Finance Toast container -->
+<div id="fn-toast-container" class="fn-toast-wrap"></div>
+
+    <global-footer></global-footer>
+    <script src="assets/js/shared/footer.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+/* ============================================
+   PauseHour — Explore Page Styles
+   ============================================ */
+
+body.explore-page {
+    overflow: hidden;
+}
+@media (max-width: 768px) {
+    body.explore-page { overflow: auto; }
+}
+
+.card-image-gradient {
+    background: linear-gradient(to bottom, transparent 60%, rgba(0,0,0,0.4));
+}
+
+.leaflet-container {
+    font-family: var(--font-sans);
+}
+
+.custom-price-pin {
+    background: transparent !important;
+    border: none !important;
+}
+
+.card-highlight {
+    transition: all 0.4s ease;
+}
+.card-highlight.active {
+    transform: scale(1.02);
+    box-shadow: 0 10px 25px rgba(0, 83, 91, 0.15);
+    border-color: #00535b !important;
+}
