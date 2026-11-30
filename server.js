@@ -14,12 +14,48 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// ── Database Setup (SQLite + Sequelize) ───────────────
-const sequelize = new Sequelize({
-  dialect: 'sqlite',
-  storage: './database.sqlite',
-  logging: false
-});
+// ── Database Setup (Dual Mode: PostgreSQL for Production/Vercel, SQLite for Local Dev) ──
+const isVercel = !!process.env.VERCEL;
+const databaseUrl = process.env.DATABASE_URL;
+
+let sequelize;
+
+if (databaseUrl) {
+  // Production / Managed PostgreSQL mode
+  sequelize = new Sequelize(databaseUrl, {
+    dialect: 'postgres',
+    dialectOptions: {
+      ssl: process.env.DB_SSL === 'false' ? false : {
+        require: true,
+        rejectUnauthorized: false
+      }
+    },
+    pool: {
+      max: parseInt(process.env.DB_POOL_MAX, 10) || 5,
+      min: 0,
+      idle: 10000,
+      acquire: 30000
+    },
+    logging: false
+  });
+} else if (!isVercel) {
+  // Local development fallback to SQLite
+  sequelize = new Sequelize({
+    dialect: 'sqlite',
+    storage: path.join(__dirname, 'database.sqlite'),
+    logging: false
+  });
+} else {
+  // Deployed to Vercel without DATABASE_URL configured yet.
+  // Log diagnostic notice and avoid crash on module load so status/health checks can respond.
+  console.error('[DATABASE CONFIG NOTICE] DATABASE_URL environment variable is missing on Vercel deployment.');
+  sequelize = new Sequelize('postgres://unconfigured:unconfigured@localhost:5432/unconfigured', {
+    dialect: 'postgres',
+    dialectOptions: { ssl: false },
+    pool: { max: 1, min: 0, acquire: 2000 },
+    logging: false
+  });
+}
 
 // Finance Models
 const TaxProfile = sequelize.define('TaxProfile', {
@@ -569,9 +605,8 @@ async function requireSuperAdmin(req, res, next) {
     }
 }
 
-// Seed Initial Data
-sequelize.sync({ alter: true }).then(async () => {
-  console.log('Database synced');
+// ── Initial Seed Data (Used for Local Dev or Explicit Migrations) ──
+async function runInitialSeeds() {
   const pid = 1;
   // Finance Seeds
   await TaxProfile.findOrCreate({
@@ -584,19 +619,21 @@ sequelize.sync({ alter: true }).then(async () => {
   });
 
   try {
-      const transactions = [];
-      for(let m=3; m<=5; m++) {
-        for(let i=0; i<3; i++) {
-            const gross = 10000 + Math.floor(Math.random() * 5000);
-            const fee = Math.floor(gross * 0.12);
-            const tax = Math.floor(gross * 0.01);
-            transactions.push({
-                partnerId: pid, date: new Date(2026, m, 15), bookingId: `B-${1000 + m*10 + i}`,
-                grossAmount: gross, platformFee: fee, taxWithheld: tax, adjustment: 0, netAmount: gross - fee - tax
-            });
-        }
+      if ((await Transaction.count()) === 0) {
+          const transactions = [];
+          for(let m=3; m<=5; m++) {
+            for(let i=0; i<3; i++) {
+                const gross = 10000 + Math.floor(Math.random() * 5000);
+                const fee = Math.floor(gross * 0.12);
+                const tax = Math.floor(gross * 0.01);
+                transactions.push({
+                    partnerId: pid, date: new Date(2026, m, 15), bookingId: `B-${1000 + m*10 + i}`,
+                    grossAmount: gross, platformFee: fee, taxWithheld: tax, adjustment: 0, netAmount: gross - fee - tax
+                });
+            }
+          }
+          await Transaction.bulkCreate(transactions);
       }
-      await Transaction.bulkCreate(transactions);
 
       // Settings Seeds
       try {
@@ -925,21 +962,31 @@ sequelize.sync({ alter: true }).then(async () => {
   }
 
   // Security Seeds
-  await AccountSecurity.create({
-      userId: pid,
-      passwordHash: 'hashed_secure_password_123',
-      twoFactorEnabled: false
-  });
-  
-  // Create an active session for the seed user
-  await Session.create({
-      id: 'mock-session-token-12345',
-      userId: pid,
-      device: 'MacBook Pro',
-      browser: 'Chrome 125.0',
-      ipAddress: '192.168.1.5',
-      expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-  });
+  try {
+      await AccountSecurity.findOrCreate({
+          where: { userId: pid },
+          defaults: {
+              userId: pid,
+              passwordHash: 'hashed_secure_password_123',
+              twoFactorEnabled: false
+          }
+      });
+      
+      // Create an active session for the seed user
+      await Session.findOrCreate({
+          where: { id: 'mock-session-token-12345' },
+          defaults: {
+              id: 'mock-session-token-12345',
+              userId: pid,
+              device: 'MacBook Pro',
+              browser: 'Chrome 125.0',
+              ipAddress: '192.168.1.5',
+              expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+          }
+      });
+  } catch (secErr) {
+      // Ignore existing dev security seeds
+  }
   } catch (err) {
       console.error('Seed data already exists or failed:', err);
   }
@@ -1083,6 +1130,75 @@ sequelize.sync({ alter: true }).then(async () => {
   } catch (userSeedErr) {
       console.warn('User seed notice:', userSeedErr.message);
   }
+}
+
+// ── Database Initialization Management ─────────────────────
+let isDbInitialized = false;
+let initDbPromise = null;
+
+async function initDatabase(forceSync = false) {
+    if (isDbInitialized && !forceSync) return;
+    if (initDbPromise) return initDbPromise;
+
+    initDbPromise = (async () => {
+        try {
+            await sequelize.authenticate();
+            console.log(`[Database] Connected successfully via ${sequelize.getDialect()} dialect.`);
+
+            // Local development with SQLite: sync schema and seed dev accounts
+            if (!databaseUrl && !isVercel) {
+                await sequelize.sync({ alter: false });
+                await runInitialSeeds();
+            } else if (process.env.AUTO_SYNC_DB === 'true' || forceSync) {
+                // Explicitly requested sync for PostgreSQL
+                await sequelize.sync();
+            }
+            isDbInitialized = true;
+        } catch (err) {
+            console.error('[Database Initialization Notice]:', err.message);
+        } finally {
+            initDbPromise = null;
+        }
+    })();
+
+    return initDbPromise;
+}
+
+// Automatically initialize database on non-serverless startup
+if (!isVercel) {
+    initDatabase();
+}
+
+// Middleware to ensure DB connection is initialized on incoming requests
+app.use(async (req, res, next) => {
+    if (!isDbInitialized && databaseUrl) {
+        await initDatabase();
+    }
+    next();
+});
+
+// Diagnostic / Health endpoint for Vercel and local environments
+app.get('/api/health', async (req, res) => {
+    try {
+        await sequelize.authenticate();
+        res.json({
+            status: 'ok',
+            database: sequelize.getDialect(),
+            connected: true,
+            environment: process.env.NODE_ENV || (isVercel ? 'production' : 'development'),
+            isVercel: isVercel,
+            timestamp: new Date().toISOString()
+        });
+    } catch (err) {
+        res.status(503).json({
+            status: 'error',
+            database: sequelize ? sequelize.getDialect() : 'unknown',
+            connected: false,
+            message: err.message,
+            hint: !databaseUrl && isVercel ? 'Please configure DATABASE_URL in Vercel Project Settings.' : undefined,
+            timestamp: new Date().toISOString()
+        });
+    }
 });
 
 function toNumberOrNull(value) {
@@ -3419,12 +3535,6 @@ app.get(['/pages/index.html', '/pages/index'], (req, res) => {
 
 app.use(express.static(path.join(__dirname), { extensions: ['html'] }));
 
-const PORT = 3000;
-app.listen(PORT, () => {
-    console.log(`PauseHour Server listening on http://localhost:${PORT}`);
-});
-const DEFAULT_PORT = parseInt(process.env.PORT, 10) || 3000;
-
 function listenWithFallback(port) {
     const server = app.listen(port, () => {
         console.log(`PauseHour Server listening on http://localhost:${port}`);
@@ -3440,4 +3550,35 @@ function listenWithFallback(port) {
     });
 }
 
-listenWithFallback(DEFAULT_PORT);
+// Only start the HTTP listener when executed directly (not in Vercel serverless or when imported as a module)
+if (!isVercel && require.main === module) {
+    const DEFAULT_PORT = parseInt(process.env.PORT, 10) || 3000;
+    listenWithFallback(DEFAULT_PORT);
+}
+
+module.exports = app;
+module.exports.app = app;
+module.exports.sequelize = sequelize;
+module.exports.initDatabase = initDatabase;
+module.exports.runInitialSeeds = runInitialSeeds;
+module.exports.models = {
+    TaxProfile,
+    Transaction,
+    UserProfile,
+    PartnerProfile,
+    PayoutAccount,
+    NotificationPreference,
+    Listing,
+    Location,
+    Property,
+    ListingPhoto,
+    ListingAvailability,
+    Booking,
+    Review,
+    Conversation,
+    Message,
+    Session,
+    AccountSecurity,
+    User,
+    AdminSession
+};

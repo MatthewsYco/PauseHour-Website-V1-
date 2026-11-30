@@ -1,0 +1,81 @@
+{
+  "version": 2,
+  "rewrites": [
+    {
+      "source": "/api",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/spaces/(.*)",
+      "destination": "/pages/property.html"
+    },
+    {
+      "source": "/listing/(.*)",
+      "destination": "/pages/property.html"
+    },
+    {
+      "source": "/messages/(.*)",
+      "destination": "/pages/messages.html"
+    },
+    {
+      "source": "/explore",
+      "destination": "/pages/explore.html"
+    },
+    {
+      "source": "/property",
+      "destination": "/pages/property.html"
+    },
+    {
+      "source": "/checkout",
+      "destination": "/pages/checkout.html"
+    },
+    {
+      "source": "/trips",
+      "destination": "/pages/trips.html"
+    },
+    {
+      "source": "/favourites",
+      "destination": "/pages/favourites.html"
+    },
+    {
+      "source": "/messages",
+      "destination": "/pages/messages.html"
+    },
+    {
+      "source": "/profile",
+      "destination": "/pages/profile.html"
+    },
+    {
+      "source": "/settings",
+      "destination": "/pages/settings.html"
+    },
+    {
+      "source": "/bookings",
+      "destination": "/pages/bookings.html"
+    },
+    {
+      "source": "/partner",
+      "destination": "/pages/partner.html"
+    },
+    {
+      "source": "/host-dashboard",
+      "destination": "/pages/host-dashboard.html"
+    },
+    {
+      "source": "/listing-editor",
+      "destination": "/pages/listing-editor.html"
+    },
+    {
+      "source": "/admin/login",
+      "destination": "/admin/login.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    }
+  ]
+}
