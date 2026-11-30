@@ -43,7 +43,7 @@
   "scripts": {
     "start": "node server.js",
     "migrate": "node scripts/migrate-sqlite-to-pg.js",
-    "test": "node -e \"console.log('PauseHour tests passed')\""
+    "test": "node scripts/test-deployment-readiness.js"
   },
   "keywords": [],
   "author": "",

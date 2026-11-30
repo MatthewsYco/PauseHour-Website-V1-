@@ -57,6 +57,9 @@ if (databaseUrl) {
   });
 }
 
+// Dialect-aware case-insensitive search operator (Op.iLike for PostgreSQL, Op.like for SQLite)
+const getLikeOp = () => (sequelize && sequelize.getDialect() === 'postgres' ? Op.iLike : Op.like);
+
 // Finance Models
 const TaxProfile = sequelize.define('TaxProfile', {
   partnerId: { type: DataTypes.INTEGER, allowNull: false, unique: true },
@@ -467,7 +470,7 @@ function serializeProperty(property) {
 }
 
 const Session = sequelize.define('Session', {
-    id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
+    id: { type: DataTypes.STRING, defaultValue: DataTypes.UUIDV4, primaryKey: true },
     userId: { type: DataTypes.INTEGER, allowNull: false },
     device: { type: DataTypes.STRING },
     browser: { type: DataTypes.STRING },
@@ -1396,9 +1399,9 @@ app.get('/api/locations/geocode', async (req, res) => {
         const localMatch = await Location.findOne({
             where: {
                 [Op.or]: [
-                    { name: { [Op.like]: `%${q}%` } },
-                    { city: { [Op.like]: `%${q}%` } },
-                    { state: { [Op.like]: `%${q}%` } }
+                    { name: { [getLikeOp()]: `%${q}%` } },
+                    { city: { [getLikeOp()]: `%${q}%` } },
+                    { state: { [getLikeOp()]: `%${q}%` } }
                 ]
             }
         });
@@ -3101,7 +3104,7 @@ app.post('/api/admin/auth/login', async (req, res) => {
             email: user.email,
             role: user.role,
             expiresAt,
-            ipAddress: req.ip || req.connection.remoteAddress || '127.0.0.1',
+            ipAddress: (req.headers && req.headers['x-forwarded-for'] ? req.headers['x-forwarded-for'].split(',')[0].trim() : null) || (req.socket && req.socket.remoteAddress) || '127.0.0.1',
             userAgent: req.headers['user-agent'] || 'Browser'
         });
 
@@ -3239,9 +3242,9 @@ app.get('/api/admin/users', requireSuperAdmin, async (req, res) => {
         if (search) {
             const q = `%${search.trim()}%`;
             where[Op.or] = [
-                { name: { [Op.like]: q } },
-                { email: { [Op.like]: q } },
-                { phone: { [Op.like]: q } }
+                { name: { [getLikeOp()]: q } },
+                { email: { [getLikeOp()]: q } },
+                { phone: { [getLikeOp()]: q } }
             ];
         }
 
@@ -3349,7 +3352,7 @@ app.post('/api/admin/users/:id/toggle-status', requireSuperAdmin, async (req, re
 });
 
 // 5. Admin Property Listings Management
-app.get('/api/admin/listings', requireSuperAdmin, async (req, res) => {
+app.get(['/api/admin/listings', '/api/admin/properties'], requireSuperAdmin, async (req, res) => {
     try {
         const { status, city, search } = req.query;
         const where = {};
@@ -3358,10 +3361,10 @@ app.get('/api/admin/listings', requireSuperAdmin, async (req, res) => {
         if (search) {
             const q = `%${search.trim()}%`;
             where[Op.or] = [
-                { propertyName: { [Op.like]: q } },
-                { title: { [Op.like]: q } },
-                { listingId: { [Op.like]: q } },
-                { city: { [Op.like]: q } }
+                { propertyName: { [getLikeOp()]: q } },
+                { title: { [getLikeOp()]: q } },
+                { listingId: { [getLikeOp()]: q } },
+                { city: { [getLikeOp()]: q } }
             ];
         }
 
@@ -3435,11 +3438,11 @@ app.get('/api/admin/bookings', requireSuperAdmin, async (req, res) => {
         if (search) {
             const q = `%${search.trim()}%`;
             where[Op.or] = [
-                { orderId: { [Op.like]: q } },
-                { bookingId: { [Op.like]: q } },
-                { guestName: { [Op.like]: q } },
-                { guestEmail: { [Op.like]: q } },
-                { listingName: { [Op.like]: q } }
+                { orderId: { [getLikeOp()]: q } },
+                { bookingId: { [getLikeOp()]: q } },
+                { guestName: { [getLikeOp()]: q } },
+                { guestEmail: { [getLikeOp()]: q } },
+                { listingName: { [getLikeOp()]: q } }
             ];
         }
 
@@ -3482,7 +3485,7 @@ app.get('/api/admin/transactions', requireSuperAdmin, async (req, res) => {
         if (search) {
             const q = `%${search.trim()}%`;
             where[Op.or] = [
-                { bookingId: { [Op.like]: q } }
+                { bookingId: { [getLikeOp()]: q } }
             ];
         }
 

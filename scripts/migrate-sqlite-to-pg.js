@@ -272,7 +272,7 @@ async function runMigration() {
     });
 
     const Session = pgSequelize.define('Session', {
-        id: { type: DataTypes.UUID, defaultValue: DataTypes.UUIDV4, primaryKey: true },
+        id: { type: DataTypes.STRING, defaultValue: DataTypes.UUIDV4, primaryKey: true },
         userId: { type: DataTypes.INTEGER, allowNull: false },
         device: { type: DataTypes.STRING },
         browser: { type: DataTypes.STRING },
