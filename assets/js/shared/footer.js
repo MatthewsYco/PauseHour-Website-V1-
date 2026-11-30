@@ -1,6 +1,6 @@
 const globalFooterHTML = `
     <footer class="bg-white border-t border-gray-200/80 pt-14 pb-10 text-gray-600 no-print">
-        <div class="max-w-container-max mx-auto px-6 md:px-margin-desktop">
+        <div class="max-w-[1440px] mx-auto px-6 md:px-10">
             <div class="grid grid-cols-1 md:grid-cols-5 gap-10 mb-12">
                 <!-- Official Brand Column -->
                 <div class="md:col-span-2 space-y-4">
@@ -46,10 +46,11 @@ const globalFooterHTML = `
                 <div>
                     <h5 class="font-bold text-xs text-gray-900 uppercase tracking-wider mb-4">Support</h5>
                     <ul class="space-y-2.5 text-xs">
-                        <li><a href="#" class="hover:text-gray-900 transition-colors">Help Center</a></li>
-                        <li><a href="#" class="hover:text-gray-900 transition-colors">Safety Information</a></li>
-                        <li><a href="#" class="hover:text-gray-900 transition-colors">Cancellation Options</a></li>
-                        <li><a href="#" class="hover:text-gray-900 transition-colors">Contact us</a></li>
+                        <li><a href="/pages/guest/help.html" onclick="if(window.location.pathname.includes('/partner/')){if(typeof switchTab==='function'){switchTab('support');return false;}window.location.href='/pages/partner/dashboard.html?tab=support';return false;}" class="hover:text-gray-900 transition-colors">Help Center</a></li>
+                        <li><a href="javascript:void(0)" onclick="openSupportTicket()" class="font-bold text-[#F57C28] hover:text-[#e06918] transition-colors">Raise a Ticket</a></li>
+                        <li><a href="/pages/guest/help.html#safety" class="hover:text-gray-900 transition-colors">Safety Information</a></li>
+                        <li><a href="/pages/guest/help.html#cancellation" class="hover:text-gray-900 transition-colors">Cancellation Options</a></li>
+                        <li><a href="/pages/guest/help.html#contact" class="hover:text-gray-900 transition-colors">Contact us</a></li>
                     </ul>
                 </div>
 
@@ -83,6 +84,16 @@ const globalFooterHTML = `
         </div>
     </footer>
 `;
+
+window.openSupportTicket = function() {
+    if (typeof PH_TICKETS !== 'undefined' && typeof PH_TICKETS.openCreateModal === 'function') {
+        PH_TICKETS.openCreateModal();
+    } else if (window.location.pathname.includes('/partner/')) {
+        window.location.href = '/pages/partner/dashboard.html?tab=support';
+    } else {
+        window.location.href = '/pages/guest/help.html?action=new-ticket';
+    }
+};
 
 class GlobalFooter extends HTMLElement {
     connectedCallback() {

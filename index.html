@@ -66,47 +66,97 @@
 
 <body class="bg-[#f8f6f2] text-on-surface font-sans antialiased">
 
-    <!-- ONE-TIME INTRO VIDEO OVERLAY -->
+    <!-- INTRO LOADING VIDEO OVERLAY (Plays only on browser refresh) -->
     <div id="intro-video-overlay"
-        class="fixed inset-0 z-[100] bg-black hidden flex items-center justify-center transition-opacity duration-1000">
-        <video id="intro-video" class="w-full h-full object-cover" muted playsinline>
+        class="fixed inset-0 z-[9999] bg-black hidden flex items-center justify-center transition-opacity duration-700 select-none">
+        <video id="intro-video" class="w-full h-full object-cover" autoplay muted playsinline preload="auto">
             <source src="assets/images/PauseHour%20loading%20video.mp4" type="video/mp4">
+            <source src="assets/images/PauseHour loading video.mp4" type="video/mp4">
         </video>
+        
+        <!-- Skip button -->
+        <button id="skip-intro-btn" class="absolute top-6 right-6 z-10 px-4 py-2 rounded-full bg-black/60 hover:bg-black/85 text-white/90 hover:text-white text-xs font-semibold backdrop-blur-md border border-white/20 transition flex items-center gap-1.5 cursor-pointer shadow-lg">
+            <span>Skip</span>
+            <span class="text-sm">✕</span>
+        </button>
     </div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
+        (function() {
             const overlay = document.getElementById('intro-video-overlay');
             const video = document.getElementById('intro-video');
+            const skipBtn = document.getElementById('skip-intro-btn');
+            if (!overlay || !video) return;
 
-            if (localStorage.getItem('pausehour_intro_seen') !== 'true') {
-                overlay.classList.remove('hidden');
-                document.body.style.overflow = 'hidden';
-
-                const playPromise = video.play();
-                if (playPromise !== undefined) {
-                    playPromise.catch(() => finishIntro());
-                }
-
-                video.addEventListener('ended', finishIntro);
-                overlay.addEventListener('click', finishIntro);
+            // Detect if this page load was triggered by a reload / refresh action
+            function isPageReload() {
+                try {
+                    const navEntries = performance.getEntriesByType('navigation');
+                    if (navEntries && navEntries.length > 0) {
+                        return navEntries[0].type === 'reload';
+                    }
+                    if (window.performance && window.performance.navigation) {
+                        return window.performance.navigation.type === 1;
+                    }
+                } catch (e) {}
+                return false;
             }
 
+            // ONLY play the intro video when the user explicitly clicks the browser's reload/refresh button.
+            // When navigating to home or clicking the PauseHour logo, do NOT play the video.
+            if (!isPageReload()) {
+                overlay.remove();
+                return;
+            }
+
+            // Page was refreshed - show and play intro video
+            overlay.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            let finished = false;
             function finishIntro() {
-                localStorage.setItem('pausehour_intro_seen', 'true');
-                overlay.classList.add('opacity-0');
+                if (finished) return;
+                finished = true;
+                overlay.classList.add('opacity-0', 'pointer-events-none');
                 document.body.style.overflow = '';
-                setTimeout(() => overlay.remove(), 1000);
+                setTimeout(() => {
+                    try { video.pause(); } catch(e) {}
+                    overlay.remove();
+                }, 700);
             }
-        });
+
+            // Attempt autoplay
+            const playPromise = video.play();
+            if (playPromise !== undefined) {
+                playPromise.catch((err) => {
+                    console.log('Autoplay deferred until user interaction:', err);
+                    overlay.addEventListener('click', () => {
+                        if (video.paused) {
+                            video.play().catch(() => finishIntro());
+                        } else {
+                            finishIntro();
+                        }
+                    }, { once: true });
+                });
+            }
+
+            video.addEventListener('ended', finishIntro);
+            if (skipBtn) {
+                skipBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    finishIntro();
+                });
+            }
+            overlay.addEventListener('click', finishIntro);
+        })();
     </script>
 
     <!-- TOP NAVIGATION BAR -->
     <header
         class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-black/30 backdrop-blur-md border-b border-white/10">
-        <div class="max-w-container-max mx-auto flex justify-between items-center px-6 md:px-margin-desktop py-4">
+        <div class="max-w-[1440px] mx-auto flex justify-between items-center px-6 md:px-10 py-4">
             <!-- Official Logo Asset -->
-            <a href="/" class="flex items-center gap-3 shrink-0">
+            <a href="/" id="header-logo-link" onclick="if(window.location.pathname === '/' || window.location.pathname.endsWith('/index.html')){ event.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }" class="flex items-center gap-3 shrink-0">
                 <img src="assets/images/Logo white&organge trans.png" alt="PauseHour Logo"
                     class="h-9 md:h-11 w-auto object-contain">
             </a>
@@ -115,12 +165,12 @@
             <nav class="hidden md:flex items-center gap-9">
                 <a class="text-white font-semibold text-sm border-b-2 border-brand-orange pb-0.5" href="/">Spaces</a>
                 <a class="text-white/85 hover:text-white font-medium text-sm transition-colors"
-                    href="pages/partner.html">Partner</a>
+                    href="pages/partner/onboarding.html">Partner</a>
             </nav>
 
             <!-- Right Utility Actions (rendered by auth.js) -->
             <div id="nav-auth-container" class="flex items-center gap-5">
-                <a href="pages/favourites.html"
+                <a href="pages/guest/favourites.html"
                     class="text-white/85 hover:text-white transition-all p-1 hover:scale-110" title="Saved Spaces">
                     <span class="material-symbols-outlined text-2xl">favorite</span>
                 </a>
@@ -131,10 +181,10 @@
                     </button>
                 </div>
                 <div class="relative" id="ph-profile-wrapper">
-                    <button onclick="toggleProfileDropdown()"
+                    <button id="ph-profile-btn" onclick="toggleProfileDropdown()"
                         class="w-9 h-9 rounded-full overflow-hidden border-2 border-white/40 hover:scale-110 transition-transform flex items-center justify-center bg-white/10 backdrop-blur-sm"
                         title="Account">
-                        <span class="material-symbols-outlined text-white text-xl">person</span>
+                        <span id="profile-initial"><span class="material-symbols-outlined text-white text-xl">person</span></span>
                     </button>
                 </div>
             </div>
@@ -161,11 +211,11 @@
             <div id="search-bar-container" class="w-full max-w-[860px] airbnb-search-container p-2.5 text-left">
                 <div class="flex flex-col md:flex-row items-center justify-between">
 
-                    <!-- Segment 1: Where -->
+                    <!-- Segment 1: Location -->
                     <div id="segment-where" onclick="setActiveSegment('where')"
                         class="airbnb-segment w-full md:flex-1 px-6 py-3">
                         <label
-                            class="block text-[11px] font-bold text-gray-900 uppercase tracking-wider mb-0.5 pointer-events-none">Where</label>
+                            class="block text-[11px] font-bold text-gray-900 uppercase tracking-wider mb-0.5 pointer-events-none">Location</label>
                         <div class="flex items-center gap-2">
                             <span class="material-symbols-outlined text-gray-400 text-lg">search</span>
                             <input type="text" id="search-destination" placeholder="Search destinations"
@@ -175,23 +225,23 @@
 
                     <div class="hidden md:block w-px h-8 bg-gray-200/80"></div>
 
-                    <!-- Segment 2: When -->
+                    <!-- Segment 2: Date -->
                     <div id="segment-when" onclick="setActiveSegment('when')"
                         class="airbnb-segment w-full md:w-[240px] px-6 py-3">
                         <label
-                            class="block text-[11px] font-bold text-gray-900 uppercase tracking-wider mb-0.5 pointer-events-none">When</label>
+                            class="block text-[11px] font-bold text-gray-900 uppercase tracking-wider mb-0.5 pointer-events-none">Date</label>
                         <span id="display-when" class="text-sm font-semibold text-gray-400 block truncate">Add
                             dates</span>
                     </div>
 
                     <div class="hidden md:block w-px h-8 bg-gray-200/80"></div>
 
-                    <!-- Segment 3: Who & Action Search Button -->
+                    <!-- Segment 3: Guests & Action Search Button -->
                     <div id="segment-who" onclick="setActiveSegment('who')"
                         class="airbnb-segment w-full md:w-[260px] pl-6 pr-2 py-2 flex items-center justify-between">
                         <div>
                             <label
-                                class="block text-[11px] font-bold text-gray-900 uppercase tracking-wider mb-0.5 pointer-events-none">Who</label>
+                                class="block text-[11px] font-bold text-gray-900 uppercase tracking-wider mb-0.5 pointer-events-none">Guests</label>
                             <span id="display-who" class="text-sm font-semibold text-gray-400 block truncate">Add
                                 guests</span>
                         </div>
@@ -309,7 +359,7 @@
             <div>
                 <h2 class="font-sans text-3xl md:text-4xl font-bold text-gray-900">Popular destinations</h2>
             </div>
-            <a href="pages/explore.html"
+            <a href="pages/guest/explore.html"
                 class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-orange hover:underline">
                 Explore all destinations <span class="material-symbols-outlined text-sm">arrow_forward</span>
             </a>
@@ -318,7 +368,7 @@
         <!-- Destination Grid (4 Cards Layout) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <!-- 1. Goa -->
-            <a href="pages/explore.html?q=goa" class="unified-card group block">
+            <a href="pages/guest/explore.html?q=goa" class="unified-card group block">
                 <img src="assets/images/cities/goa.jpg" alt="Goa"
                     class="unified-card-img absolute inset-0 w-full h-full object-cover">
                 <div class="stay-card-overlay absolute inset-0"></div>
@@ -328,7 +378,7 @@
             </a>
 
             <!-- 2. Manali -->
-            <a href="pages/explore.html?q=manali" class="unified-card group block">
+            <a href="pages/guest/explore.html?q=manali" class="unified-card group block">
                 <img src="assets/images/cities/Manali.jpg" alt="Manali"
                     class="unified-card-img absolute inset-0 w-full h-full object-cover">
                 <div class="stay-card-overlay absolute inset-0"></div>
@@ -338,7 +388,7 @@
             </a>
 
             <!-- 3. Hyderabad -->
-            <a href="pages/explore.html?q=hyderabad" class="unified-card group block">
+            <a href="pages/guest/explore.html?q=hyderabad" class="unified-card group block">
                 <img src="assets/images/cities/hyderabad.jpeg" alt="Hyderabad"
                     class="unified-card-img absolute inset-0 w-full h-full object-cover">
                 <div class="stay-card-overlay absolute inset-0"></div>
@@ -348,7 +398,7 @@
             </a>
 
             <!-- 4. Mumbai -->
-            <a href="pages/explore.html?q=mumbai" class="unified-card group block">
+            <a href="pages/guest/explore.html?q=mumbai" class="unified-card group block">
                 <img src="assets/images/cities/mumbai.webp" alt="Mumbai"
                     class="unified-card-img absolute inset-0 w-full h-full object-cover">
                 <div class="stay-card-overlay absolute inset-0"></div>
@@ -365,7 +415,7 @@
             <div>
                 <h2 class="font-sans text-3xl md:text-4xl font-bold text-gray-900">Featured Stays</h2>
             </div>
-            <a href="pages/explore.html"
+            <a href="pages/guest/explore.html"
                 class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-orange hover:underline">
                 View all spaces <span class="material-symbols-outlined text-sm">arrow_forward</span>
             </a>
@@ -374,7 +424,7 @@
         <!-- Featured Stays 4-Column Grid -->
         <div id="spaces-carousel" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <!-- Card 1 -->
-            <div class="unified-card group" onclick="location.href='pages/property.html'">
+            <div class="unified-card group" onclick="window.open('pages/guest/property.html', '_blank')">
                 <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&q=80&w=800"
                     alt="Cliffside Infinity Villa" class="unified-card-img absolute inset-0 w-full h-full object-cover">
                 <div class="stay-card-overlay absolute inset-0"></div>
@@ -412,7 +462,7 @@
             </div>
 
             <!-- Card 2 -->
-            <div class="unified-card group" onclick="location.href='pages/property.html'">
+            <div class="unified-card group" onclick="window.open('pages/guest/property.html', '_blank')">
                 <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&q=80&w=800"
                     alt="Glass Alpine Cabin" class="unified-card-img absolute inset-0 w-full h-full object-cover">
                 <div class="stay-card-overlay absolute inset-0"></div>
@@ -450,7 +500,7 @@
             </div>
 
             <!-- Card 3 -->
-            <div class="unified-card group" onclick="location.href='pages/property.html'">
+            <div class="unified-card group" onclick="window.open('pages/guest/property.html', '_blank')">
                 <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&q=80&w=800"
                     alt="Royal Lake Palace" class="unified-card-img absolute inset-0 w-full h-full object-cover">
                 <div class="stay-card-overlay absolute inset-0"></div>
@@ -487,7 +537,7 @@
             </div>
 
             <!-- Card 4 -->
-            <div class="unified-card group" onclick="location.href='pages/property.html'">
+            <div class="unified-card group" onclick="window.open('pages/guest/property.html', '_blank')">
                 <img src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&q=80&w=800"
                     alt="Whispering Woods" class="unified-card-img absolute inset-0 w-full h-full object-cover">
                 <div class="stay-card-overlay absolute inset-0"></div>
@@ -537,7 +587,7 @@
                     hospitality.
                 </p>
             </div>
-            <a href="pages/partner.html"
+            <a href="pages/partner/onboarding.html"
                 class="z-10 btn-brand-orange px-8 py-4 rounded-full text-xs font-bold shadow-orange-glow inline-flex items-center gap-2 shrink-0">
                 Become a Partner <span class="material-symbols-outlined text-base">arrow_forward</span>
             </a>
@@ -550,7 +600,7 @@
     <script src="assets/js/explore/homepage.js?v=26.0"></script>
     <script src="assets/js/shared/notifications.js?v=26.0"></script>
     <script src="assets/js/shared/favourites.js?v=26.0"></script>
-    <script src="assets/js/shared/auth.js?v=26.0"></script>
+    <script src="assets/js/shared/auth.js?v=30.0"></script>
     <!-- TRUST MODALS -->
     <!-- Udyam Modal -->
     <div id="modal-udyam"

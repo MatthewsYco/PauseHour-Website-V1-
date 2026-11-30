@@ -20,10 +20,10 @@ const searchState = {
 
 // Default 4 reference cities for initial users
 const defaultReferenceCities = [
-    { name: 'Goa', region: 'North & South Goa' },
-    { name: 'Manali', region: 'Himachal Pradesh' },
-    { name: 'Hyderabad', region: 'Telangana' },
-    { name: 'Mumbai', region: 'Maharashtra' }
+    { name: 'Goa', region: 'North & South Goa', lat: 15.2993, lng: 74.1240, zoom: 11 },
+    { name: 'Manali', region: 'Himachal Pradesh', lat: 32.2432, lng: 77.1892, zoom: 12 },
+    { name: 'Hyderabad', region: 'Telangana', lat: 17.3850, lng: 78.4867, zoom: 12 },
+    { name: 'Mumbai', region: 'Maharashtra', lat: 19.0760, lng: 72.8777, zoom: 12 }
 ];
 
 // ---- Location Search Cache & Debounce ----
@@ -150,7 +150,7 @@ function renderDestinationPanel(filter = '') {
         } else {
             if (header) header.innerHTML = '<h4 class="font-bold text-xs uppercase tracking-wider text-gray-400 mb-2">Suggested destinations</h4>';
             list.innerHTML = defaultReferenceCities.map(r => `
-                <div data-dest="${r.name}" data-region="${r.region}" data-type="city" class="dest-row flex items-center gap-3.5 px-3 py-2.5 cursor-pointer rounded-xl transition-colors duration-150 hover:bg-gray-50">
+                <div data-dest="${r.name}" data-region="${r.region}" data-type="city" data-lat="${r.lat}" data-lng="${r.lng}" data-zoom="${r.zoom}" class="dest-row flex items-center gap-3.5 px-3 py-2.5 cursor-pointer rounded-xl transition-colors duration-150 hover:bg-gray-50">
                     <div class="w-9 h-9 rounded-xl bg-gray-100 border border-gray-200 flex items-center justify-center shrink-0">
                         <span class="material-symbols-outlined text-base text-gray-500">location_on</span>
                     </div>
@@ -524,7 +524,18 @@ function executeSearch() {
     const tot = searchState.guests.adults + searchState.guests.children;
     if (tot) params.set('guests', tot);
 
-    window.location.href = `pages/explore.html?${params.toString()}`;
+    if (window.location.pathname.includes('explore.html')) {
+        const newUrl = `${window.location.pathname}?${params.toString()}`;
+        window.history.pushState({}, '', newUrl);
+        if (typeof window.triggerSearch === 'function') {
+            window.triggerSearch();
+        }
+        if (typeof closeDropdowns === 'function') closeDropdowns();
+        return;
+    }
+
+    const basePath = window.location.pathname.includes('/pages/guest/') ? 'explore.html' : (window.location.pathname.includes('/pages/') ? '../guest/explore.html' : 'pages/guest/explore.html');
+    window.location.href = `${basePath}?${params.toString()}`;
 }
 
 // ============================================

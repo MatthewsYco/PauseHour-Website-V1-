@@ -8,15 +8,14 @@
 ============================================================ */
 
 /* ── Full-Viewport Messages Section ──────────────────────── */
-/* The messages section sits directly inside ph-main          */
-/* ph-main has padding-top: 108px (header 60px + nav 48px)   */
 .ph-messages-section {
-    /* Fill the full viewport below the fixed header+nav */
-    height: calc(100vh - 108px);
+    width: 100%;
+    height: 100%;
+    flex: 1;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: #f7f7f5;
+    background: transparent;
 }
 
 #ph-messaging-mount {
@@ -24,7 +23,7 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    padding: 16px 20px;
+    padding: 0;
     height: 100%;
     box-sizing: border-box;
 }
@@ -34,20 +33,20 @@
     display: flex;
     flex-direction: column;
     background: #fff;
-    border-radius: 12px;
-    border: 1px solid #e5e7eb;
+    border-radius: 24px;
+    border: 1px solid rgba(0, 0, 0, 0.07);
     overflow: hidden;
     flex: 1;
     height: 100%;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.08), 0 2px 8px -2px rgba(0, 0, 0, 0.03);
 }
 
 .ph-inbox-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 18px;
-    border-bottom: 1px solid #f0f0f0;
+    padding: 16px 24px;
+    border-bottom: 1px solid #f2eee8;
     background: #fff;
     flex-shrink: 0;
 }
@@ -55,55 +54,57 @@
 .ph-inbox-header-left {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
 }
 
 .ph-inbox-title {
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 700;
     color: #111;
     margin: 0;
+    letter-spacing: -0.02em;
 }
 
 .ph-inbox-badge {
-    background: #F57C28;
+    background: linear-gradient(135deg, #F57C28 0%, #e06918 100%);
     color: #fff;
-    font-size: 10px;
+    font-size: 10.5px;
     font-weight: 800;
-    padding: 2px 7px;
+    padding: 3px 8px;
     border-radius: 99px;
     display: none;
     align-items: center;
     justify-content: center;
     line-height: 1;
     min-width: 18px;
+    box-shadow: 0 2px 6px rgba(245, 124, 40, 0.35);
 }
 
 .ph-inbox-header-actions {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 6px;
 }
 
 .ph-inbox-icon-btn {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
-    border: none;
+    border: 1px solid transparent;
     background: transparent;
     color: #6b7280;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.15s, color 0.15s;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.ph-inbox-icon-btn:hover { background: #f3f4f6; color: #111; }
+.ph-inbox-icon-btn:hover { background: #f7f6f3; color: #111; border-color: #ede9e3; transform: scale(1.04); }
 
 /* ── Body Grid ─────────────────────────────────────────────── */
 .ph-inbox-body {
     display: grid;
-    grid-template-columns: 268px 1fr 248px;
+    grid-template-columns: 320px 1fr 300px;
     flex: 1;
     overflow: hidden;
 }
@@ -119,45 +120,59 @@
 
 .ph-conv-search-wrap {
     position: relative;
-    padding: 10px 12px 8px;
+    padding: 12px 14px 10px;
     flex-shrink: 0;
+    display: flex;
+    align-items: center;
 }
 .ph-conv-search-icon {
     position: absolute;
-    left: 22px;
+    left: 28px;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 18px;
+    font-size: 19px;
     color: #9ca3af;
     pointer-events: none;
-    margin-top: 1px;
+    z-index: 2;
+    transition: color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.ph-conv-search-input {
+.ph-conv-search-wrap:focus-within .ph-conv-search-icon {
+    color: #F57C28;
+}
+.ph-conv-search-input,
+input[type="text"].ph-conv-search-input {
     width: 100%;
-    padding: 8px 12px 8px 34px;
-    background: #fafafa;
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
+    padding: 9px 14px 9px 44px !important;
+    background: #fbfbfa;
+    border: 1px solid #e7e5e0;
+    border-radius: 12px;
     font-size: 13px;
     font-family: inherit;
     outline: none;
     color: #111;
-    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     box-sizing: border-box;
-    height: 38px;
+    height: 40px;
 }
-.ph-conv-search-input:focus {
+.ph-conv-search-input:focus,
+input[type="text"].ph-conv-search-input:focus {
     background: #fff;
-    border-color: #d1d5db;
-    box-shadow: 0 0 0 2px rgba(245,124,40,0.1);
+    border-color: #F57C28;
+    box-shadow: 0 0 0 3px rgba(245, 124, 40, 0.12);
 }
-.ph-conv-search-input::placeholder { color: #9ca3af; }
+.ph-conv-search-input::placeholder {
+    color: #9ca3af;
+    transition: color 0.15s ease;
+}
+.ph-conv-search-input:focus::placeholder {
+    color: #c4c8cc;
+}
 
 .ph-conv-tabs {
     display: flex;
-    padding: 0 6px;
-    gap: 0;
-    border-bottom: 1px solid #f0f0f0;
+    padding: 0 10px;
+    gap: 4px;
+    border-bottom: 1px solid #f2eee8;
     flex-shrink: 0;
     overflow-x: auto;
     scrollbar-width: none;
@@ -165,20 +180,21 @@
 .ph-conv-tabs::-webkit-scrollbar { display: none; }
 
 .ph-conv-tab {
-    padding: 7px 10px;
-    font-size: 11.5px;
+    padding: 8px 11px;
+    font-size: 12px;
     font-weight: 600;
-    color: #9ca3af;
+    color: #8c8f94;
     border: none;
     background: none;
     cursor: pointer;
     white-space: nowrap;
     border-bottom: 2px solid transparent;
-    transition: color 0.15s, border-color 0.15s;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     font-family: inherit;
+    border-radius: 6px 6px 0 0;
 }
-.ph-conv-tab:hover { color: #374151; }
-.ph-conv-tab.active { color: #111; border-bottom-color: #F57C28; }
+.ph-conv-tab:hover { color: #111; background: rgba(0, 0, 0, 0.025); }
+.ph-conv-tab.active { color: #111; border-bottom-color: #F57C28; font-weight: 700; }
 
 .ph-conv-list {
     flex: 1;
@@ -207,14 +223,17 @@
 .ph-conv-item {
     display: flex;
     align-items: flex-start;
-    gap: 10px;
-    padding: 11px 13px;
+    gap: 12px;
+    padding: 12px 16px;
     cursor: pointer;
-    border-bottom: 1px solid #f5f5f5;
-    transition: background 0.12s;
+    border-bottom: 1px solid #f6f5f3;
+    transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
 }
-.ph-conv-item:hover { background: #fafafa; }
+.ph-conv-item:hover {
+    background: #faf8f5;
+    transform: translateX(2px);
+}
 .ph-conv-item.active {
     background: #fff8f3;
     border-bottom-color: #fde8d4;
@@ -223,9 +242,9 @@
     content: '';
     position: absolute;
     left: 0; top: 0; bottom: 0;
-    width: 3px;
+    width: 3.5px;
     background: #F57C28;
-    border-radius: 0 2px 2px 0;
+    border-radius: 0 3px 3px 0;
 }
 
 /* Unread style */
@@ -348,12 +367,38 @@
 }
 .ph-conv-item-menu-btn:hover { background: #f0f0f0; color: #374151; }
 
-/* ── Status Icons (in list preview) ───────────────────────── */
-.ph-status-icon { font-style: normal; font-size: 10px; margin-right: 1px; }
-.ph-status-sent { color: #9ca3af; }
-.ph-status-delivered { color: #6b7280; }
-.ph-status-read { color: #F57C28; }
-.ph-status-blocked { color: #dc2626; }
+/* ── Status Icons (in list preview & chat bubble) ───────────────────────── */
+.ph-status-icon,
+.ph-bubble-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    line-height: 1;
+    flex-shrink: 0;
+}
+.ph-status-icon {
+    margin-right: 3px;
+}
+.ph-bubble-status {
+    margin-left: 2px;
+}
+.ph-status-icon svg,
+.ph-bubble-status svg {
+    display: inline-block;
+    vertical-align: middle;
+    transition: stroke 0.25s ease, transform 0.2s ease;
+}
+.ph-status-sent svg {
+    stroke: #9ca3af;
+}
+.ph-status-delivered svg {
+    stroke: #9ca3af;
+}
+.ph-status-read svg {
+    stroke: #F57C28;
+}
+.ph-status-blocked { color: #dc2626; font-size: 11px; }
 
 /* ── Chat Pane ─────────────────────────────────────────────── */
 .ph-chat-pane {
@@ -560,18 +605,19 @@
     transition: transform 0.15s;
 }
 .ph-bubble-own {
-    background: #F57C28;
+    background: linear-gradient(135deg, #F57C28 0%, #e06918 100%);
     color: #fff;
     border-bottom-right-radius: 4px;
+    box-shadow: 0 3px 12px -2px rgba(245, 124, 40, 0.28);
 }
 .ph-bubble-other {
     background: #fff;
     color: #111;
-    border: 1px solid #e5e7eb;
+    border: 1px solid #ede9e3;
     border-bottom-left-radius: 4px;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
 }
-.ph-bubble-text { font-size: 13px; }
+.ph-bubble-text { font-size: 13.5px; }
 
 /* New message animation */
 .ph-bubble-new {
@@ -590,7 +636,11 @@
     padding: 0 2px;
 }
 .ph-msg-time { font-size: 10px; color: #9ca3af; }
-.ph-msg-status { font-size: 11px; }
+.ph-msg-status {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11px;
+}
 
 /* ── Typing Indicator ──────────────────────────────────────── */
 .ph-typing-indicator {
@@ -628,31 +678,31 @@
 .ph-composer {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 14px;
+    gap: 12px;
+    padding: 12px 18px;
     background: #fff;
-    border-top: 1px solid #f0f0f0;
+    border-top: 1px solid #f2eee8;
     flex-shrink: 0;
 }
 
 .ph-composer-input-wrap {
     flex: 1;
-    background: #fafafa;
-    border-radius: 20px;
-    border: 1px solid #e5e7eb;
-    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    background: #fbfbfa;
+    border-radius: 24px;
+    border: 1px solid #e7e5e0;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     overflow: hidden;
     display: flex;
     align-items: center;
 }
 .ph-composer-input-wrap:focus-within {
     background: #fff;
-    border-color: #d1d5db;
-    box-shadow: 0 0 0 2px rgba(245,124,40,0.1);
+    border-color: #F57C28;
+    box-shadow: 0 0 0 3px rgba(245, 124, 40, 0.12);
 }
 .ph-composer-input {
     width: 100%;
-    padding: 0 16px;
+    padding: 0 18px;
     background: transparent;
     border: none;
     outline: none;
@@ -660,56 +710,80 @@
     font-family: inherit;
     color: #111;
     display: block;
-    height: 40px;
-    line-height: 40px;
+    height: 42px;
+    line-height: 42px;
     box-sizing: border-box;
 }
 .ph-composer-input::placeholder { color: #9ca3af; }
 
 .ph-send-btn {
-    width: 36px; height: 36px;
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
     border: none;
-    background: #F57C28;
+    background: linear-gradient(135deg, #F57C28 0%, #e06918 100%);
     color: #fff;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    transition: background 0.15s, transform 0.15s;
+    box-shadow: 0 3px 10px rgba(245, 124, 40, 0.3);
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.ph-send-btn:hover:not(:disabled) { background: #e06918; transform: scale(1.05); }
-.ph-send-btn:active:not(:disabled) { transform: scale(0.96); }
-.ph-send-btn:disabled { background: #e5e7eb; color: #9ca3af; cursor: default; }
+.ph-send-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, #f78b3f 0%, #e06918 100%);
+    transform: translateY(-1px) scale(1.06);
+    box-shadow: 0 6px 16px rgba(245, 124, 40, 0.42);
+}
+.ph-send-btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.95);
+    box-shadow: 0 2px 6px rgba(245, 124, 40, 0.25);
+}
+.ph-send-btn:disabled {
+    background: #f1ede6;
+    color: #a8a29e;
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+}
 
 /* ── Moderation Warning ────────────────────────────────────── */
 .ph-mod-warning {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
-    padding: 9px 12px;
-    background: #fff7ed;
-    border-top: 1px solid #fed7aa;
+    gap: 10px;
+    padding: 10px 16px;
+    background: #fef2f2;
+    border-top: 1px solid #fecaca;
+    border-left: 4px solid #dc2626;
     flex-shrink: 0;
     animation: ph-mod-slide 0.2s ease-out;
+}
+.ph-mod-warning.ph-mod-warning-soft {
+    background: #fff7ed;
+    border-top: 1px solid #fed7aa;
+    border-left: 4px solid #F57C28;
 }
 @keyframes ph-mod-slide {
     from { transform: translateY(8px); opacity: 0; }
     to   { transform: translateY(0); opacity: 1; }
 }
-.ph-mod-warning-text { font-size: 12px; color: #92400e; flex: 1; line-height: 1.4; }
+.ph-mod-warning-text { font-size: 12.5px; color: #991b1b; flex: 1; line-height: 1.45; font-weight: 500; }
+.ph-mod-warning.ph-mod-warning-soft .ph-mod-warning-text { color: #92400e; }
 .ph-mod-dismiss {
     background: none;
     border: none;
     cursor: pointer;
     color: #9ca3af;
-    padding: 0;
+    padding: 2px;
     display: flex;
     align-items: center;
     flex-shrink: 0;
+    border-radius: 4px;
+    transition: background 0.15s, color 0.15s;
 }
-.ph-mod-dismiss:hover { color: #374151; }
+.ph-mod-dismiss:hover { background: rgba(0,0,0,0.05); color: #111; }
 
 /* ── Context Panel ─────────────────────────────────────────── */
 .ph-context-panel {
@@ -942,16 +1016,16 @@
     border-radius: 8px;
 }
 
-/* ── Responsive: Tablet ─────────────────────────────────────── */
-@media (max-width: 1100px) {
+/* ── Responsive: Tablet & Medium Screens ────────────────────── */
+@media (max-width: 1240px) {
     .ph-inbox-body {
-        grid-template-columns: 240px 1fr 220px;
+        grid-template-columns: 280px 1fr 260px;
     }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 960px) {
     .ph-inbox-body {
-        grid-template-columns: 220px 1fr;
+        grid-template-columns: 280px 1fr;
     }
     .ph-context-panel { display: none; }
 }
@@ -1147,3 +1221,24 @@
     transition: border-color 0.15s; box-sizing: border-box;
 }
 .ph-report-other-input:focus { border-color: #F57C28; }
+
+/* ── Seamless Messaging Tab & Footer Coverage ─────────────────── */
+.messages-page main,
+body:has(#ph-messaging-mount) main {
+    padding-bottom: 0 !important;
+    min-height: auto !important;
+}
+
+.messages-page global-footer footer,
+body:has(#ph-messaging-mount) global-footer footer {
+    padding-top: 20px !important;
+    margin-top: 0 !important;
+    border-top: 1px solid rgba(0, 0, 0, 0.06) !important;
+}
+
+.messages-page .ph-inbox-shell,
+body:has(#ph-messaging-mount) .ph-inbox-shell {
+    height: 100% !important;
+    flex: 1 !important;
+}
+

@@ -5,7 +5,7 @@ This codebase represents the cleaned, corporate-grade file structure for the Pau
 
 ---
 
-## Directory & File Architecture
+w## Directory & File Architecture
 
 ```
 pausehour-website/
@@ -44,10 +44,10 @@ pausehour-website/
 │           └── mumbai.webp
 │
 ├── pages/                          # Application Routes
-│   ├── explore.html                # Explore daycations & map search
-│   ├── property.html               # Property detail page
-│   ├── checkout.html               # Booking review & payment flow
-│   ├── boarding-pass.html          # Collectible digital boarding pass
+│   ├── explore.html                # Explore spaces & map search
+│   ├── property.html               # Space & room details, pricing, reviews
+│   ├── checkout.html               # Two-step booking & payment
+│   ├── boarding-pass.html          # Digital booking confirmation pass
 │   ├── bookings.html               # My Bookings dashboard
 │   └── login.html                  # OTP Login & authentication
 │

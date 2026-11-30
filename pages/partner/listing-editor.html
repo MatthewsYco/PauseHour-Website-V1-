@@ -8,7 +8,7 @@
 <script>
 (function() {
     const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-    if (!isLoggedIn) { window.location.replace('login.html?redirect=host-dashboard.html'); return; }
+    if (!isLoggedIn) { window.location.replace('../guest/login.html?redirect=dashboard.html'); return; }
 })();
 </script>    <script>
         tailwind.config = {
@@ -64,8 +64,8 @@
 <!-- Leaflet CSS -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 <!-- Lucide Icons -->
-<script src="https://unpkg.com/lucide@latest"></script><link rel="stylesheet" href="assets/css/global.css?v=2">
-<link rel="stylesheet" href="assets/css/listing-discounts.css">
+<script src="https://unpkg.com/lucide@latest"></script><link rel="stylesheet" href="../../assets/css/global.css?v=2">
+<link rel="stylesheet" href="../../assets/css/listing-discounts.css">
 
 <style>
     body { background: var(--ph-surface-raised); color: var(--ph-text); overflow-x: hidden; }
@@ -208,7 +208,7 @@
 <!-- Sticky Header -->
 <header class="editor-header">
     <div class="flex items-center gap-6">
-        <a href="host-dashboard.html" class="p-2 hover:bg-gray-100 rounded-full transition group">
+        <a href="dashboard.html" class="p-2 hover:bg-gray-100 rounded-full transition group">
             <i data-lucide="arrow-left" class="w-5 h-5 text-gray-700 group-hover:text-gray-900 transition"></i>
         </a>
         <h1 class="text-xl font-bold text-gray-900 tracking-tight">Listing Editor</h1>
@@ -220,10 +220,10 @@
             <span id="save-text">Saved</span>
         </div>
         <div class="flex items-center gap-3">
-            <a href="pages/property.html" target="_blank" class="btn-secondary flex items-center gap-2">
+            <a id="header-preview-btn" href="../guest/property.html?preview=true" target="_blank" class="btn-secondary flex items-center gap-2">
                 <i data-lucide="external-link" class="w-4 h-4"></i> Preview
             </a>
-            <button class="btn-primary" onclick="window.location.href='host-dashboard.html'">Publish Changes</button>
+            <button class="btn-primary" onclick="window.location.href='dashboard.html'">Publish Changes</button>
         </div>
     </div>
 </header>
@@ -533,7 +533,7 @@
                 </div>
                 
                 <!-- Calendar Link -->
-                <a href="host-dashboard.html?tab=calendar" class="mt-4 flex items-center justify-center gap-2 p-5 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl transition-colors font-semibold text-gray-900 max-w-2xl">
+                <a href="dashboard.html?tab=calendar" class="mt-4 flex items-center justify-center gap-2 p-5 bg-gray-50 hover:bg-gray-100 border border-gray-200 rounded-xl transition-colors font-semibold text-gray-900 max-w-2xl">
                     <i data-lucide="calendar" class="w-5 h-5"></i>
                     Find more discounts and fees in the calendar
                 </a>
@@ -954,7 +954,7 @@
                             <option value="Self Check-in">Self Check-in (Keypad)</option>
                             <option value="Lockbox">Lockbox with physical key</option>
                             <option value="Smart Lock">Smart Lock (App access)</option>
-                            <option value="Host Meets Guest">Host meets guest in person</option>
+                            <option value="Partner Meets Guest">Partner meets guest in person</option>
                             <option value="Reception">Building Reception / Concierge</option>
                         </select>
                     </div>
@@ -1019,7 +1019,7 @@
                         <label class="flex items-center justify-between p-5 rounded-2xl border border-gray-200 bg-white hover:border-gray-300 hover:shadow-sm transition cursor-pointer">
                             <div class="pr-6">
                                 <span class="block text-gray-900 font-semibold mb-1">Events allowed</span>
-                                <span class="text-sm text-gray-500">Allow guests to host events or gatherings at your space.</span>
+                                <span class="text-sm text-gray-500">Allow guests to organize events or gatherings at your space.</span>
                             </div>
                             <div class="relative inline-flex items-center cursor-pointer shrink-0">
                                 <input type="checkbox" id="edit-rule-parties" class="sr-only peer" onchange="EDITOR.handleInput('ruleParties', this.checked); EDITOR.renderHouseRulesPreview();">
@@ -1157,7 +1157,7 @@
             </section>
 
             <section id="section-interaction" class="editor-section">
-                <h2 class="form-title">Host interaction</h2>
+                <h2 class="form-title">Partner interaction</h2>
                 <p class="form-sub">Let guests know how much you'll be involved during their stay.</p>
                 <div class="form-card">
                     <div class="input-group">
@@ -1184,14 +1184,14 @@
     // Initialize Lucide Icons
     lucide.createIcons();
 </script>
-<script src="assets/js/components/listing-property-components.js"></script>
-<script src="assets/js/listing-editor/listing-discount-manager.js"></script>
-<script src="assets/js/listing-editor/listing-discounts-ui.js"></script>
-<script src="assets/js/listing-editor/listing-media-manager.js"></script>
-<script src="assets/js/listing-editor/listing-title-manager.js"></script>
+<script src="../../assets/js/components/listing-property-components.js"></script>
+<script src="../../assets/js/listing-editor/listing-discount-manager.js"></script>
+<script src="../../assets/js/listing-editor/listing-discounts-ui.js"></script>
+<script src="../../assets/js/listing-editor/listing-media-manager.js"></script>
+<script src="../../assets/js/listing-editor/listing-title-manager.js"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="assets/js/listing-editor/listing-editor-controller.js"></script>
+<script src="../../assets/js/listing-editor/listing-editor-controller.js"></script>
     <global-footer></global-footer>
-    <script src="assets/js/shared/footer.js"></script>
+    <script src="../../assets/js/shared/footer.js"></script>
 </body>
 </html>

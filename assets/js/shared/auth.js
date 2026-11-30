@@ -22,9 +22,28 @@ function initAuthUI() {
     const identity = userName || userEmail || userPhone || 'Guest User';
 
     const path = window.location.pathname;
-    const isInSubfolder = /\/pages\//.test(path);
-    const prefix = isInSubfolder ? '../' : '';
-    const pagePrefix = isInSubfolder ? '' : 'pages/';
+    // Determine how deep we are relative to project root
+    const isInPartner = /\/pages\/partner\//.test(path);
+    const isInGuest = /\/pages\/guest\//.test(path);
+    const isInPagesRoot = /\/pages\//.test(path) && !isInPartner && !isInGuest;
+    const isInSubfolder = isInPartner || isInGuest || isInPagesRoot;
+
+    // Prefix to reach pages/guest/ from current location
+    let guestPrefix, partnerPrefix;
+    if (isInPartner) {
+        guestPrefix = '../guest/';
+        partnerPrefix = '';
+    } else if (isInGuest) {
+        guestPrefix = '';
+        partnerPrefix = '../partner/';
+    } else if (isInPagesRoot) {
+        guestPrefix = 'guest/';
+        partnerPrefix = 'partner/';
+    } else {
+        // root level (index.html)
+        guestPrefix = 'pages/guest/';
+        partnerPrefix = 'pages/partner/';
+    }
 
     // Update Profile Button Initial
     const profileInitialSpan = document.getElementById('profile-initial');
@@ -36,7 +55,7 @@ function initAuthUI() {
         }
     }
 
-    buildProfileDropdown('ph-profile-wrapper', isLoggedIn, identity, prefix, pagePrefix, initial);
+    buildProfileDropdown('ph-profile-wrapper', isLoggedIn, identity, guestPrefix, partnerPrefix, initial);
 
     const bellWrapper = document.getElementById('ph-bell-wrapper');
     if (bellWrapper && typeof renderNotificationBadge === 'function') {
@@ -47,16 +66,14 @@ function initAuthUI() {
 // ============================================
 // PROFILE DROPDOWN BUILDER
 // ============================================
-function buildProfileDropdown(wrapperId, isLoggedIn, identity, prefix, pagePrefix, initial) {
+function buildProfileDropdown(wrapperId, isLoggedIn, identity, guestPrefix, partnerPrefix, initial) {
     const wrapper = document.getElementById(wrapperId);
     if (!wrapper) return;
 
     const existingDd = document.getElementById('ph-profile-dropdown');
     if (existingDd) existingDd.remove();
 
-    const isInSubfolder = /\/pages\//.test(window.location.pathname);
-    const pagesPath = isInSubfolder ? '' : 'pages/';
-    const isPartnerPage = window.location.pathname.includes('host-dashboard') || window.location.pathname.includes('partner');
+    const isPartnerPage = /\/pages\/partner\//.test(window.location.pathname);
 
     let dropdownContent = '';
 
@@ -75,31 +92,25 @@ function buildProfileDropdown(wrapperId, isLoggedIn, identity, prefix, pagePrefi
             </div>
 
             <div class="py-1.5">
-                <a href="${prefix}${isPartnerPage ? 'profile.html' : pagesPath + 'profile.html'}" class="flex items-center gap-3 px-5 py-2.5 text-[13px] font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
-                    <span class="material-symbols-outlined text-[20px] text-gray-400 font-light">account_circle</span> Profile
+                <a href="${guestPrefix}profile.html" class="block px-5 py-2.5 text-[13.5px] font-medium text-gray-700 hover:text-[#F57C28] hover:bg-[#fffaf5] hover:translate-x-1.5 transition-all duration-200 ease-out">
+                    Profile
                 </a>
-                <a href="/trips" class="flex items-center gap-3 px-5 py-2.5 text-[13px] font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
-                    <span class="material-symbols-outlined text-[20px] text-gray-400 font-light">luggage</span> My Trips
+                <a href="${guestPrefix}trips.html" class="block px-5 py-2.5 text-[13.5px] font-medium text-gray-700 hover:text-[#F57C28] hover:bg-[#fffaf5] hover:translate-x-1.5 transition-all duration-200 ease-out">
+                    My Bookings
                 </a>
-                <a href="/messages" class="flex items-center gap-3 px-5 py-2.5 text-[13px] font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
-                    <span class="material-symbols-outlined text-[20px] text-gray-400 font-light">chat</span> Messages
+                <a href="${guestPrefix}messages.html" class="block px-5 py-2.5 text-[13.5px] font-medium text-gray-700 hover:text-[#F57C28] hover:bg-[#fffaf5] hover:translate-x-1.5 transition-all duration-200 ease-out">
+                    Messages
                 </a>
-                <a href="${prefix}${isPartnerPage ? 'settings.html' : pagesPath + 'settings.html'}" class="flex items-center gap-3 px-5 py-2.5 text-[13px] font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
-                    <span class="material-symbols-outlined text-[20px] text-gray-400 font-light">settings</span> Account / Settings
-                </a>
-                <a href="${prefix}index.html" class="flex items-center gap-3 px-5 py-2.5 text-[13px] font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
-                    <span class="material-symbols-outlined text-[20px] text-gray-400 font-light">swap_horiz</span> Switch to ${isPartnerPage ? 'Spaces / Travelling' : 'Hosting'}
-                </a>
-                <a href="#" class="flex items-center gap-3 px-5 py-2.5 text-[13px] font-medium text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors">
-                    <span class="material-symbols-outlined text-[20px] text-gray-400 font-light">help</span> Help / Support
+                <a href="${guestPrefix}settings.html" class="block px-5 py-2.5 text-[13.5px] font-medium text-gray-700 hover:text-[#F57C28] hover:bg-[#fffaf5] hover:translate-x-1.5 transition-all duration-200 ease-out">
+                    Settings
                 </a>
             </div>
             
-            <div class="h-px bg-gray-100 my-1 mx-2"></div>
+            <div class="h-px bg-gray-100 my-1 mx-3"></div>
             
             <div class="py-1.5 pb-2">
-                <button onclick="handleLogout()" class="w-full flex items-center gap-3 px-5 py-2.5 text-[13px] font-bold text-[#F57C28] hover:bg-orange-50 transition-colors text-left cursor-pointer">
-                    <span class="material-symbols-outlined text-[20px] text-[#F57C28] font-light">logout</span> Log out
+                <button onclick="handleLogout()" class="w-full block px-5 py-2.5 text-[13.5px] font-bold text-[#F57C28] hover:text-[#d4651a] hover:bg-[#fff5ee] hover:translate-x-1.5 transition-all duration-200 ease-out text-left cursor-pointer">
+                    Log out
                 </button>
             </div>
         `;
@@ -109,10 +120,10 @@ function buildProfileDropdown(wrapperId, isLoggedIn, identity, prefix, pagePrefi
                 <p class="text-sm font-bold text-gray-900">Welcome to PauseHour</p>
             </div>
             <div class="p-4 space-y-3">
-                <a href="${pagePrefix}login.html" class="block w-full bg-[#F57C28] text-white text-center py-3 rounded-xl text-sm font-bold hover:brightness-110 transition-all shadow-sm">
+                <a href="${guestPrefix}login.html" class="block w-full bg-[#F57C28] text-white text-center py-3 rounded-xl text-sm font-bold hover:brightness-110 transition-all shadow-sm">
                     Log in
                 </a>
-                <a href="${pagePrefix}login.html?tab=signup" class="block w-full bg-white hover:bg-gray-50 text-gray-900 border-2 border-gray-200 text-center py-3 rounded-xl text-sm font-bold transition-all">
+                <a href="${guestPrefix}login.html?tab=signup" class="block w-full bg-white hover:bg-gray-50 text-gray-900 border-2 border-gray-200 text-center py-3 rounded-xl text-sm font-bold transition-all">
                     Sign up
                 </a>
             </div>
@@ -178,14 +189,11 @@ function handleLogout() {
         });
     } catch(e) {}
 
-    localStorage.clear(); // Complete state wipe for consistency
-    const isPartnerPage = window.location.pathname.includes('host-dashboard') || window.location.pathname.includes('partner');
-    const isInSubfolder = /\/pages\//.test(window.location.pathname);
-    const prefix = isInSubfolder ? '../' : '';
+    localStorage.clear();
+    const isPartnerPage = /\/pages\/partner\//.test(window.location.pathname);
     
-    // Redirect logic
     if (isPartnerPage) {
-        window.location.replace(`${prefix}pages/login.html`);
+        window.location.replace('/pages/guest/login.html');
     } else {
         window.location.reload();
     }
@@ -195,24 +203,28 @@ function handleLogout() {
 // PARTNER AUTHENTICATION NAVIGATION FLOW
 // ============================================
 document.addEventListener('click', (e) => {
-    // Check if the clicked element or its parent is an anchor tag
     const link = e.target.closest('a');
     if (!link) return;
     
     const href = link.getAttribute('href');
-    if (href && (href === 'partner.html' || href === 'pages/partner.html' || href === '../partner.html')) {
+    if (href && (
+        href.includes('partner/onboarding.html') ||
+        href === 'partner.html' ||
+        href === '../partner.html' ||
+        href.endsWith('onboarding.html')
+    )) {
         const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
         
         if (!isLoggedIn) {
-            e.preventDefault(); // Stop normal navigation
-            
-            // Determine paths based on current location
-            const isInSubfolder = /\/pages\//.test(window.location.pathname);
-            const loginUrl = isInSubfolder ? 'login.html' : 'pages/login.html';
-            const redirectUrl = 'partner.html';
-            
-            // Go to login with redirect parameter
-            window.location.href = `${loginUrl}?redirect=${encodeURIComponent(redirectUrl)}`;
+            e.preventDefault();
+            const isInPartner = /\/pages\/partner\//.test(window.location.pathname);
+            const isInGuest = /\/pages\/guest\//.test(window.location.pathname);
+            const isInPagesRoot = /\/pages\//.test(window.location.pathname) && !isInPartner && !isInGuest;
+            let loginUrl;
+            if (isInPartner || isInGuest) loginUrl = '../guest/login.html';
+            else if (isInPagesRoot) loginUrl = 'guest/login.html';
+            else loginUrl = 'pages/guest/login.html';
+            window.location.href = `${loginUrl}?redirect=partner/onboarding.html`;
         }
     }
 });

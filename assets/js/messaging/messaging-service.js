@@ -173,7 +173,7 @@ const PH_MESSAGING = (function () {
                 booking: BOOKING_PH483920,
                 participants: {
                     [GUEST_PRIYA.id]: { ...GUEST_PRIYA, roleInConv: 'guest' },
-                    [hostId]: { id: hostId, name: user.name, initial: user.initial, roleInConv: 'host', isOnline: true, avatarUrl: null },
+                    [hostId]: { id: hostId, name: user.name, initial: user.initial, roleInConv: 'partner', isOnline: true, avatarUrl: null },
                 },
                 lastMessage: null,
                 unreadCount: 2,
@@ -188,7 +188,7 @@ const PH_MESSAGING = (function () {
                 booking: BOOKING_PH483921,
                 participants: {
                     [GUEST_VIKRAM.id]: { ...GUEST_VIKRAM, roleInConv: 'guest' },
-                    [hostId]: { id: hostId, name: user.name, initial: user.initial, roleInConv: 'host', isOnline: true, avatarUrl: null },
+                    [hostId]: { id: hostId, name: user.name, initial: user.initial, roleInConv: 'partner', isOnline: true, avatarUrl: null },
                 },
                 lastMessage: null,
                 unreadCount: 0,
@@ -203,7 +203,7 @@ const PH_MESSAGING = (function () {
                 booking: BOOKING_INQUIRY_ANANYA,
                 participants: {
                     [GUEST_ANANYA.id]: { ...GUEST_ANANYA, roleInConv: 'guest' },
-                    [hostId]: { id: hostId, name: user.name, initial: user.initial, roleInConv: 'host', isOnline: true, avatarUrl: null },
+                    [hostId]: { id: hostId, name: user.name, initial: user.initial, roleInConv: 'partner', isOnline: true, avatarUrl: null },
                 },
                 lastMessage: null,
                 unreadCount: 1,
@@ -234,7 +234,7 @@ const PH_MESSAGING = (function () {
             ],
             [conv2Id]: [
                 { id: uuid(), conversationId: conv2Id, senderId: GUEST_VIKRAM.id, type: 'text', body: 'Just wanted to say — the villa was absolutely stunning! The sunset view from the infinity pool was unreal.', status: 'read', moderationStatus: 'clean', createdAt: vikramTs1, readBy: [hostId] },
-                { id: uuid(), conversationId: conv2Id, senderId: hostId, type: 'text', body: 'Thank you so much, Vikram! It was wonderful hosting you. Hope to see you again soon!', status: 'read', moderationStatus: 'clean', createdAt: vikramTs2, readBy: [GUEST_VIKRAM.id] },
+                { id: uuid(), conversationId: conv2Id, senderId: hostId, type: 'text', body: 'Thank you so much, Vikram! It was wonderful having you as our guest. Hope to see you again soon!', status: 'read', moderationStatus: 'clean', createdAt: vikramTs2, readBy: [GUEST_VIKRAM.id] },
                 { id: uuid(), conversationId: conv2Id, senderId: GUEST_VIKRAM.id, type: 'text', body: 'Definitely! Already planning our next visit. 5 stars — thank you for the wonderful stay!', status: 'read', moderationStatus: 'clean', createdAt: vikramTs3, readBy: [hostId] },
             ],
             [conv3Id]: [
@@ -417,13 +417,35 @@ const PH_MESSAGING = (function () {
         }
         save(KEYS.conversations, conversations);
 
-        // Simulate delivery after short delay (real: WebSocket event from server)
-        setTimeout(() => {
-            _updateMessageStatus(conversationId, message.id, 'delivered');
-            if (typeof window._ph_onMessageStatusChange === 'function') {
-                window._ph_onMessageStatusChange(message.id, 'delivered');
-            }
-        }, 800);
+        // WhatsApp tick logic:
+        // 1. Initially saved as 'sent' (Single tick)
+        // 2. Check if the recipient / partner is available online in this conversation:
+        const otherParticipant = conv && conv.participants
+            ? Object.values(conv.participants).find(p => p.id !== currentUser.id)
+            : null;
+        const isRecipientOnline = otherParticipant ? !!otherParticipant.isOnline : false;
+
+        if (isRecipientOnline) {
+            // Partner is available online:
+            // -> Transitions to 'delivered' (Double grey tick) after network latency (~700ms)
+            setTimeout(() => {
+                _updateMessageStatus(conversationId, message.id, 'delivered');
+                if (typeof window._ph_onMessageStatusChange === 'function') {
+                    window._ph_onMessageStatusChange(message.id, 'delivered');
+                }
+            }, 700);
+
+            // -> Transitions to 'read' (Orange double tick in brand theme #F57C28) when partner sees message (~2200ms)
+            setTimeout(() => {
+                _updateMessageStatus(conversationId, message.id, 'read');
+                if (typeof window._ph_onMessageStatusChange === 'function') {
+                    window._ph_onMessageStatusChange(message.id, 'read');
+                }
+            }, 2200);
+        } else {
+            // Partner is NOT available online:
+            // -> Remains 'sent' (Single tick) until the partner comes online
+        }
 
         return {
             success: true,
@@ -440,6 +462,48 @@ const PH_MESSAGING = (function () {
             msg.status = status;
             save(KEYS.messages, allMessages);
         }
+
+        // Keep lastMessage in conversation synchronized so conversation list preview updates
+        const conversations = load(KEYS.conversations) || {};
+        if (conversations[conversationId] && conversations[conversationId].lastMessage && conversations[conversationId].lastMessage.id === messageId) {
+            conversations[conversationId].lastMessage.status = status;
+            save(KEYS.conversations, conversations);
+        }
+    }
+
+    /**
+     * Toggles/sets online status of a participant and delivers pending messages if came online
+     */
+    function setParticipantOnline(conversationId, isOnline) {
+        const conversations = load(KEYS.conversations) || {};
+        const conv = conversations[conversationId];
+        const currentUser = getCurrentUser();
+        if (conv && conv.participants) {
+            const other = Object.values(conv.participants).find(p => p.id !== currentUser.id);
+            if (other) {
+                other.isOnline = !!isOnline;
+                if (!isOnline) {
+                    other.lastSeen = now();
+                }
+                save(KEYS.conversations, conversations);
+
+                if (isOnline) {
+                    // Deliver any pending sent messages
+                    const allMessages = load(KEYS.messages) || {};
+                    const msgs = allMessages[conversationId] || [];
+                    msgs.forEach(m => {
+                        if (m.senderId === currentUser.id && m.status === 'sent') {
+                            _updateMessageStatus(conversationId, m.id, 'delivered');
+                            if (typeof window._ph_onMessageStatusChange === 'function') {
+                                window._ph_onMessageStatusChange(m.id, 'delivered');
+                            }
+                        }
+                    });
+                }
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -620,8 +684,79 @@ const PH_MESSAGING = (function () {
     }
 
     // ── Initialize ──────────────────────────────────────────
+    function ensureConversation(listingId, hostId, hostName, hostAvatar) {
+        const conversations = load(KEYS.conversations) || {};
+        const currentUser = getCurrentUser();
+        
+        // Check if a conversation already exists
+        let existingConvId = null;
+        for (const [id, conv] of Object.entries(conversations)) {
+            if (conv.listing?.id === listingId && 
+                conv.participants && 
+                conv.participants[hostId] && 
+                conv.participants[currentUser.id]) {
+                existingConvId = id;
+                break;
+            }
+        }
+        
+        if (existingConvId) {
+            conversations[existingConvId].status = 'active';
+            conversations[existingConvId].updatedAt = now();
+            save(KEYS.conversations, conversations);
+            return existingConvId;
+        }
+        
+        // Create new conversation
+        const convId = 'conv-' + uuid();
+        conversations[convId] = {
+            id: convId,
+            status: 'active',
+            unreadCount: 0,
+            listing: {
+                id: listingId,
+                title: 'Property ' + listingId,
+                thumbnailUrl: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=150&q=80',
+            },
+            participants: {
+                [currentUser.id]: currentUser,
+                [hostId]: {
+                    id: hostId,
+                    name: hostName,
+                    role: 'partner',
+                    initial: hostName ? hostName.charAt(0).toUpperCase() : 'P',
+                    avatarUrl: hostAvatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(hostName)}&background=F57C28&color=fff`,
+                    isOnline: true,
+                    lastSeen: now()
+                }
+            },
+            updatedAt: now()
+        };
+        
+        const allMessages = load(KEYS.messages) || {};
+        allMessages[convId] = [];
+        
+        save(KEYS.conversations, conversations);
+        save(KEYS.messages, allMessages);
+        
+        return convId;
+    }
+
     function init() {
         seedInitialData();
+        
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('newChat') === 'true') {
+            const hostId = params.get('hostId') || params.get('partnerId');
+            const hostName = params.get('hostName') || params.get('partnerName') || 'Partner';
+            const hostAvatar = params.get('hostAvatar') || params.get('partnerAvatar') || '';
+            const listingId = params.get('listingId') || 'unknown';
+            
+            ensureConversation(listingId, hostId, hostName, hostAvatar);
+            
+            // Clean up URL
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
     }
 
     // ── Public API ──────────────────────────────────────────
@@ -644,6 +779,7 @@ const PH_MESSAGING = (function () {
         formatMessageDate,
         formatBookingDate,
         formatCurrency,
+        setParticipantOnline,
     };
 
 })();

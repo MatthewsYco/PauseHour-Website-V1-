@@ -54,7 +54,7 @@
     </script>
 
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/global.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../assets/css/global.css">
 <style>
     .fav-card {
         position: relative;
@@ -93,17 +93,17 @@
 <header class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-white border-b border-gray-200 shadow-sm">
     <div class="max-w-[1440px] mx-auto px-6 md:px-10 py-3.5 flex flex-col gap-3.5">
         <div class="flex items-center justify-between">
-            <a href="/" class="shrink-0 flex items-center transition-opacity hover:opacity-80">
-                <img src="assets/images/pausehour_logo.png" alt="PauseHour Logo" class="h-7 md:h-8 w-auto object-contain">
+            <a href="../../" class="shrink-0 flex items-center transition-opacity hover:opacity-80">
+                <img src="../../assets/images/pausehour_logo.png" alt="PauseHour Logo" class="h-7 md:h-8 w-auto object-contain">
             </a>
 
             <nav class="hidden md:flex items-center gap-10">
-                <a class="text-gray-900 font-bold text-sm border-b-2 border-[#F57C28] pb-0.5 tracking-tight" href="pages/explore.html">Spaces</a>
-                <a class="text-gray-600 hover:text-gray-900 font-semibold text-sm transition-colors tracking-tight" href="pages/partner.html">Partner</a>
+                <a class="text-gray-900 font-bold text-sm border-b-2 border-[#F57C28] pb-0.5 tracking-tight" href="explore.html">Spaces</a>
+                <a class="text-gray-600 hover:text-gray-900 font-semibold text-sm transition-colors tracking-tight" href="../partner/onboarding.html">Partner</a>
             </nav>
 
             <div id="nav-auth-container" class="flex items-center gap-5 relative shrink-0">
-                <a href="pages/favourites.html" class="text-gray-600 hover:text-gray-900 transition-all p-1 hover:scale-110 shrink-0" title="Wishlist">
+                <a href="favourites.html" class="text-gray-600 hover:text-gray-900 transition-all p-1 hover:scale-110 shrink-0" title="Wishlist">
                     <span class="material-symbols-outlined text-2xl">favorite</span>
                 </a>
                 <div class="relative shrink-0" id="ph-bell-wrapper">
@@ -148,7 +148,7 @@
                 <p class="text-sm text-gray-500 leading-relaxed mb-8">
                     Start exploring and save spaces you love. They'll appear right here.
                 </p>
-                <a href="pages/explore.html" class="px-8 py-3.5 rounded-full bg-[#F57C28] hover:bg-[#e06918] text-white text-sm font-bold inline-flex items-center gap-2 shadow-md transition-all active:scale-95">
+                <a href="explore.html" class="px-8 py-3.5 rounded-full bg-[#F57C28] hover:bg-[#e06918] text-white text-sm font-bold inline-flex items-center gap-2 shadow-md transition-all active:scale-95">
                     Browse Spaces <span class="material-symbols-outlined text-base">arrow_forward</span>
                 </a>
             </div>
@@ -175,7 +175,7 @@ function renderFavouritesPage() {
     countLabel.textContent = `${favs.length} saved space${favs.length > 1 ? 's' : ''}`;
 
     grid.innerHTML = favs.map((f, i) => `
-        <div class="fav-card slide-in-up" style="animation-delay: ${i * 0.08}s" onclick="location.href='pages/property.html'">
+        <div class="fav-card slide-in-up cursor-pointer" style="animation-delay: ${i * 0.08}s" onclick="window.open(f.id ? 'property.html?id=' + encodeURIComponent(f.id) : 'property.html', '_blank')">
             <div class="aspect-[4/3] overflow-hidden relative">
                 <img src="${f.image}" alt="${f.name}" class="fav-card-img w-full h-full object-cover">
                 <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
@@ -211,10 +211,10 @@ document.addEventListener('DOMContentLoaded', () => {
 </script>
 
 <!-- Shared Scripts -->
-<script src="assets/js/shared/notifications.js"></script>
-<script src="assets/js/shared/favourites.js"></script>
-<script src="assets/js/shared/auth.js"></script>
+<script src="../../assets/js/shared/notifications.js"></script>
+<script src="../../assets/js/shared/favourites.js"></script>
+<script src="../../assets/js/shared/auth.js?v=30.0"></script>
     <global-footer></global-footer>
-    <script src="assets/js/shared/footer.js"></script>
+    <script src="../../assets/js/shared/footer.js"></script>
 </body>
 </html>

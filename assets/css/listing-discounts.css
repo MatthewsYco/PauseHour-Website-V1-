@@ -703,7 +703,8 @@
 }
 .disc-cal-total-label { font-size: 14px; font-weight: 600; color: #111827; }
 .disc-cal-total-val { font-size: 20px; font-weight: 700; color: #111827; }
-.disc-cal-host-row {
+.disc-cal-host-row,
+.disc-cal-partner-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -711,7 +712,8 @@
     font-size: 11px;
     color: #9ca3af;
 }
-.disc-cal-host-val { font-weight: 600; }
+.disc-cal-host-val,
+.disc-cal-partner-val { font-weight: 600; }
 .disc-cal-no-discount {
     display: inline-flex;
     align-items: center;

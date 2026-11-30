@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Super Admin Portal | PauseHour</title>
+    <meta name="description" content="PauseHour Central Platform Administration and Super Administrator Console.">
+
+    <!-- Tailwind CSS with PauseHour Theme -->
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "brand-orange": "#F57C28",
+                        "brand-orange-hover": "#e06b1b",
+                        "brand-orange-light": "#fef4ec",
+                        "primary": "#0f3b40",
+                        "primary-hover": "#0a2b2f",
+                        "sand": "#f8f6f2",
+                        "dark": "#121617",
+                        "surface": "#ffffff",
+                        "outline-light": "#e8e5df"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "2xl": "1.25rem",
+                        "3xl": "1.75rem",
+                        "full": "9999px"
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"]
+                    },
+                    boxShadow: {
+                        "apple": "0 10px 30px -10px rgba(0, 0, 0, 0.08)",
+                        "card": "0 2px 12px rgba(0, 0, 0, 0.03)"
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    
+    <!-- Clean Google Fonts matching Partner and Guest pages -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/global.css">
+    <link rel="stylesheet" href="./admin.css">
+</head>
+<body class="bg-[#f8f9fa] text-gray-800 min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- ══════════════════════════════════════════════════════════════
+         TOP BAR: PAUSEHOUR BRAND HEADER
+    ══════════════════════════════════════════════════════════════ -->
+    <header class="ph-admin-header">
+        <div class="w-full max-w-[1440px] mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3">
+                <a href="./index.html" class="shrink-0 transition-opacity hover:opacity-85">
+                    <img src="/assets/images/pausehour_logo.png" alt="PauseHour" class="h-7 md:h-8 w-auto object-contain">
+                </a>
+                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FEF3EB] text-[#F57C28] border border-orange-200/60 uppercase tracking-wider">
+                    Admin
+                </span>
+            </div>
+
+            <!-- Center Navigation (Spaces | Partner | Admin) -->
+            <nav class="hidden md:flex items-center gap-9">
+                <a class="text-gray-500 hover:text-gray-900 font-bold text-sm transition-colors" href="/pages/guest/explore.html">Spaces</a>
+                <a class="text-gray-500 hover:text-gray-900 font-bold text-sm transition-colors" href="/pages/partner/dashboard.html">Partner</a>
+                <a class="text-gray-900 font-bold text-sm border-b-2 border-[#F57C28] pb-0.5 transition-colors" href="./index.html">Admin</a>
+            </nav>
+
+            <!-- Right: Admin Identity & Sign Out -->
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-gray-50 border border-gray-200 text-xs">
+                    <div class="w-7 h-7 rounded-full bg-[#F57C28] text-white font-bold flex items-center justify-center text-xs" id="admin-display-initial">
+                        F
+                    </div>
+                    <div class="text-left hidden sm:block">
+                        <span class="font-bold text-gray-900 block leading-tight text-[11.5px]" id="admin-display-email">founder@pausehour.in</span>
+                        <span class="text-[9.5px] font-bold text-[#F57C28] uppercase tracking-wider block">Super Admin</span>
+                    </div>
+                </div>
+
+                <button type="button" onclick="PH_ADMIN.logout()"
+                        class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-gray-600 hover:text-gray-900 bg-white hover:bg-gray-50 transition-colors cursor-pointer border border-gray-200">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         SUB-NAVIGATION: EXACT DASHBOARD HORIZONTAL TABS
+    ══════════════════════════════════════════════════════════════ -->
+    <nav class="ph-admin-subnav" aria-label="Admin Sub-Navigation">
+        <div class="w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 flex items-center justify-start sm:justify-center h-full gap-1.5 sm:gap-2.5 overflow-x-auto no-scrollbar">
+            
+            <!-- Overview -->
+            <button type="button" onclick="PH_ADMIN.switchTab('overview')" data-tab="overview" class="nav-tab active" title="Overview">
+                <div class="nav-tab-pill">
+                    <span class="nav-tab-icon-wrap">
+                        <span class="material-symbols-outlined nav-tab-icon">home</span>
+                    </span>
+                    <span class="nav-tab-label">Overview</span>
+                </div>
+                <span class="nav-tab-indicator"></span>
+            </button>
+
+            <!-- Users -->
+            <button type="button" onclick="PH_ADMIN.switchTab('users')" data-tab="users" class="nav-tab" title="Users">
+                <div class="nav-tab-pill">
+                    <span class="nav-tab-icon-wrap">
+                        <span class="material-symbols-outlined nav-tab-icon">group</span>
+                    </span>
+                    <span class="nav-tab-label">Users</span>
+                </div>
+                <span class="nav-tab-indicator"></span>
+            </button>
+
+            <!-- Listings -->
+            <button type="button" onclick="PH_ADMIN.switchTab('listings')" data-tab="listings" class="nav-tab" title="Listings">
+                <div class="nav-tab-pill">
+                    <span class="nav-tab-icon-wrap">
+                        <span class="material-symbols-outlined nav-tab-icon">domain</span>
+                    </span>
+                    <span class="nav-tab-label">Listings</span>
+                </div>
+                <span class="nav-tab-indicator"></span>
+            </button>
+
+            <!-- Bookings -->
+            <button type="button" onclick="PH_ADMIN.switchTab('bookings')" data-tab="bookings" class="nav-tab" title="Bookings">
+                <div class="nav-tab-pill">
+                    <span class="nav-tab-icon-wrap">
+                        <span class="material-symbols-outlined nav-tab-icon">book_online</span>
+                    </span>
+                    <span class="nav-tab-label">Bookings</span>
+                </div>
+                <span class="nav-tab-indicator"></span>
+            </button>
+
+            <!-- Finance / Transactions -->
+            <button type="button" onclick="PH_ADMIN.switchTab('transactions')" data-tab="transactions" class="nav-tab" title="Finance">
+                <div class="nav-tab-pill">
+                    <span class="nav-tab-icon-wrap">
+                        <span class="material-symbols-outlined nav-tab-icon">receipt_long</span>
+                    </span>
+                    <span class="nav-tab-label">Finance</span>
+                </div>
+                <span class="nav-tab-indicator"></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         MAIN CONTENT AREA
+    ══════════════════════════════════════════════════════════════ -->
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 md:px-10 py-8">
+
+        <!-- ──────────────── TAB 1: OVERVIEW ──────────────── -->
+        <section id="tab-overview" class="tab-section space-y-8">
+            <!-- Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Overview</h2>
+                    <p class="text-xs text-gray-500 mt-1">Real-time platform performance, gross volume, listings, and customer bookings</p>
+                </div>
+                <div>
+                    <button type="button" onclick="PH_ADMIN.switchTab('overview')"
+                            class="px-4 py-2 rounded-full text-xs font-semibold bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 cursor-pointer shadow-xs transition-colors">
+                        Refresh Overview
+                    </button>
+                </div>
+            </div>
+
+            <!-- KPI Cards Grid (Exact Partner Dashboard Layout) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+                <!-- Card 1: Gross Revenue -->
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-2">Total Gross Volume</span>
+                        <div class="text-2xl lg:text-3xl font-extrabold text-gray-900 tracking-tight" id="kpi-revenue">₹0</div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-3">Gross bookings processed</p>
+                </div>
+
+                <!-- Card 2: Platform Commission -->
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold text-[#F57C28] uppercase tracking-wider block mb-2">Net Platform Fee</span>
+                        <div class="text-2xl lg:text-3xl font-extrabold text-[#F57C28] tracking-tight" id="kpi-commission">₹0</div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-3">PauseHour retained revenue</p>
+                </div>
+
+                <!-- Card 3: Active Listings -->
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-2">Active Spaces</span>
+                        <div class="text-2xl lg:text-3xl font-extrabold text-gray-900 tracking-tight" id="kpi-listings">0 Active</div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-3" id="kpi-listings-sub">0 pending review</p>
+                </div>
+
+                <!-- Card 4: Total Bookings -->
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-2">Total Reservations</span>
+                        <div class="text-2xl lg:text-3xl font-extrabold text-gray-900 tracking-tight" id="kpi-bookings">0 Total</div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-3" id="kpi-bookings-sub">0 confirmed</p>
+                </div>
+
+                <!-- Card 5: Platform Users -->
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex flex-col justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-2">Unified Accounts</span>
+                        <div class="text-2xl lg:text-3xl font-extrabold text-gray-900 tracking-tight" id="kpi-users">0 Registered</div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-3" id="kpi-users-sub">0 guests • 0 partners</p>
+                </div>
+            </div>
+
+            <!-- Recent Feeds (Two Column Split) -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Recent Bookings Feed -->
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <h3 class="text-base font-bold text-gray-900">Recent Guest Reservations</h3>
+                        <button type="button" onclick="PH_ADMIN.switchTab('bookings')"
+                                class="text-xs font-bold text-[#F57C28] hover:underline cursor-pointer">
+                            View all bookings
+                        </button>
+                    </div>
+                    <div id="overview-recent-bookings" class="space-y-3">
+                        <div class="text-center py-8 text-xs text-gray-400">Loading recent reservations...</div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions Feed -->
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] p-6">
+                    <div class="flex items-center justify-between mb-5">
+                        <h3 class="text-base font-bold text-gray-900">Financial Ledger Activity</h3>
+                        <button type="button" onclick="PH_ADMIN.switchTab('transactions')"
+                                class="text-xs font-bold text-[#F57C28] hover:underline cursor-pointer">
+                            View ledger
+                        </button>
+                    </div>
+                    <div id="overview-recent-transactions" class="space-y-3">
+                        <div class="text-center py-8 text-xs text-gray-400">Loading ledger activity...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ──────────────── TAB 2: USERS (GUESTS & PARTNERS) ──────────────── -->
+        <section id="tab-users" class="tab-section hidden space-y-6">
+            <!-- Header & Filter Controls -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Users Directory</h2>
+                        <span id="users-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-700">0 Users</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Unified directory of guests, space partners, and internal operators</p>
+                </div>
+
+                <!-- Search Input -->
+                <div class="w-full md:w-80">
+                    <input type="text" placeholder="Search by name, email, or phone..."
+                           oninput="PH_ADMIN.onUserSearch(this.value)"
+                           class="w-full px-4 py-2.5 text-xs bg-white border border-gray-200 rounded-full focus:outline-none focus:border-[#F57C28] focus:ring-1 focus:ring-[#F57C28] transition-all">
+                </div>
+            </div>
+
+            <!-- Role Filter Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button type="button" data-role="all" onclick="PH_ADMIN.setUserRoleFilter('all')"
+                        class="user-role-btn px-4 py-1.5 text-xs font-semibold rounded-full bg-[#F57C28] text-white shadow-xs cursor-pointer">
+                    All Roles
+                </button>
+                <button type="button" data-role="guest" onclick="PH_ADMIN.setUserRoleFilter('guest')"
+                        class="user-role-btn px-4 py-1.5 text-xs font-semibold rounded-full bg-white text-gray-600 hover:bg-gray-100 border border-gray-200 cursor-pointer">
+                    Guests Only
+                </button>
+                <button type="button" data-role="partner" onclick="PH_ADMIN.setUserRoleFilter('partner')"
+                        class="user-role-btn px-4 py-1.5 text-xs font-semibold rounded-full bg-white text-gray-600 hover:bg-gray-100 border border-gray-200 cursor-pointer">
+                    Partners Only
+                </button>
+                <button type="button" data-role="super_admin" onclick="PH_ADMIN.setUserRoleFilter('super_admin')"
+                        class="user-role-btn px-4 py-1.5 text-xs font-semibold rounded-full bg-white text-gray-600 hover:bg-gray-100 border border-gray-200 cursor-pointer">
+                    Super Admins
+                </button>
+            </div>
+
+            <!-- Users Table Card -->
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50/70 border-b border-gray-100 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                                <th class="px-5 py-3.5">User</th>
+                                <th class="px-5 py-3.5">Contact</th>
+                                <th class="px-5 py-3.5">Role</th>
+                                <th class="px-5 py-3.5">Joined</th>
+                                <th class="px-5 py-3.5">Stays / Listings</th>
+                                <th class="px-5 py-3.5">Financial Volume</th>
+                                <th class="px-5 py-3.5">Status</th>
+                                <th class="px-5 py-3.5 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table-body" class="divide-y divide-gray-50 text-xs">
+                            <tr><td colspan="8" class="text-center py-12 text-xs text-gray-400">Loading platform users...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ──────────────── TAB 3: PROPERTY LISTINGS ──────────────── -->
+        <section id="tab-listings" class="tab-section hidden space-y-6">
+            <!-- Header & Filter Controls -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Property Listings</h2>
+                        <span id="listings-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-700">0 Listings</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Review, approve, and manage all spaces published across India</p>
+                </div>
+
+                <!-- Search Input -->
+                <div class="w-full md:w-80">
+                    <input type="text" placeholder="Search spaces by name, city, ID..."
+                           oninput="PH_ADMIN.onListingSearch(this.value)"
+                           class="w-full px-4 py-2.5 text-xs bg-white border border-gray-200 rounded-full focus:outline-none focus:border-[#F57C28] focus:ring-1 focus:ring-[#F57C28] transition-all">
+                </div>
+            </div>
+
+            <!-- Status Filter Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button type="button" data-status="all" onclick="PH_ADMIN.setListingStatusFilter('all')"
+                        class="listing-status-btn px-4 py-1.5 text-xs font-semibold rounded-full bg-[#F57C28] text-white shadow-xs cursor-pointer">
+                    All Listings
+                </button>
+                <button type="button" data-status="Active" onclick="PH_ADMIN.setListingStatusFilter('Active')"
+                        class="listing-status-btn px-4 py-1.5 text-xs font-semibold rounded-full bg-white text-gray-600 hover:bg-gray-100 border border-gray-200 cursor-pointer">
+                    Active / Published
+                </button>
+                <button type="button" data-status="Pending" onclick="PH_ADMIN.setListingStatusFilter('Pending')"
+                        class="listing-status-btn px-4 py-1.5 text-xs font-semibold rounded-full bg-white text-gray-600 hover:bg-gray-100 border border-gray-200 cursor-pointer">
+                    Pending Approval
+                </button>
+                <button type="button" data-status="Draft" onclick="PH_ADMIN.setListingStatusFilter('Draft')"
+                        class="listing-status-btn px-4 py-1.5 text-xs font-semibold rounded-full bg-white text-gray-600 hover:bg-gray-100 border border-gray-200 cursor-pointer">
+                    Draft / Unpublished
+                </button>
+            </div>
+
+            <!-- Listings Table Card -->
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50/70 border-b border-gray-100 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                                <th class="px-5 py-3.5">Listing ID</th>
+                                <th class="px-5 py-3.5">Space &amp; Title</th>
+                                <th class="px-5 py-3.5">Space Partner</th>
+                                <th class="px-5 py-3.5">City</th>
+                                <th class="px-5 py-3.5">Daily Rate</th>
+                                <th class="px-5 py-3.5">Rating</th>
+                                <th class="px-5 py-3.5">Status</th>
+                                <th class="px-5 py-3.5 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listings-table-body" class="divide-y divide-gray-50 text-xs">
+                            <tr><td colspan="8" class="text-center py-12 text-xs text-gray-400">Loading property listings...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ──────────────── TAB 4: BOOKINGS LEDGER ──────────────── -->
+        <section id="tab-bookings" class="tab-section hidden space-y-6">
+            <!-- Header & Filter Controls -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-3">
+                        <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Bookings Ledger</h2>
+                        <span id="bookings-count-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-gray-100 text-gray-700">0 Bookings</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-1">Master reservation record linking guests, space partners, and stays</p>
+                </div>
+
+                <!-- Search Input -->
+                <div class="w-full md:w-80">
+                    <input type="text" placeholder="Search by booking ID, guest, property..."
+                           oninput="PH_ADMIN.onBookingSearch(this.value)"
+                           class="w-full px-4 py-2.5 text-xs bg-white border border-gray-200 rounded-full focus:outline-none focus:border-[#F57C28] focus:ring-1 focus:ring-[#F57C28] transition-all">
+                </div>
+            </div>
+
+            <!-- Status Filter Pills -->
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+                <button type="button" data-status="all" onclick="PH_ADMIN.setBookingStatusFilter('all')"
+                        class="booking-status-btn px-4 py-1.5 text-xs font-semibold rounded-full bg-[#F57C28] text-white shadow-xs cursor-pointer">
+                    All Reservations
+                </button>
+                <button type="button" data-status="confirmed" onclick="PH_ADMIN.setBookingStatusFilter('confirmed')"
+                        class="booking-status-btn px-4 py-1.5 text-xs font-semibold rounded-full bg-white text-gray-600 hover:bg-gray-100 border border-gray-200 cursor-pointer">
+                    Confirmed
+                </button>
+                <button type="button" data-status="completed" onclick="PH_ADMIN.setBookingStatusFilter('completed')"
+                        class="booking-status-btn px-4 py-1.5 text-xs font-semibold rounded-full bg-white text-gray-600 hover:bg-gray-100 border border-gray-200 cursor-pointer">
+                    Completed
+                </button>
+                <button type="button" data-status="cancelled" onclick="PH_ADMIN.setBookingStatusFilter('cancelled')"
+                        class="booking-status-btn px-4 py-1.5 text-xs font-semibold rounded-full bg-white text-gray-600 hover:bg-gray-100 border border-gray-200 cursor-pointer">
+                    Cancelled
+                </button>
+            </div>
+
+            <!-- Bookings Table Card -->
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50/70 border-b border-gray-100 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                                <th class="px-5 py-3.5">Booking ID</th>
+                                <th class="px-5 py-3.5">Property Space</th>
+                                <th class="px-5 py-3.5">Guest Traveler</th>
+                                <th class="px-5 py-3.5">Space Partner</th>
+                                <th class="px-5 py-3.5">Stay Dates</th>
+                                <th class="px-5 py-3.5">Total Amount</th>
+                                <th class="px-5 py-3.5">Status</th>
+                                <th class="px-5 py-3.5 text-right">Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookings-table-body" class="divide-y divide-gray-50 text-xs">
+                            <tr><td colspan="8" class="text-center py-12 text-xs text-gray-400">Loading reservation ledger...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ──────────────── TAB 5: FINANCIAL LEDGER ──────────────── -->
+        <section id="tab-transactions" class="tab-section hidden space-y-6">
+            <!-- Header & Export Action -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900 tracking-tight">Finance &amp; Ledger</h2>
+                    <p class="text-xs text-gray-500 mt-1">Platform gross collections, platform fee retention, and space partner disbursements</p>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="PH_ADMIN.exportTransactionsCSV()"
+                            class="px-4 py-2 rounded-full text-xs font-bold text-white bg-[#F57C28] hover:bg-[#e06b1b] shadow-xs cursor-pointer transition-colors">
+                        Export Ledger (CSV)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Financial Summary Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+                    <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wider block mb-1">Gross Collections</span>
+                    <div class="text-2xl font-extrabold text-gray-900" id="tx-stat-gross">₹0</div>
+                    <p class="text-xs text-gray-400 mt-2">Cumulative guest payments</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+                    <span class="text-[11px] font-bold text-[#F57C28] uppercase tracking-wider block mb-1">Platform Take-Rate (12%)</span>
+                    <div class="text-2xl font-extrabold text-[#F57C28]" id="tx-stat-fees">₹0</div>
+                    <p class="text-xs text-gray-400 mt-2">Platform service commission</p>
+                </div>
+                <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)]">
+                    <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider block mb-1">Net Partner Payouts</span>
+                    <div class="text-2xl font-extrabold text-emerald-700" id="tx-stat-net">₹0</div>
+                    <p class="text-xs text-gray-400 mt-2">Disbursed to property owners</p>
+                </div>
+            </div>
+
+            <!-- Ledger Table Card -->
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] overflow-hidden">
+                <div class="p-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <span class="text-xs font-bold text-gray-700">All Payment Transactions</span>
+                    <input type="text" placeholder="Search by booking or ID..."
+                           oninput="PH_ADMIN.onTransactionSearch(this.value)"
+                           class="w-full sm:w-64 px-3.5 py-1.5 text-xs bg-gray-50 border border-gray-200 rounded-full focus:outline-none focus:border-[#F57C28]">
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50/70 border-b border-gray-100 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                                <th class="px-5 py-3.5">Transaction ID</th>
+                                <th class="px-5 py-3.5">Booking Ref</th>
+                                <th class="px-5 py-3.5">Guest &amp; Stay</th>
+                                <th class="px-5 py-3.5">Gross Paid</th>
+                                <th class="px-5 py-3.5">Platform Fee</th>
+                                <th class="px-5 py-3.5">Net Partner</th>
+                                <th class="px-5 py-3.5">Date</th>
+                                <th class="px-5 py-3.5">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactions-table-body" class="divide-y divide-gray-50 text-xs">
+                            <tr><td colspan="8" class="text-center py-12 text-xs text-gray-400">Loading financial ledger...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ══════════════════════════════════════════════════════════════
+         RELATIONAL MODALS (Exact Clean PauseHour Aesthetics)
+    ══════════════════════════════════════════════════════════════ -->
+
+    <!-- 1. User Relational Modal -->
+    <div id="user-inspect-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-5">
+                <div>
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block" id="modal-user-id">#ID</span>
+                    <h3 class="text-lg font-bold text-gray-900" id="modal-user-name">User Details</h3>
+                </div>
+                <button type="button" onclick="document.getElementById('user-inspect-modal').classList.add('hidden')"
+                        class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center text-sm font-bold cursor-pointer transition-colors">
+                    &times;
+                </button>
+            </div>
+
+            <div class="space-y-4 text-xs">
+                <div class="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-gray-50 border border-gray-100">
+                    <div>
+                        <span class="text-gray-400 block text-[11px]">Email</span>
+                        <span class="font-bold text-gray-800 break-all" id="modal-user-email">-</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-400 block text-[11px]">Phone</span>
+                        <span class="font-bold text-gray-800" id="modal-user-phone">-</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-400 block text-[11px]">Role</span>
+                        <span class="font-bold text-[#F57C28]" id="modal-user-role">-</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-400 block text-[11px]">Account Status</span>
+                        <span class="font-bold text-gray-800" id="modal-user-status">-</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-gray-900 mb-2">Owned Properties</h4>
+                    <div id="modal-user-properties" class="space-y-2"></div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-gray-900 mb-2">Linked Bookings</h4>
+                    <div id="modal-user-bookings" class="space-y-2 max-h-48 overflow-y-auto"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Listing Inspect Modal -->
+    <div id="listing-inspect-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
+                <div>
+                    <span class="text-[10px] font-mono font-bold text-gray-400 block" id="modal-listing-id">ID</span>
+                    <h3 class="text-lg font-bold text-gray-900" id="modal-listing-title">Listing</h3>
+                </div>
+                <button type="button" onclick="document.getElementById('listing-inspect-modal').classList.add('hidden')"
+                        class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center text-sm font-bold cursor-pointer transition-colors">
+                    &times;
+                </button>
+            </div>
+
+            <div class="space-y-4 text-xs">
+                <img id="modal-listing-image" src="" alt="Property" class="w-full h-48 rounded-2xl object-cover border border-gray-100">
+
+                <div class="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-gray-50 border border-gray-100">
+                    <div>
+                        <span class="text-gray-400 block text-[11px]">Partner Owner</span>
+                        <span class="font-bold text-gray-800" id="modal-listing-partner">-</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-400 block text-[11px]">Location</span>
+                        <span class="font-bold text-gray-800" id="modal-listing-location">-</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-400 block text-[11px]">Nightly Price</span>
+                        <span class="font-bold text-gray-900" id="modal-listing-price">-</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-400 block text-[11px]">Publish Status</span>
+                        <span class="font-bold text-[#F57C28]" id="modal-listing-status">-</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-gray-900 mb-1.5">Tagline &amp; Overview</h4>
+                    <p class="text-gray-600 leading-relaxed" id="modal-listing-tagline">-</p>
+                </div>
+
+                <div>
+                    <h4 class="font-bold text-gray-900 mb-2">Amenities</h4>
+                    <div id="modal-listing-amenities" class="flex flex-wrap gap-1.5"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. Booking Inspect Modal -->
+    <div id="booking-inspect-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-gray-100 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
+                <div>
+                    <span class="text-[10px] font-mono font-bold text-gray-400 block" id="modal-booking-id">ID</span>
+                    <h3 class="text-lg font-bold text-gray-900" id="modal-booking-listing">Reservation Details</h3>
+                </div>
+                <button type="button" onclick="document.getElementById('booking-inspect-modal').classList.add('hidden')"
+                        class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center text-sm font-bold cursor-pointer transition-colors">
+                    &times;
+                </button>
+            </div>
+
+            <div class="space-y-4 text-xs">
+                <div class="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-gray-50 border border-gray-100">
+                    <div>
+                        <span class="text-gray-400 block text-[11px]">Order Reference</span>
+                        <span class="font-mono font-bold text-gray-800" id="modal-booking-order">-</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-400 block text-[11px]">Guest Traveler</span>
+                        <span class="font-bold text-gray-800" id="modal-booking-guest">-</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-400 block text-[11px]">Space Partner</span>
+                        <span class="font-bold text-gray-800" id="modal-booking-host">-</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-400 block text-[11px]">Payment Method</span>
+                        <span class="font-bold text-gray-800" id="modal-booking-method">-</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-400 block text-[11px]">Stay Dates</span>
+                        <span class="font-bold text-gray-800" id="modal-booking-dates">-</span>
+                    </div>
+                    <div>
+                        <span class="text-gray-400 block text-[11px]">Status</span>
+                        <span class="font-bold text-[#F57C28]" id="modal-booking-status">-</span>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-[#FEF3EB] border border-orange-100 flex items-center justify-between">
+                    <div>
+                        <span class="text-gray-500 block text-[11px]">Total Transaction Amount</span>
+                        <span class="text-lg font-extrabold text-gray-900" id="modal-booking-amount">₹0</span>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold badge-active">Payment Verified</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Controller Script -->
+    <script src="./admin.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            PH_ADMIN.init();
+        });
+    </script>
+</body>
+</html>

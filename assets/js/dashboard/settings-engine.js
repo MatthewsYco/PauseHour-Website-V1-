@@ -64,17 +64,7 @@ const PH_SETTINGS = (function() {
             console.error("Error loading profile from localStorage", e);
         }
 
-        // 2. Load Tax Information (Backend)
-        try {
-            const t = await apiFetch('/partner/tax-profile');
-            document.getElementById('set-tax-pan').value = t.panMasked || '';
-            document.getElementById('set-tax-pan-status').textContent = t.panStatus === 'VERIFIED' ? '✓ Verified' : (t.panStatus === 'PENDING' ? 'Pending verification' : '');
-            document.getElementById('set-tax-gst').value = t.gstin || '';
-        } catch (e) {
-            console.error("Error loading tax profile", e);
-        }
-
-        // 3. Load Active Sessions
+        // 2. Load Active Sessions
         loadActiveSessions();
     }
 
@@ -107,22 +97,6 @@ const PH_SETTINGS = (function() {
             if (initEl) initEl.textContent = fname.charAt(0).toUpperCase();
         }
         showToast('Success', 'Personal information updated successfully!', 'success');
-    }
-
-    async function saveTaxProfile() {
-        const body = {
-            pan: document.getElementById('set-tax-pan').value,
-            gstin: document.getElementById('set-tax-gst').value
-        };
-
-        try {
-            await apiFetch('/partner/tax-profile', 'POST', body);
-            showToast('Success', 'Tax information saved successfully!', 'success');
-            // Reload to get the masked PAN from backend
-            loadAllSettings();
-        } catch(e) {
-            showToast('Error', 'Unable to save tax information.', 'error');
-        }
     }
 
     // Modal Helpers
@@ -267,7 +241,6 @@ const PH_SETTINGS = (function() {
     return {
         loadAllSettings,
         saveProfile,
-        saveTaxProfile,
         openModal,
         closeModal,
         submitChangePassword,

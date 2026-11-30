@@ -3,7 +3,7 @@
 
 const PROPERTY_TYPES = [
     { name: 'House', icon: 'home' }, { name: 'Apartment', icon: 'apartment' }, { name: 'Villa', icon: 'villa' },
-    { name: 'Resort', icon: 'resort' }, { name: 'Hotel', icon: 'hotel' }, { name: 'Homestay', icon: 'gite' },
+    { name: 'Resort', icon: 'pool' }, { name: 'Hotel', icon: 'hotel' }, { name: 'Homestay', icon: 'gite' },
     { name: 'Guest House', icon: 'holiday_village' }, { name: 'Farm Stay', icon: 'agriculture' }, { name: 'Cabin', icon: 'cabin' },
     { name: 'Cottage', icon: 'cottage' }, { name: 'Beach House', icon: 'beach_access' }, { name: 'Bungalow', icon: 'deck' },
     { name: 'Penthouse', icon: 'location_city' }, { name: 'Studio', icon: 'meeting_room' }, { name: 'Loft', icon: 'stairs' },

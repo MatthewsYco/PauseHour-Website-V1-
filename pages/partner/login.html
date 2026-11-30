@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PauseHour Partner Login</title>
+    <script>
+        (function() {
+            var params = new URLSearchParams(window.location.search);
+            if (!params.has('redirect')) {
+                params.set('redirect', 'dashboard.html');
+            }
+            window.location.replace('../guest/login.html?' + params.toString());
+        })();
+    </script>
+</head>
+<body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; background: #f8f6f2;">
+    <div style="text-align: center; max-width: 360px; padding: 24px;">
+        <p style="font-size: 15px; color: #4b5563; margin-bottom: 16px;">Redirecting to PauseHour secure login...</p>
+        <a href="../guest/login.html?redirect=dashboard.html" style="display: inline-block; padding: 12px 24px; background: #F57C28; color: #fff; text-decoration: none; border-radius: 9999px; font-weight: bold; font-size: 14px;">Proceed to Partner Login</a>
+    </div>
+</body>
+</html>
+

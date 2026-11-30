@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Guest Help Center & Resolution Desk | PauseHour</title>
+<meta name="description" content="Get fast support for your PauseHour luxury stay, booking queries, check-in assistance, and raise support tickets.">
+
+<script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "brand-orange": "#F57C28",
+                    "brand-orange-hover": "#e06b1b",
+                    "brand-orange-light": "#fef4ec",
+                    "primary": "#0f3b40",
+                    "primary-hover": "#0a2b2f"
+                },
+                borderRadius: {
+                    "xl": "1rem",
+                    "2xl": "1.25rem",
+                    "3xl": "1.75rem",
+                    "full": "9999px"
+                },
+                fontFamily: {
+                    "sans": ["Inter", "system-ui", "-apple-system", "sans-serif"]
+                }
+            }
+        }
+    }
+</script>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/global.css">
+
+<style>
+    .help-faq-card {
+        background: #ffffff;
+        border: 1px solid rgba(0,0,0,0.08);
+        border-radius: 20px;
+        padding: 24px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .help-faq-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px -5px rgba(0,0,0,0.06);
+    }
+</style>
+</head>
+<body class="bg-[#f8f6f2] text-gray-900 font-sans antialiased min-h-screen flex flex-col">
+
+<!-- Top Navigation -->
+<header class="fixed top-0 left-0 w-full z-50 bg-white border-b border-gray-200 shadow-sm px-6 md:px-12 py-3.5">
+    <div class="max-w-[1440px] mx-auto flex justify-between items-center">
+        <div class="flex items-center gap-10">
+            <a href="../../" class="shrink-0">
+                <img src="../../assets/images/pausehour_logo.png" alt="PauseHour Logo" class="h-7 md:h-8 w-auto object-contain">
+            </a>
+            <nav class="hidden md:flex gap-8">
+                <a class="text-gray-600 hover:text-gray-900 font-semibold text-sm transition-colors" href="explore.html">Spaces</a>
+                <a class="text-gray-600 hover:text-gray-900 font-semibold text-sm transition-colors" href="bookings.html">My Bookings</a>
+                <a class="text-[#F57C28] font-bold text-sm border-b-2 border-[#F57C28] pb-1" href="help.html">Help Center</a>
+                <a class="text-gray-600 hover:text-gray-900 font-semibold text-sm transition-colors" href="../partner/dashboard.html">Partner Dashboard</a>
+            </nav>
+        </div>
+        <div id="nav-auth-container" class="flex items-center gap-4 relative">
+            <a href="login.html" class="text-xs font-semibold text-gray-700 hover:text-gray-900">Sign in</a>
+        </div>
+    </div>
+</header>
+
+<!-- Main Container -->
+<main class="flex-1 pt-28 pb-20 px-6 md:px-10">
+    <div class="max-w-[1120px] mx-auto w-full space-y-10">
+
+        <!-- Hero Header -->
+        <div class="bg-white rounded-3xl border border-gray-200 p-8 md:p-12 shadow-sm text-center relative overflow-hidden">
+            <div class="max-w-2xl mx-auto relative z-10">
+                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-orange-50 text-[#F57C28] border border-orange-200 mb-3">
+                    Guest Support & Care Desk
+                </span>
+                <h1 class="text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight mb-3">
+                    How can we help with your stay?
+                </h1>
+                <p class="text-sm text-gray-500 mb-8 max-w-lg mx-auto">
+                    Quick solutions for check-ins, reservation amendments, refunds, and 24/7 support from our hospitality care team.
+                </p>
+
+                <!-- Search and Action -->
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-md mx-auto">
+                    <button type="button" onclick="openGuestTicketModal()"
+                            class="w-full sm:w-auto px-6 py-3 rounded-full text-xs font-semibold bg-[#F57C28] text-white hover:bg-[#e06918] transition-all shadow-sm cursor-pointer text-center">
+                        Raise a Support Ticket
+                    </button>
+                    <a href="#guest-tickets-section"
+                       class="w-full sm:w-auto px-6 py-3 rounded-full text-xs font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors cursor-pointer text-center">
+                        View My Queries
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Direct Support & Contacts -->
+        <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+                <h3 class="text-sm font-bold text-gray-900">Direct Support</h3>
+                <p class="text-xs text-gray-500 mt-0.5">Reach out to our operations team for any reservation, stay, or check-in queries.</p>
+            </div>
+            <div class="flex items-center gap-6 text-xs shrink-0 self-stretch md:self-auto border-t md:border-t-0 pt-3 md:pt-0 border-gray-100">
+                <div>
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Phone</span>
+                    <a href="tel:+918688324518" class="font-bold text-[#F57C28] text-sm hover:underline">+91 86883 24518</a>
+                </div>
+                <div class="h-7 w-px bg-gray-200 hidden sm:block"></div>
+                <div>
+                    <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">Email</span>
+                    <a href="mailto:founder@pausehour.in" class="font-semibold text-gray-800 hover:text-[#F57C28]">founder@pausehour.in</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Raised Queries / Tickets Section -->
+        <div id="guest-tickets-section" class="bg-white rounded-2xl border border-gray-200 p-6 md:p-8 shadow-xs space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-gray-100">
+                <div>
+                    <h2 class="text-lg font-bold text-gray-900">My Support Tickets</h2>
+                    <p class="text-xs text-gray-500 mt-0.5">Track and view updates for inquiries you have submitted</p>
+                </div>
+                <button type="button" onclick="openGuestTicketModal()"
+                        class="px-5 py-2.5 rounded-full text-xs font-semibold bg-[#F57C28] text-white hover:bg-[#e06918] transition-all shadow-xs cursor-pointer self-start sm:self-auto">
+                    New Query
+                </button>
+            </div>
+
+            <!-- List Container -->
+            <div id="guest-tickets-container">
+                <!-- Rendered by JS -->
+            </div>
+        </div>
+
+        <!-- Help Topics / FAQs -->
+        <div class="space-y-4">
+            <div>
+                <h2 class="text-xl font-bold text-gray-900 tracking-tight">Frequently Asked Questions</h2>
+                <p class="text-xs text-gray-500 mt-0.5">Browse common solutions for guests and travelers</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+                <!-- Card 1 -->
+                <div class="help-faq-card">
+                    <div class="w-10 h-10 rounded-xl bg-orange-50 text-[#F57C28] flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined text-xl">key</span>
+                    </div>
+                    <h3 class="text-sm font-bold text-gray-900 mb-1.5">Check-in & Keycode Access</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed mb-4">
+                        Access codes and property entry instructions are sent 24 hours prior to arrival. Early check-in can be requested directly via messages.
+                    </p>
+                    <button type="button" onclick="openGuestTicketModal('checkin_access')" class="text-xs font-bold text-[#F57C28] hover:underline">
+                        Need check-in help →
+                    </button>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="help-faq-card" id="cancellation">
+                    <div class="w-10 h-10 rounded-xl bg-orange-50 text-[#F57C28] flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined text-xl">event_busy</span>
+                    </div>
+                    <h3 class="text-sm font-bold text-gray-900 mb-1.5">Cancellations & Refunds</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed mb-4">
+                        Cancel up to 48 hours before check-in for a full refund on eligible properties. Approved refunds are credited back in 3-5 business days.
+                    </p>
+                    <button type="button" onclick="openGuestTicketModal('cancellation_refund')" class="text-xs font-bold text-[#F57C28] hover:underline">
+                        Request refund help →
+                    </button>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="help-faq-card" id="safety">
+                    <div class="w-10 h-10 rounded-xl bg-orange-50 text-[#F57C28] flex items-center justify-center mb-4">
+                        <span class="material-symbols-outlined text-xl">verified</span>
+                    </div>
+                    <h3 class="text-sm font-bold text-gray-900 mb-1.5">Verified Luxury Standards</h3>
+                    <p class="text-xs text-gray-500 leading-relaxed mb-4">
+                        All PauseHour spaces undergo a 30-point cleanliness and safety inspection. Power backup and verified Wi-Fi are guaranteed.
+                    </p>
+                    <button type="button" onclick="openGuestTicketModal('space_amenities')" class="text-xs font-bold text-[#F57C28] hover:underline">
+                        Report amenity issue →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- Guest Ticket Modal -->
+<div id="guest-ticket-modal" class="fixed inset-0 bg-gray-900/40 backdrop-blur-xs hidden flex items-center justify-center z-[1000] p-4">
+    <div class="bg-white rounded-2xl w-full max-w-lg mx-auto shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-h-[90vh] animate-fade-in">
+        <!-- Header -->
+        <div class="p-5 border-b border-gray-100 flex items-center justify-between shrink-0 bg-gray-50/50">
+            <div>
+                <h3 class="text-base font-bold text-gray-900">Raise Guest Support Query</h3>
+                <p class="text-xs text-gray-500 mt-0.5">We will resolve your inquiry as quickly as possible.</p>
+            </div>
+            <button type="button" onclick="closeGuestTicketModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 flex items-center justify-center text-xs font-bold cursor-pointer transition-colors">
+                ✕
+            </button>
+        </div>
+
+        <!-- Form -->
+        <form onsubmit="handleGuestTicketSubmit(event)" class="p-6 overflow-y-auto space-y-4">
+            <!-- Hidden role fixed to guest -->
+            <input type="hidden" id="gt-role" value="guest">
+
+            <!-- Category (Scrollable, Clean, No Sub-Explanations) -->
+            <div>
+                <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
+                    Select Issue Category <span class="text-[#F57C28]">*</span>
+                </label>
+                <div class="max-h-40 overflow-y-auto border border-gray-200 rounded-xl p-1.5 space-y-1 bg-gray-50/40" id="gt-categories-container">
+                    <!-- Injected by JS -->
+                </div>
+            </div>
+
+            <!-- Subject -->
+            <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">
+                    Subject <span class="text-[#F57C28]">*</span>
+                </label>
+                <input id="gt-subject" type="text" required placeholder="Brief summary of your query..."
+                       class="w-full text-xs px-3.5 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:border-[#F57C28] bg-gray-50/40">
+            </div>
+
+            <!-- Booking Confirmation Ref & Priority -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">
+                        Booking ID or Space Name <span class="text-gray-400 text-[10px] font-normal">(Optional)</span>
+                    </label>
+                    <input id="gt-reference" type="text" placeholder="e.g. BK-2026-XXXX"
+                           class="w-full text-xs px-3.5 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:border-[#F57C28] bg-gray-50/40">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Priority</label>
+                    <select id="gt-priority" class="w-full text-xs px-3.5 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:border-[#F57C28] bg-white">
+                        <option value="standard">Standard Inquiry</option>
+                        <option value="high">High Priority</option>
+                        <option value="urgent">Urgent Stay Issue</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">
+                    Please describe in detail <span class="text-[#F57C28]">*</span>
+                </label>
+                <textarea id="gt-desc" rows="4" required placeholder="Provide details such as dates, space name, or any questions..."
+                          class="w-full text-xs p-3.5 border border-gray-200 rounded-xl focus:outline-none focus:border-[#F57C28] bg-gray-50/40 leading-relaxed"></textarea>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center justify-end gap-3 pt-3 border-t border-gray-100">
+                <button type="button" onclick="closeGuestTicketModal()"
+                        class="px-5 py-2.5 rounded-full text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors cursor-pointer">
+                    Cancel
+                </button>
+                <button type="submit"
+                        class="px-6 py-2.5 rounded-full text-xs font-semibold bg-[#F57C28] text-white hover:bg-[#e06918] transition-colors cursor-pointer shadow-sm">
+                    Submit Query
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<global-footer></global-footer>
+
+<script src="../../assets/js/shared/footer.js"></script>
+<script src="../../assets/js/shared/auth.js"></script>
+
+<script>
+    const GUEST_CATEGORIES = [
+        { id: 'booking_confirm', label: 'Booking Confirmation & Dates' },
+        { id: 'checkin_access', label: 'Check-in Instructions & Access' },
+        { id: 'payment_billing', label: 'Payment, Charges & Invoicing' },
+        { id: 'cancellation_refund', label: 'Cancellation & Refund Request' },
+        { id: 'space_amenities', label: 'Space Amenities & Cleanliness' },
+        { id: 'host_communication', label: 'Partner Communication Issue' },
+        { id: 'timing_request', label: 'Early Check-in / Late Checkout' },
+        { id: 'safety_support', label: 'Safety & Urgent Stay Support' },
+        { id: 'other_guest', label: 'Other Guest Inquiry' }
+    ];
+
+    const GUEST_STORAGE_KEY = 'pausehour_guest_tickets';
+    const UNIFIED_STORAGE_KEY = 'pausehour_all_tickets';
+
+    function getGuestTickets() {
+        try {
+            // First check unified tickets
+            const allRaw = localStorage.getItem(UNIFIED_STORAGE_KEY);
+            if (allRaw) {
+                const all = JSON.parse(allRaw);
+                const guestOnly = all.filter(t => t.userRole === 'guest' || String(t.id).startsWith('GST-'));
+                if (guestOnly.length > 0) return guestOnly;
+            }
+            const raw = localStorage.getItem(GUEST_STORAGE_KEY);
+            return raw ? JSON.parse(raw) : [];
+        } catch(e) {
+            return [];
+        }
+    }
+
+    function saveGuestTickets(tickets) {
+        try {
+            localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify(tickets));
+        } catch(e) {}
+    }
+
+    function renderGuestCategories(prefillId) {
+        const container = document.getElementById('gt-categories-container');
+        if (!container) return;
+        container.innerHTML = GUEST_CATEGORIES.map((cat, idx) => {
+            const isChecked = prefillId ? (cat.id === prefillId) : (idx === 0);
+            return `
+                <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-transparent hover:bg-white hover:border-gray-200 cursor-pointer transition-all has-checked:bg-white has-checked:border-[#F57C28] has-checked:shadow-xs group">
+                    <span class="text-xs font-semibold text-gray-800 group-hover:text-gray-900">${cat.label}</span>
+                    <input type="radio" name="guestCategory" value="${cat.id}" data-label="${cat.label}" ${isChecked ? 'checked' : ''} class="text-[#F57C28] focus:ring-[#F57C28]">
+                </label>
+            `;
+        }).join('');
+    }
+
+    function renderGuestTicketsList() {
+        const container = document.getElementById('guest-tickets-container');
+        if (!container) return;
+
+        const tickets = getGuestTickets();
+
+        if (tickets.length === 0) {
+            container.innerHTML = `
+                <div class="py-12 px-4 text-center bg-gray-50/60 rounded-xl border border-dashed border-gray-200">
+                    <div class="w-10 h-10 rounded-full bg-orange-50 text-[#F57C28] flex items-center justify-center mx-auto mb-2.5">
+                        <span class="material-symbols-outlined text-xl">confirmation_number</span>
+                    </div>
+                    <p class="text-sm font-bold text-gray-900">No support queries raised yet</p>
+                    <p class="text-xs text-gray-500 mt-1 max-w-sm mx-auto mb-4">
+                        If you have questions about your reservation, check-in, or amenities, raise a ticket and our team will get in touch.
+                    </p>
+                    <button type="button" onclick="openGuestTicketModal()" class="px-5 py-2 rounded-full text-xs font-semibold bg-[#F57C28] text-white hover:bg-[#e06918] transition-colors cursor-pointer">
+                        Raise a Query
+                    </button>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = `
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-gray-200 bg-gray-50/75 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
+                            <th class="p-3.5">Ticket ID</th>
+                            <th class="p-3.5">Category</th>
+                            <th class="p-3.5">Subject</th>
+                            <th class="p-3.5">Status</th>
+                            <th class="p-3.5">Date</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        ${tickets.map(t => `
+                            <tr class="hover:bg-gray-50/80 transition-colors">
+                                <td class="p-3.5 font-mono font-bold text-gray-900">${t.id}</td>
+                                <td class="p-3.5">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10.5px] font-semibold bg-gray-50 text-gray-700 border border-gray-200/80">
+                                        ${t.categoryLabel}
+                                    </span>
+                                </td>
+                                <td class="p-3.5">
+                                    <p class="font-bold text-gray-900">${t.subject}</p>
+                                    <p class="text-[11px] text-gray-500 truncate max-w-xs mt-0.5">${t.description}</p>
+                                </td>
+                                <td class="p-3.5">
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${t.status === 'resolved' || t.status === 'closed' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-orange-50 text-[#ea580c] border border-orange-200'}">
+                                        ${t.status === 'resolved' || t.status === 'closed' ? 'Resolved' : 'In Review'}
+                                    </span>
+                                </td>
+                                <td class="p-3.5 text-gray-500">${new Date(t.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+        `;
+    }
+
+    function openGuestTicketModal(prefillId) {
+        const modal = document.getElementById('guest-ticket-modal');
+        if (!modal) return;
+        renderGuestCategories(prefillId);
+        modal.classList.remove('hidden');
+    }
+
+    function closeGuestTicketModal() {
+        const modal = document.getElementById('guest-ticket-modal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    function handleGuestTicketSubmit(e) {
+        e.preventDefault();
+
+        const catRad = document.querySelector('input[name="guestCategory"]:checked');
+        const subject = document.getElementById('gt-subject').value.trim();
+        const ref = document.getElementById('gt-reference').value.trim();
+        const prio = document.getElementById('gt-priority').value;
+        const desc = document.getElementById('gt-desc').value.trim();
+
+        if (!catRad || !subject || !desc) {
+            alert('Please fill in all required fields.');
+            return;
+        }
+
+        const randomNum = Math.floor(1000 + Math.random() * 9000);
+        const ticketId = `GST-2026-${randomNum}`;
+
+        const newTicket = {
+            id: ticketId,
+            userRole: 'guest',
+            userRoleLabel: 'Guest / Traveler',
+            category: catRad.value,
+            categoryLabel: catRad.dataset.label || catRad.value,
+            subject,
+            reference: ref,
+            priority: prio,
+            description: desc,
+            status: 'open',
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+            assignedTo: 'PauseHour Guest Experience Desk',
+            messages: [
+                {
+                    sender: 'guest',
+                    senderName: 'Guest Customer',
+                    time: new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                    text: desc
+                }
+            ]
+        };
+
+        // Save to guest list
+        const tickets = getGuestTickets();
+        tickets.unshift(newTicket);
+        saveGuestTickets(tickets);
+
+        // Also sync to unified storage so desk sees it
+        try {
+            const rawAll = localStorage.getItem(UNIFIED_STORAGE_KEY) || localStorage.getItem('pausehour_partner_tickets');
+            let all = rawAll ? JSON.parse(rawAll) : [];
+            all.unshift(newTicket);
+            localStorage.setItem(UNIFIED_STORAGE_KEY, JSON.stringify(all));
+            localStorage.setItem('pausehour_partner_tickets', JSON.stringify(all));
+        } catch(e) {}
+
+        closeGuestTicketModal();
+        renderGuestTicketsList();
+
+        alert(`Thank you! Your inquiry #${ticketId} has been received.\n\nOur guest care desk has been notified and will assist you.`);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderGuestTicketsList();
+
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('action') === 'new-ticket') {
+            openGuestTicketModal();
+        }
+    });
+</script>
+
+</body>
+</html>

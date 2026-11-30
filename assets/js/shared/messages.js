@@ -6,7 +6,7 @@ window.PauseHourMessaging = {
     pollingInterval: null,
     currentConversationId: null,
 
-    async ensureConversation(listingId, partnerId = 1, partnerName = 'Host') {
+    async ensureConversation(listingId, partnerId = 1, partnerName = 'Partner') {
         const guestId = window.getCurrentUser ? (getCurrentUser()?.email || 'guest-local') : 'guest-local';
         const guestName = window.getCurrentUser ? (getCurrentUser()?.name || 'Guest') : 'Guest';
         

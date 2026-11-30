@@ -1,157 +1,282 @@
 // ============================================================
-// PauseHour — Messaging Moderation Engine
+// PauseHour — Strict Messaging Moderation & Disintermediation Engine
 // messaging-moderation.js
 //
-// PURPOSE: Detect contact information, payment diversion
-// attempts, and other policy violations in messages.
+// PURPOSE: Strictly block sharing of personal contact information:
+// - Mobile / phone numbers (in any format, spaced, dotted, spelled out)
+// - Email addresses (standard, spaced, or obfuscated at/dot)
+// - Social media handles and IDs:
+//   Instagram (insta, ig), Telegram (tg), LinkedIn, Facebook, WhatsApp, Twitter, Snapchat
+// - User handles (@handle) and external links
+// - Offline payment diversion & platform bypass attempts
 //
-// This is a client-side FIRST LINE OF DEFENSE.
-// The real backend runs identical (and stricter) patterns.
-// Never rely solely on this client-side moderation.
+// ALL personal contact sharing attempts are HARD-BLOCKED.
 // ============================================================
 
 const PH_MODERATION = (function () {
 
-    // ── Detection Patterns ─────────────────────────────────
-    // Designed to catch obfuscated attempts, not just obvious ones.
+    const DIGIT_MAP = {
+        zero: '0', one: '1', two: '2', three: '3', four: '4',
+        five: '5', six: '6', seven: '7', eight: '8', nine: '9'
+    };
 
+    function normalizeWordsToDigits(str) {
+        return str.replace(/\b(zero|one|two|three|four|five|six|seven|eight|nine)\b/gi, m => DIGIT_MAP[m.toLowerCase()] || m);
+    }
+
+    function normalizeEmailObfuscation(str) {
+        return str
+            .replace(/\s*(?:\[at\]|\(at\)|\bat\b)\s*/gi, '@')
+            .replace(/\s*(?:\[dot\]|\(dot\)|\bdot\b)\s*/gi, '.');
+    }
+
+    // Patterns for hard blocking
     const PATTERNS = {
-
-        // Indian phone numbers in many formats:
-        // +91 98765 43210  |  9876543210  |  98765 43210
-        // nine eight seven...  |  +919876543210
         PHONE: [
-            /(\+91[\s\-]?)?[6-9]\d{4}[\s\-]?\d{5}/g,
-            /(\+91[\s\-]?)?\d{10}/g,
-            /\b(zero|one|two|three|four|five|six|seven|eight|nine)[\s,\-]{0,3}(zero|one|two|three|four|five|six|seven|eight|nine)[\s,\-]{0,3}(zero|one|two|three|four|five|six|seven|eight|nine)[\s,\-]{0,3}(zero|one|two|three|four|five|six|seven|eight|nine)[\s,\-]{0,3}(zero|one|two|three|four|five|six|seven|eight|nine)/gi,
+            // Indian 10-digit mobile numbers with optional country code (+91, 0091, 91)
+            /(?:(?:\+|00)?91[\s.\-_/]*)?[6-9](?:[\s.\-_/]*\d){9}\b/i,
+            // General 10-13 digit sequence with separators
+            /\b\d(?:[\s.\-_/]*\d){9,12}\b/,
+            // Spelled-out phone sequences (e.g. nine eight seven...)
+            /\b(?:zero|one|two|three|four|five|six|seven|eight|nine)(?:[\s,._-]+(?:zero|one|two|three|four|five|six|seven|eight|nine)){5,}\b/i,
         ],
 
-        // Email addresses — including obfuscated versions:
-        // user@domain.com  |  user at domain dot com  |  user[at]domain
         EMAIL: [
-            /[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}/g,
-            /\b\w+\s+(at|@)\s+\w+\s+(dot|\.)\s+\w+/gi,
-            /\b\w+\[at\]\w+/gi,
+            // Standard RFC emails
+            /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/i,
+            // Obfuscated patterns like user at domain dot com
+            /\b[a-zA-Z0-9._%+-]+\s*(?:@|\bat\b|\[at\]|\(at\))\s*[a-zA-Z0-9.-]+\s*(?:\.|\bdot\b|\[dot\]|\(dot\))\s*[a-zA-Z]{2,}\b/i,
+            // Generic spaced emails like user @ domain . com
+            /\b[a-zA-Z0-9._%+-]{2,}\s*@\s*[a-zA-Z0-9.-]{2,}\s*\.\s*[a-zA-Z]{2,}\b/i,
         ],
 
-        // External URLs — any http/https link or known shorteners
-        URL: [
-            /https?:\/\/[^\s<]+/gi,
-            /\b(bit\.ly|tinyurl|goo\.gl|ow\.ly|t\.co|wa\.me|l\.instagram|fb\.me|buff\.ly)[\/\s][^\s]*/gi,
-            /\bwww\.[a-zA-Z0-9\-]+\.[a-zA-Z]{2,}/gi,
+        INSTAGRAM: [
+            /\b(instagram|instagr\.am)\b/i,
+            /\b(insta)\b(?:\s*[:=@\-_]|\s+(?:is|id|handle|me|account|page|dm|profile|at)\b|[\s:]+@[a-zA-Z0-9_.]{3,})/i,
+            /\b(?:my|follow|check|dm|message|msg|ping|add|reach|find)\b.*?\b(insta|ig)\b/i,
+            /\b(ig)\b(?:\s*[:=@\-_]|\s+(?:is|id|handle|me|account|page|dm|profile|at)\b|[\s:]+@[a-zA-Z0-9_.]{3,})/i,
+            /\b(ig\.me|instagram\.com)\/[a-zA-Z0-9_.]+/i,
+            /\binsta\s*:\s*[a-zA-Z0-9_.]+/i,
         ],
 
-        // WhatsApp / Telegram / Instagram / Social
-        SOCIAL: [
-            /\b(whatsapp|whats app|watsapp|wa)\b/gi,
-            /\b(telegram|tele gram)\b/gi,
-            /\b(instagram|insta|ig)\b.*?\b(handle|id|me|at|dm)\b/gi,
-            /\bsend\b.*?\b(dm|message|msg)\b/gi,
-            /\b(facebook|fb)\s*(messenger|chat|me)\b/gi,
-            /\bsignal\s*(app|me|number)\b/gi,
-            /\bline\s*app\b/gi,
+        TELEGRAM: [
+            /\b(telegram|tele\s*gram)\b/i,
+            /\b(tg)\b(?:\s*[:=@\-_]|\s+(?:is|id|handle|me|channel|account|group|dm|at)\b|[\s:]+@[a-zA-Z0-9_.]{3,})/i,
+            /\b(?:my|ping|msg|message|dm|contact|reach|on|find)\b.*?\b(tg)\b/i,
+            /\b(t\.me|telegram\.me)\/[a-zA-Z0-9_.]+/i,
+            /\btg\s*:\s*[a-zA-Z0-9_.]+/i,
         ],
 
-        // UPI / Bank payment diversion attempts
+        LINKEDIN: [
+            /\b(linkedin|linked\s*in|lnkd\.in)\b/i,
+            /\b(linkedin\.com)\b/i,
+            /\blinkedin\s*:\s*[a-zA-Z0-9_.-]+/i,
+        ],
+
+        FACEBOOK: [
+            /\b(facebook|fb\.me|m\.me|messenger)\b/i,
+            /\b(fb)\b(?:\s*[:=@\-_]|\s+(?:is|id|handle|me|messenger|account|profile|page|dm|chat)\b)/i,
+            /\b(?:my|check|add|find|on)\b.*?\b(fb)\b/i,
+            /\bfb\s*:\s*[a-zA-Z0-9_.]+/i,
+        ],
+
+        WHATSAPP: [
+            /\b(whatsapp|whats\s*app|watsapp|wa\.me)\b/i,
+            /\b(wa)\b(?:\s*[:=@\-_]|\s+(?:me|number|msg|chat|on|call)\b)/i,
+            /\bwa\s*:\s*[0-9+]+/i,
+        ],
+
+        HANDLES: [
+            // Direct username handles like @priyasharma
+            /(?:^|\s)@([a-zA-Z0-9_]{3,30})\b/i,
+        ],
+
+        EXTERNAL_URL: [
+            /https?:\/\/[^\s<]+/i,
+            /\b(bit\.ly|tinyurl\.com|goo\.gl|ow\.ly|t\.co|buff\.ly)[\/\s][^\s]*/i,
+            /\bwww\.[a-zA-Z0-9\-]+\.[a-zA-Z]{2,}/i,
+        ],
+
         PAYMENT_DIVERSION: [
-            /\b(upi|gpay|google\s*pay|phonepe|paytm|bhim)\b/gi,
-            /\b(pay\s*(me|us|directly|outside|offline))\b/gi,
-            /\b(bank\s*(transfer|account|details))\b/gi,
-            /\b(neft|rtgs|imps)\b/gi,
-            /\b(account\s*number|ifsc|bank\s*code)\b/gi,
-            /\b(send\s*(money|cash|payment|amount))\b/gi,
-            /\b(i.ll\s*give\s*you\s*a\s*discount)\b/gi,
-            /\b(bypass|avoid|skip)\b.*\b(platform|site|pausehour)\b/gi,
+            /\b[a-zA-Z0-9.\-_]{3,}@(okhdfcbank|okaxis|oksbi|okicici|paytm|upi|ybl|ibl|axl)\b/i,
+            /\b(upi|gpay|google\s*pay|phonepe|paytm|bhim)\b/i,
+            /\b(pay\s*(?:me|us|directly|outside|offline))\b/i,
+            /\b(bank\s*(?:transfer|account|details))\b/i,
+            /\b(neft|rtgs|imps|ifsc|account\s*number)\b/i,
+            /\b(cash\s*(?:offline|on\s*arrival|directly))\b/i,
+            /\b(bypass|avoid|skip)\b.*\b(platform|site|pausehour)\b/i,
+            /\b(discount\s*(?:if\s*we\s*talk|outside|directly))\b/i,
         ],
     };
 
-    // Safe phrases that might match phone/number patterns but are fine:
-    const SAFE_PHRASES = [
-        /\b(\d+)\s*(guests?|people|adults?|children|nights?|bedrooms?|bathrooms?|hours?|minutes?|days?|rooms?)\b/gi,
-        /\b(checkout|check-out|check-in|check in|check out)\b/gi,
-    ];
+    // Safe tokens to scrub before running digit checks so genuine questions aren't blocked:
+    function scrubSafeTokens(text) {
+        return text
+            // ISO & common date formats
+            .replace(/\b\d{4}[-/.]\d{1,2}[-/.]\d{1,2}\b/g, ' ')
+            .replace(/\b\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}\b/g, ' ')
+            // Booking reference codes
+            .replace(/#?PH-[\w-]+/gi, ' ')
+            // Prices and currency values
+            .replace(/(?:₹|rs\.?|inr)\s*[\d,]+/gi, ' ')
+            // Common listing quantities
+            .replace(/\b\d+\s*(?:guests?|people|adults?|children|kids|nights?|days?|bedrooms?|bathrooms?|rooms?|hrs?|hours?|mins?|minutes?|bhk)\b/gi, ' ')
+            // Time expressions
+            .replace(/\b\d{1,2}:\d{2}\s*(?:am|pm)?\b/gi, ' ')
+            .replace(/\b\d{1,2}\s*(?:am|pm)\b/gi, ' ');
+    }
 
-    // ── Analysis Result Type ────────────────────────────────
-    // Returns: { level: 0|1|2, violations: [], safeText: string }
-    // Level 0: Clean
-    // Level 1: Warned (soft violations — show warning but allow)
-    // Level 2: Blocked (hard violations — do not send)
-
+    /**
+     * Primary moderation analysis function.
+     * Returns: { level: 0|2, blocked: boolean, primaryType?: string, message?: string }
+     */
     function analyze(text) {
-        if (!text || text.trim().length === 0) {
-            return { level: 0, violations: [], blocked: false };
+        if (!text || typeof text !== 'string' || text.trim().length === 0) {
+            return { level: 0, blocked: false, violations: [] };
         }
 
-        const violations = [];
-        const normalizedText = text.toLowerCase();
+        const raw = text.trim();
+        const scrubbed = scrubSafeTokens(raw);
+        const wordsToDigits = normalizeWordsToDigits(scrubbed);
+        const normalizedEmail = normalizeEmailObfuscation(raw);
 
-        // Check hard-block patterns
-        const hardViolations = [
-            ...findViolations(text, PATTERNS.PHONE, 'phone'),
-            ...findViolations(text, PATTERNS.EMAIL, 'email'),
-            ...findViolations(text, PATTERNS.PAYMENT_DIVERSION, 'payment_diversion'),
-        ];
-
-        // Check soft-warn patterns
-        const softViolations = [
-            ...findViolations(text, PATTERNS.SOCIAL, 'social'),
-            ...findViolations(text, PATTERNS.URL, 'external_url'),
-        ];
-
-        // Filter out safe phrases from hard violations
-        const filteredHard = hardViolations.filter(v => {
-            return !SAFE_PHRASES.some(safe => safe.test(text));
-        });
-
-        // Reset stateful regex
-        SAFE_PHRASES.forEach(p => p.lastIndex = 0);
-
-        if (filteredHard.length > 0) {
-            return {
-                level: 2,
-                blocked: true,
-                violations: filteredHard,
-                primaryType: filteredHard[0].type,
-                message: getBlockMessage(filteredHard[0].type),
-            };
+        // 1. Phone number check
+        for (const pattern of PATTERNS.PHONE) {
+            if (pattern.test(scrubbed) || pattern.test(wordsToDigits)) {
+                return {
+                    level: 2,
+                    blocked: true,
+                    primaryType: 'phone',
+                    message: getBlockMessage('phone'),
+                };
+            }
         }
 
-        if (softViolations.length > 0) {
-            return {
-                level: 1,
-                blocked: false,
-                violations: softViolations,
-                primaryType: softViolations[0].type,
-                message: 'For everyone\'s safety, keep communication within PauseHour.',
-            };
+        // 2. Email check
+        for (const pattern of PATTERNS.EMAIL) {
+            if (pattern.test(raw) || pattern.test(normalizedEmail)) {
+                return {
+                    level: 2,
+                    blocked: true,
+                    primaryType: 'email',
+                    message: getBlockMessage('email'),
+                };
+            }
+        }
+
+        // 3. Instagram check
+        for (const pattern of PATTERNS.INSTAGRAM) {
+            if (pattern.test(raw)) {
+                return {
+                    level: 2,
+                    blocked: true,
+                    primaryType: 'instagram',
+                    message: getBlockMessage('instagram'),
+                };
+            }
+        }
+
+        // 4. Telegram check
+        for (const pattern of PATTERNS.TELEGRAM) {
+            if (pattern.test(raw)) {
+                return {
+                    level: 2,
+                    blocked: true,
+                    primaryType: 'telegram',
+                    message: getBlockMessage('telegram'),
+                };
+            }
+        }
+
+        // 5. LinkedIn check
+        for (const pattern of PATTERNS.LINKEDIN) {
+            if (pattern.test(raw)) {
+                return {
+                    level: 2,
+                    blocked: true,
+                    primaryType: 'linkedin',
+                    message: getBlockMessage('linkedin'),
+                };
+            }
+        }
+
+        // 6. Facebook check
+        for (const pattern of PATTERNS.FACEBOOK) {
+            if (pattern.test(raw)) {
+                return {
+                    level: 2,
+                    blocked: true,
+                    primaryType: 'facebook',
+                    message: getBlockMessage('facebook'),
+                };
+            }
+        }
+
+        // 7. WhatsApp check
+        for (const pattern of PATTERNS.WHATSAPP) {
+            if (pattern.test(raw)) {
+                return {
+                    level: 2,
+                    blocked: true,
+                    primaryType: 'whatsapp',
+                    message: getBlockMessage('whatsapp'),
+                };
+            }
+        }
+
+        // 8. Handles (@username)
+        for (const pattern of PATTERNS.HANDLES) {
+            if (pattern.test(raw)) {
+                return {
+                    level: 2,
+                    blocked: true,
+                    primaryType: 'handle',
+                    message: getBlockMessage('handle'),
+                };
+            }
+        }
+
+        // 9. External URLs
+        for (const pattern of PATTERNS.EXTERNAL_URL) {
+            if (pattern.test(raw)) {
+                return {
+                    level: 2,
+                    blocked: true,
+                    primaryType: 'external_url',
+                    message: getBlockMessage('external_url'),
+                };
+            }
+        }
+
+        // 10. Payment Diversion & Offline Bypass
+        for (const pattern of PATTERNS.PAYMENT_DIVERSION) {
+            if (pattern.test(raw)) {
+                return {
+                    level: 2,
+                    blocked: true,
+                    primaryType: 'payment_diversion',
+                    message: getBlockMessage('payment_diversion'),
+                };
+            }
         }
 
         return { level: 0, blocked: false, violations: [] };
     }
 
-    function findViolations(text, patterns, type) {
-        const found = [];
-        for (const pattern of patterns) {
-            // Reset regex state
-            pattern.lastIndex = 0;
-            let match;
-            while ((match = pattern.exec(text)) !== null) {
-                found.push({ type, matched: match[0] });
-                pattern.lastIndex = match.index + 1; // avoid infinite loop on zero-width
-            }
-        }
-        return found;
-    }
-
     function getBlockMessage(type) {
         const messages = {
-            phone: 'Phone numbers are not allowed in messages. For your safety, keep communication on PauseHour.',
-            email: 'Email addresses are not allowed in messages. Use PauseHour messaging to stay protected.',
-            payment_diversion: 'Payments must go through PauseHour to keep you protected. Do not share payment details outside the platform.',
-            social: 'Please use PauseHour messaging rather than external platforms.',
-            external_url: 'External links are not allowed. For your safety, keep all communication on PauseHour.',
+            phone: 'Sharing mobile numbers or phone contacts is strictly prohibited on PauseHour for your safety and protection.',
+            email: 'Sharing personal email addresses is strictly prohibited. Keep all communication within PauseHour.',
+            instagram: 'Sharing Instagram IDs, handles, or links is strictly prohibited. Please communicate exclusively via PauseHour.',
+            telegram: 'Sharing Telegram handles or links is strictly prohibited. All communication must stay on PauseHour.',
+            linkedin: 'Sharing LinkedIn profiles or external networking IDs is strictly prohibited on PauseHour.',
+            facebook: 'Sharing Facebook or Messenger details is not permitted. Keep all communication on PauseHour.',
+            whatsapp: 'Sharing WhatsApp contacts or links is strictly prohibited. All messaging must occur on PauseHour.',
+            handle: 'Personal handles or usernames (@handle) cannot be shared. All communication must stay on PauseHour.',
+            external_url: 'External links and website URLs are not allowed. For your security, stay within PauseHour.',
+            payment_diversion: 'Direct offline payments and diversion details are strictly prohibited. All bookings must be completed through PauseHour.',
         };
-        return messages[type] || 'This message could not be sent. For everyone\'s safety, keep communication and payments on PauseHour.';
+        return messages[type] || 'Sharing personal contact details or external accounts is strictly prohibited to protect your safety.';
     }
 
     // ── Track user violations ───────────────────────────────
@@ -167,7 +292,6 @@ const PH_MODERATION = (function () {
             violations[key].lastAt = new Date().toISOString();
             localStorage.setItem(VIOLATION_KEY, JSON.stringify(violations));
 
-            // Level 3 escalation if > 3 violations
             if (violations[key].count >= 3) {
                 return { escalate: true, count: violations[key].count };
             }
@@ -183,14 +307,19 @@ const PH_MODERATION = (function () {
         } catch { return 0; }
     }
 
-    // ── Public API ──────────────────────────────────────────
     return {
         analyze,
         recordViolation,
         getViolationCount,
+        getBlockMessage,
     };
 
 })();
 
 // Make available globally
-window.PH_MODERATION = PH_MODERATION;
+if (typeof window !== 'undefined') {
+    window.PH_MODERATION = PH_MODERATION;
+}
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = PH_MODERATION;
+}

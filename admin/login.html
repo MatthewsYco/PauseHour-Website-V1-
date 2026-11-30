@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PauseHour Admin Portal | Sign In</title>
+    <meta name="description" content="Authorized PauseHour internal administrative portal sign in.">
+    
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "brand-orange": "#F57C28",
+                        "brand-orange-hover": "#e06b1b",
+                        "brand-orange-light": "#fef4ec",
+                        "primary": "#0f3b40",
+                        "sand": "#f8f6f2",
+                        "outline-light": "#e8e5df"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "xl": "1rem",
+                        "2xl": "1.25rem",
+                        "3xl": "1.75rem",
+                        "full": "9999px"
+                    },
+                    fontFamily: {
+                        "sans": ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/global.css">
+
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f8f6f2;
+            color: #111827;
+        }
+        .auth-card {
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.03);
+        }
+        .auth-input {
+            width: 100%;
+            padding: 13px 16px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            outline: none;
+            background: #ffffff;
+            color: #111827;
+        }
+        .auth-input:focus {
+            border-color: #F57C28;
+            box-shadow: 0 0 0 3px rgba(245, 124, 40, 0.12);
+        }
+        .btn-primary-auth {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            background: #F57C28 !important;
+            color: #ffffff !important;
+            border: none !important;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(245, 124, 40, 0.3);
+            transition: all 0.2s ease;
+        }
+        .btn-primary-auth:hover {
+            background: #e06b1b !important;
+            box-shadow: 0 6px 18px rgba(245, 124, 40, 0.4);
+            transform: translateY(-1px);
+        }
+        .btn-primary-auth:active {
+            transform: scale(0.99);
+        }
+        .step-transition {
+            animation: stepFadeIn 0.25s ease both;
+        }
+        @keyframes stepFadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased">
+
+    <!-- Top Navigation Bar (Clean PauseHour Header) -->
+    <header class="w-full bg-white/90 backdrop-blur-md border-b border-gray-100 py-4 px-6 md:px-12 flex items-center justify-between sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <a href="../../" class="transition-opacity hover:opacity-85">
+                <img src="/assets/images/pausehour_logo.png" alt="PauseHour Logo" class="h-7 md:h-8 w-auto object-contain">
+            </a>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-[#FEF3EB] text-[#F57C28] border border-orange-200/60">
+                Admin Portal
+            </span>
+        </div>
+        <div class="flex items-center gap-4 text-xs font-medium text-gray-500">
+            <a href="/pages/guest/explore.html" class="hover:text-gray-900 transition-colors">Guest Spaces</a>
+            <a href="/pages/partner/dashboard.html" class="hover:text-gray-900 transition-colors">Partner Dashboard</a>
+        </div>
+    </header>
+
+    <!-- Main Login Container -->
+    <main class="flex-1 flex items-center justify-center p-4 py-12">
+        <div class="w-full max-w-[430px] step-transition">
+            
+            <!-- Auth Card -->
+            <div class="bg-white rounded-3xl p-8 md:p-10 auth-card border border-gray-100">
+                
+                <!-- Brand Title -->
+                <div class="text-center mb-6">
+                    <img src="/assets/images/pausehour_logo.png" alt="PauseHour" class="h-8 mx-auto mb-4 object-contain">
+                    <h1 class="text-xl font-bold text-gray-900 tracking-tight">Internal Admin Sign In</h1>
+                    <p class="text-xs text-gray-500 mt-1">Direct access for authorized PauseHour operations personnel</p>
+                </div>
+
+                <!-- Domain Restriction Notice -->
+                <div class="mb-5 p-3.5 rounded-xl bg-[#FEF3EB] border border-orange-100 text-[11.5px] text-gray-700 leading-relaxed">
+                    <div class="flex items-center gap-1.5 font-bold text-[#ea580c] mb-0.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#F57C28]"></span>
+                        Company Domain Only
+                    </div>
+                    Only verified accounts ending with <strong class="font-semibold text-gray-900">@pausehour.in</strong> or <strong class="font-semibold text-gray-900">@pausehour.com</strong> are authorized to access this console.
+                </div>
+
+                <!-- Error Message Banner -->
+                <div id="login-error" class="hidden mb-5 p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700"></div>
+
+                <!-- Sign In Form -->
+                <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1.5">
+                            Company Email
+                        </label>
+                        <input type="email" id="admin-email" required
+                               value="founder@pausehour.in"
+                               placeholder="founder@pausehour.in"
+                               class="auth-input">
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-semibold text-gray-700">
+                                Password
+                            </label>
+                            <button type="button" onclick="togglePasswordVisibility()" class="text-[11px] font-semibold text-gray-500 hover:text-[#F57C28] cursor-pointer">
+                                <span id="pw-toggle-text">Show</span>
+                            </button>
+                        </div>
+                        <input type="password" id="admin-password" required
+                               value="PauseHourPRCM@0526"
+                               placeholder="Enter password"
+                               class="auth-input">
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" id="login-submit-btn" class="btn-primary-auth">
+                            Sign In to Portal
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Footer credential helper -->
+                <div class="mt-6 pt-5 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-400">
+                    <span>Authorized Domain: <strong class="text-gray-700">@pausehour.in</strong></span>
+                    <span>Role: <strong class="text-[#F57C28]">super_admin</strong></span>
+                </div>
+            </div>
+
+            <!-- Footer copyright -->
+            <p class="text-center text-xs text-gray-400 mt-6">
+                &copy; 2026 PauseHour Spaces Pvt Ltd &bull; Internal Systems
+            </p>
+        </div>
+    </main>
+
+    <script>
+        // Check if already authenticated
+        document.addEventListener('DOMContentLoaded', async () => {
+            const token = localStorage.getItem('ph_admin_token');
+            if (token) {
+                try {
+                    const res = await fetch('/api/admin/auth/me', {
+                        headers: { 'Authorization': 'Bearer ' + token }
+                    });
+                    const data = await res.json();
+                    if (data.success && data.user && data.user.role === 'super_admin') {
+                        window.location.replace('./index.html');
+                        return;
+                    }
+                } catch (e) {}
+                localStorage.removeItem('ph_admin_token');
+                localStorage.removeItem('ph_admin_user');
+            }
+        });
+
+        function togglePasswordVisibility() {
+            const pwInput = document.getElementById('admin-password');
+            const txt = document.getElementById('pw-toggle-text');
+            if (pwInput.type === 'password') {
+                pwInput.type = 'text';
+                txt.textContent = 'Hide';
+            } else {
+                pwInput.type = 'password';
+                txt.textContent = 'Show';
+            }
+        }
+
+        async function handleAdminLogin(event) {
+            event.preventDefault();
+            const emailInput = document.getElementById('admin-email');
+            const passwordInput = document.getElementById('admin-password');
+            const submitBtn = document.getElementById('login-submit-btn');
+            const errorBox = document.getElementById('login-error');
+
+            const email = (emailInput.value || '').trim();
+            const password = passwordInput.value || '';
+
+            errorBox.classList.add('hidden');
+            errorBox.textContent = '';
+
+            const lower = email.toLowerCase();
+            if (!lower.endsWith('@pausehour.in') && !lower.endsWith('@pausehour.com')) {
+                errorBox.textContent = 'Access restricted: Only verified @pausehour.in or @pausehour.com email addresses are permitted.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Verifying...';
+
+            try {
+                const res = await fetch('/api/admin/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await res.json();
+
+                if (!res.ok || !data.success) {
+                    errorBox.textContent = data.message || 'Authentication failed. Please verify credentials.';
+                    errorBox.classList.remove('hidden');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Sign In to Portal';
+                    return;
+                }
+
+                localStorage.setItem('ph_admin_token', data.token);
+                localStorage.setItem('ph_admin_user', JSON.stringify(data.user));
+
+                submitBtn.textContent = 'Access Granted';
+                setTimeout(() => {
+                    window.location.replace('./index.html');
+                }, 300);
+
+            } catch (err) {
+                console.error('Login error:', err);
+                errorBox.textContent = 'A network error occurred. Please ensure the server is running.';
+                errorBox.classList.remove('hidden');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Sign In to Portal';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta content="width=device-width, initial-scale=1.0" name="viewport">
 <title>Login | PauseHour Hospitality</title>
-<meta name="description" content="Log in or sign up to PauseHour to book luxury day-use hospitality spaces across India.">    <script>
+<meta name="description" content="Log in or sign up to PauseHour to book luxury spaces, rooms, and stays across India.">    <script>
         tailwind.config = {
             darkMode: "class",
             theme: {
@@ -54,7 +54,7 @@
     </script>
 
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/css/global.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../assets/css/global.css">
 <style>
     .auth-card {
         box-shadow: 0 24px 64px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.04);
@@ -144,14 +144,51 @@
         transition: color 0.15s;
     }
     .password-toggle:hover { color: #374151; }
+
+    /* ── Primary Action Buttons ── */
+    .btn-primary-auth,
+    .bg-brand-orange {
+        background-color: #F57C28 !important;
+        background: linear-gradient(135deg, #F57C28, #e06918) !important;
+        color: #ffffff !important;
+    }
+    .btn-primary-auth {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 14px 20px;
+        border-radius: 14px;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        border: none !important;
+        cursor: pointer;
+        box-shadow: 0 4px 16px rgba(245, 124, 40, 0.35);
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        -webkit-appearance: none;
+        appearance: none;
+    }
+    .btn-primary-auth:hover {
+        background: linear-gradient(135deg, #e06918, #cf5d10) !important;
+        box-shadow: 0 6px 22px rgba(245, 124, 40, 0.45);
+        transform: translateY(-1px);
+    }
+    .btn-primary-auth:active {
+        transform: scale(0.98);
+    }
+    .text-brand-orange {
+        color: #F57C28 !important;
+    }
 </style>
 </head>
 <body class="bg-[#f8f6f2] text-gray-900 font-sans antialiased min-h-screen flex flex-col">
 
 <!-- Top Navigation -->
 <nav class="fixed top-0 left-0 w-full z-50 flex justify-between items-center px-6 md:px-margin-desktop py-4 bg-white/90 backdrop-blur-md border-b border-gray-100">
-    <a href="../" class="transition-opacity hover:opacity-80">
-        <img src="../assets/images/pausehour_logo.png" alt="PauseHour Logo" class="h-7 md:h-8 w-auto object-contain">
+    <a href="../../" class="transition-opacity hover:opacity-80">
+        <img src="../../assets/images/pausehour_logo.png" alt="PauseHour Logo" class="h-7 md:h-8 w-auto object-contain">
     </a>
     <div class="flex items-center">
         <a class="bg-[#F57C28] text-white px-5 py-2.5 rounded-full font-bold text-sm hover:brightness-110 transition-all shadow-sm shadow-orange-200" href="explore.html">Explore Spaces</a>
@@ -167,7 +204,7 @@
             <!-- Logo -->
             <div class="flex justify-center mb-6">
                 <div class="px-4 py-2">
-                    <img src="../assets/images/pausehour_logo.png" alt="PauseHour" class="h-8 w-auto object-contain">
+                    <img src="../../assets/images/pausehour_logo.png" alt="PauseHour" class="h-8 w-auto object-contain">
                 </div>
             </div>
 
@@ -184,10 +221,11 @@
                     <div class="space-y-5">
                         <div>
                             <label class="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">Email or Mobile Number</label>
-                            <input type="text" id="login-identifier" class="auth-input" autocomplete="email">
+                            <input type="text" id="login-identifier" class="auth-input" autocomplete="email" placeholder="name@example.com or mobile">
                         </div>
-                        <button onclick="handleLoginContinue()" id="login-continue-btn" class="w-full bg-brand-orange text-white py-3.5 rounded-xl font-bold text-sm hover:brightness-110 active:scale-[0.98] transition-all shadow-sm">
-                            Continue
+                        <button onclick="handleLoginContinue()" id="login-continue-btn" class="btn-primary-auth" style="background: linear-gradient(135deg, #F57C28, #e06918) !important; color: #ffffff !important;">
+                            <span>Continue</span>
+                            <span class="material-symbols-outlined text-lg">arrow_forward</span>
                         </button>
                     </div>
 
@@ -232,8 +270,9 @@
                         <p class="text-center text-xs text-gray-400 mb-6">
                             Demo OTP: <span class="font-bold text-brand-orange">123456</span>
                         </p>
-                        <button onclick="verifyOTP()" id="verify-otp-btn" class="w-full bg-brand-orange text-white py-3.5 rounded-xl font-bold text-sm hover:brightness-110 active:scale-[0.98] transition-all shadow-sm mb-4">
-                            Verify & Continue
+                        <button onclick="verifyOTP()" id="verify-otp-btn" class="btn-primary-auth mb-4" style="background: linear-gradient(135deg, #F57C28, #e06918) !important; color: #ffffff !important;">
+                            <span>Log In to PauseHour</span>
+                            <span class="material-symbols-outlined text-lg">login</span>
                         </button>
                         <div class="flex justify-between items-center">
                             <button onclick="resetLogin()" class="text-xs font-bold text-gray-500 hover:text-gray-900">← Change</button>
@@ -256,8 +295,8 @@
                         </div>
                         <div class="space-y-5">
                             <input type="email" id="forgot-email" class="auth-input" placeholder="Your email address">
-                            <button onclick="handleForgotPassword()" class="w-full bg-brand-orange text-white py-3.5 rounded-xl font-bold text-sm hover:brightness-110 active:scale-[0.98] transition-all">
-                                Send Reset Link
+                            <button onclick="handleForgotPassword()" class="btn-primary-auth" style="background: linear-gradient(135deg, #F57C28, #e06918) !important; color: #ffffff !important;">
+                                <span>Send Reset Link</span>
                             </button>
                             <button onclick="resetLogin()" class="w-full text-xs font-bold text-gray-500 hover:text-gray-900 py-2">← Back to login</button>
                         </div>
@@ -300,8 +339,9 @@
                                 <span class="password-toggle material-symbols-outlined text-xl" onclick="togglePasswordVisibility('signup-confirm-password')">visibility_off</span>
                             </div>
                         </div>
-                        <button onclick="handleSignup()" class="w-full bg-brand-orange text-white py-3.5 rounded-xl font-bold text-sm hover:brightness-110 active:scale-[0.98] transition-all shadow-sm shadow-orange-200">
-                            Create Account
+                        <button onclick="handleSignup()" class="btn-primary-auth shadow-orange-200" style="background: linear-gradient(135deg, #F57C28, #e06918) !important; color: #ffffff !important;">
+                            <span>Create Account</span>
+                            <span class="material-symbols-outlined text-lg">person_add</span>
                         </button>
                     </div>
 
@@ -332,7 +372,7 @@
 
 <!-- Footer -->
 <global-footer></global-footer>
-<script src="../assets/js/shared/footer.js"></script>
+<script src="../../assets/js/shared/footer.js"></script>
 
 <!-- Coming Soon Toast -->
 <div id="coming-soon-toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-full text-sm font-semibold shadow-xl z-50 opacity-0 pointer-events-none transition-all duration-300 transform translate-y-4">
@@ -435,8 +475,40 @@
             }]));
         }
 
-        const redirect = new URLSearchParams(window.location.search).get('redirect') || '../index.html';
+        // Auto-provision partner profile if redirecting to partner dashboard
+        const redirectParam = new URLSearchParams(window.location.search).get('redirect') || '';
+        if (redirectParam.includes('dashboard') || redirectParam.includes('partner')) {
+            if (!localStorage.getItem('pausehour_partner_profile')) {
+                localStorage.setItem('pausehour_partner_profile', JSON.stringify({
+                    firstName: localStorage.getItem('userName')?.split(' ')[0] || 'Partner',
+                    lastName: 'Host',
+                    displayName: localStorage.getItem('userName') || 'PauseHour Space Partner',
+                    email: localStorage.getItem('userEmail') || 'founder@pausehour.in',
+                    phone: localStorage.getItem('userPhone') || '+91 86883 24518',
+                    city: 'Hyderabad',
+                    spacesCount: 5
+                }));
+            }
+        }
+
+        let redirect = resolveRedirectUrl(redirectParam);
         window.location.href = redirect;
+    }
+
+    function resolveRedirectUrl(raw) {
+        if (!raw) return '../../index.html';
+        if (raw === '../index.html' || raw.endsWith('/pages/index.html')) return '../../index.html';
+        if (raw === 'dashboard.html' || raw === '/dashboard.html' || raw.endsWith('dashboard.html')) {
+            return '../partner/dashboard.html';
+        }
+        if (raw === 'onboarding.html' || raw === 'partner.html' || raw.endsWith('onboarding.html') || raw.endsWith('partner.html')) {
+            return '../partner/onboarding.html';
+        }
+        if (raw === 'explore.html' || raw.endsWith('explore.html')) return 'explore.html';
+        if (raw === 'trips.html' || raw.endsWith('trips.html')) return 'trips.html';
+        if (raw === 'bookings.html' || raw.endsWith('bookings.html')) return 'bookings.html';
+        if (raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('/')) return raw;
+        return raw;
     }
 
     function resetLogin() {
@@ -446,15 +518,33 @@
         if (resendInterval) clearInterval(resendInterval);
     }
 
-    // ---- OTP Auto-tab ----
+    // ---- Enter Key Submission on Identifier ----
+    document.getElementById('login-identifier')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            handleLoginContinue();
+        }
+    });
+
+    // ---- OTP Auto-tab & Auto-submit ----
     document.querySelectorAll('.otp-box').forEach((input, idx, inputs) => {
         input.addEventListener('input', (e) => {
             const v = e.target.value;
             if (v.length === 1 && idx < inputs.length - 1) inputs[idx + 1].focus();
             if (v.length > 1) { e.target.value = v.charAt(v.length - 1); }
+
+            // Auto-verify if all 6 digits entered
+            const otpCode = Array.from(inputs).map(b => b.value.trim()).join('');
+            if (otpCode.length === 6) {
+                setTimeout(verifyOTP, 100);
+            }
         });
         input.addEventListener('keydown', (e) => {
             if (e.key === 'Backspace' && !e.target.value && idx > 0) inputs[idx - 1].focus();
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                verifyOTP();
+            }
         });
         // Paste handler
         input.addEventListener('paste', (e) => {
@@ -463,6 +553,12 @@
             const digits = data.replace(/\D/g, '').split('');
             digits.forEach((d, i) => { if (inputs[idx + i]) inputs[idx + i].value = d; });
             if (inputs[idx + digits.length - 1]) inputs[idx + digits.length - 1].focus();
+
+            // Auto-verify if all 6 digits pasted
+            const otpCode = Array.from(inputs).map(b => b.value.trim()).join('');
+            if (otpCode.length === 6) {
+                setTimeout(verifyOTP, 100);
+            }
         });
     });
 
@@ -530,8 +626,40 @@
             }]));
         }
 
-        const redirect = new URLSearchParams(window.location.search).get('redirect') || '../index.html';
+        // Auto-provision partner profile if redirecting to partner dashboard
+        const redirectParam = new URLSearchParams(window.location.search).get('redirect') || '';
+        if (redirectParam.includes('dashboard') || redirectParam.includes('partner')) {
+            if (!localStorage.getItem('pausehour_partner_profile')) {
+                localStorage.setItem('pausehour_partner_profile', JSON.stringify({
+                    firstName: localStorage.getItem('userName')?.split(' ')[0] || 'Partner',
+                    lastName: 'Host',
+                    displayName: localStorage.getItem('userName') || 'PauseHour Space Partner',
+                    email: localStorage.getItem('userEmail') || 'founder@pausehour.in',
+                    phone: localStorage.getItem('userPhone') || '+91 86883 24518',
+                    city: 'Hyderabad',
+                    spacesCount: 5
+                }));
+            }
+        }
+
+        let redirect = resolveRedirectUrl(redirectParam);
         window.location.href = redirect;
+    }
+
+    function resolveRedirectUrl(raw) {
+        if (!raw) return '../../index.html';
+        if (raw === '../index.html' || raw.endsWith('/pages/index.html')) return '../../index.html';
+        if (raw === 'dashboard.html' || raw === '/dashboard.html' || raw.endsWith('dashboard.html')) {
+            return '../partner/dashboard.html';
+        }
+        if (raw === 'onboarding.html' || raw === 'partner.html' || raw.endsWith('onboarding.html') || raw.endsWith('partner.html')) {
+            return '../partner/onboarding.html';
+        }
+        if (raw === 'explore.html' || raw.endsWith('explore.html')) return 'explore.html';
+        if (raw === 'trips.html' || raw.endsWith('trips.html')) return 'trips.html';
+        if (raw === 'bookings.html' || raw.endsWith('bookings.html')) return 'bookings.html';
+        if (raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('/')) return raw;
+        return raw;
     }
 
     // ---- Password Toggle ----

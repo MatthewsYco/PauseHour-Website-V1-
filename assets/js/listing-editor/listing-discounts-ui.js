@@ -168,7 +168,7 @@ window.DISCOUNT_UI = {
                 </div>
                 <div class="disc-preview-divider"></div>
                 <div class="disc-preview-col highlight">
-                    <span class="disc-preview-lbl">Host Receives</span>
+                    <span class="disc-preview-lbl">Partner Receives</span>
                     <span class="disc-preview-val highlight">${fmt(hostReceives)}</span>
                 </div>
             </div>`;

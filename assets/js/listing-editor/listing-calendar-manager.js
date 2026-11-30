@@ -6,6 +6,291 @@
 
 const CAL = (function () {
 
+    // ── Properties Portfolio Registry ───────────────────────
+    // ── HTML Escaping Helper ─────────────────────────────────
+    function escapeHtml(str) {
+        if (!str) return '';
+        return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // ── Properties Portfolio Registry ───────────────────────
+    const PROPERTIES = {
+        somajiguda: {
+            id: 'somajiguda',
+            name: 'Somajiguda Executive Suite',
+            shortName: 'Somajiguda',
+            basePrice: 12500,
+            weekendAdj: 15,
+            weekendType: 'percent',
+            location: 'Somajiguda, Hyderabad',
+            coverImage: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&q=80&w=800',
+            minNights: 1,
+            maxGuests: 3,
+            discounts: [
+                { id: 'weekly', name: 'Weekly Stay Discount', minNights: 7, percentage: 10, status: 'active', desc: 'Applies to reservations of 7+ nights' },
+                { id: 'monthly', name: 'Monthly Stay Discount', minNights: 28, percentage: 20, status: 'active', desc: 'Applies to long stays of 28+ nights' },
+                { id: 'earlyBird', name: 'Early Bird Promotion', daysAdvance: 30, percentage: 15, status: 'active', desc: 'Booked 30+ days in advance' },
+                { id: 'lastMinute', name: 'Last Minute Deal', hoursBefore: 48, percentage: 10, status: 'active', desc: 'Booked within 48 hours of check-in' }
+            ]
+        },
+        azure: {
+            id: 'azure',
+            name: 'The Azure Infinity Pool Villa',
+            shortName: 'Azure Villa',
+            basePrice: 16500,
+            weekendAdj: 20,
+            weekendType: 'percent',
+            location: 'Jubilee Hills, Hyderabad',
+            coverImage: 'https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&q=80&w=800',
+            minNights: 2,
+            maxGuests: 8,
+            discounts: [
+                { id: 'weekly', name: 'Weekly Stay Discount', minNights: 7, percentage: 12, status: 'active', desc: 'Applies to reservations of 7+ nights' },
+                { id: 'monthly', name: 'Monthly Stay Discount', minNights: 28, percentage: 25, status: 'active', desc: 'Applies to long stays of 28+ nights' },
+                { id: 'earlyBird', name: 'Early Bird Promotion', daysAdvance: 30, percentage: 10, status: 'active', desc: 'Booked 30+ days in advance' },
+                { id: 'lastMinute', name: 'Last Minute Deal', hoursBefore: 48, percentage: 15, status: 'active', desc: 'Booked within 48 hours of check-in' }
+            ]
+        },
+        falaknuma: {
+            id: 'falaknuma',
+            name: 'Royal Falaknuma Luxury Estate',
+            shortName: 'Falaknuma',
+            basePrice: 22000,
+            weekendAdj: 15,
+            weekendType: 'percent',
+            location: 'Banjara Hills, Hyderabad',
+            coverImage: 'https://images.unsplash.com/photo-1512918728675-ed5a9ecdebfd?auto=format&fit=crop&q=80&w=800',
+            minNights: 2,
+            maxGuests: 12,
+            discounts: [
+                { id: 'weekly', name: 'Weekly Stay Discount', minNights: 7, percentage: 15, status: 'active', desc: 'Applies to reservations of 7+ nights' },
+                { id: 'monthly', name: 'Monthly Stay Discount', minNights: 28, percentage: 30, status: 'active', desc: 'Applies to long stays of 28+ nights' },
+                { id: 'earlyBird', name: 'Early Bird Promotion', daysAdvance: 30, percentage: 20, status: 'active', desc: 'Booked 30+ days in advance' },
+                { id: 'lastMinute', name: 'Last Minute Deal', hoursBefore: 48, percentage: 10, status: 'active', desc: 'Booked within 48 hours of check-in' }
+            ]
+        },
+        goa: {
+            id: 'goa',
+            name: 'Goa Beachfront Retreat',
+            shortName: 'Goa Retreat',
+            basePrice: 11000,
+            weekendAdj: 25,
+            weekendType: 'percent',
+            location: 'Candolim, Goa',
+            coverImage: 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&q=80&w=800',
+            minNights: 2,
+            maxGuests: 6,
+            discounts: [
+                { id: 'weekly', name: 'Weekly Stay Discount', minNights: 7, percentage: 10, status: 'active', desc: 'Applies to reservations of 7+ nights' },
+                { id: 'monthly', name: 'Monthly Stay Discount', minNights: 28, percentage: 20, status: 'active', desc: 'Applies to long stays of 28+ nights' },
+                { id: 'earlyBird', name: 'Early Bird Promotion', daysAdvance: 30, percentage: 15, status: 'active', desc: 'Booked 30+ days in advance' },
+                { id: 'lastMinute', name: 'Last Minute Deal', hoursBefore: 48, percentage: 12, status: 'active', desc: 'Booked within 48 hours of check-in' }
+            ]
+        },
+    };
+
+    // ── Real Platform Bookings (Synchronized with Bookings & Overview) ────
+    const RESERVATIONS = [
+        {
+            id: 'BK-2026-SOM01',
+            propertyId: 'somajiguda',
+            propertyName: 'Somajiguda Executive Suite',
+            guestName: 'Vikramaditya Rao',
+            guestInitials: 'VR',
+            status: 'Confirmed',
+            checkIn: '2026-09-14',
+            checkOut: '2026-09-17',
+            nights: 3,
+            adults: 2, children: 0, infants: 0, pets: 0,
+            baseAmount: 37500,
+            cleaningFee: 1500,
+            platformFee: 2250,
+            totalPaid: 41250,
+            paymentStatus: 'Paid',
+            phone: '+91 98450 12345',
+            email: 'vikram.rao@example.com',
+            source: 'PauseHour Direct',
+            createdOn: '2026-09-05',
+            notes: 'Corporate suite stay with workspace requirements.',
+        },
+        {
+            id: 'BK-2026-PAST02',
+            propertyId: 'falaknuma',
+            propertyName: 'Royal Falaknuma Luxury Estate',
+            guestName: 'Siddharth Jain',
+            guestInitials: 'SJ',
+            status: 'Completed',
+            checkIn: '2026-09-10',
+            checkOut: '2026-09-12',
+            nights: 2,
+            adults: 2, children: 0, infants: 0, pets: 0,
+            baseAmount: 45000,
+            cleaningFee: 0,
+            platformFee: 4000,
+            totalPaid: 49000,
+            paymentStatus: 'Paid',
+            phone: '+91 98234 56789',
+            email: 'siddharth.j@example.com',
+            source: 'PauseHour Direct',
+            createdOn: '2026-09-02',
+            notes: 'VIP heritage estate booking.',
+        },
+        {
+            id: 'BK-2026-PAST01',
+            propertyId: 'azure',
+            propertyName: 'The Azure Infinity Pool Villa',
+            guestName: 'Kavita Rao',
+            guestInitials: 'KR',
+            status: 'Completed',
+            checkIn: '2026-09-22',
+            checkOut: '2026-09-25',
+            nights: 3,
+            adults: 4, children: 0, infants: 0, pets: 0,
+            baseAmount: 50000,
+            cleaningFee: 0,
+            platformFee: 4000,
+            totalPaid: 54000,
+            paymentStatus: 'Paid',
+            phone: '+91 97123 45678',
+            email: 'kavita.rao@example.com',
+            source: 'PauseHour Direct',
+            createdOn: '2026-09-10',
+            notes: 'Family stay with infinity pool access.',
+        },
+        {
+            id: 'BK-2026-CANC01',
+            propertyId: 'goa',
+            propertyName: 'Goa Beachfront Retreat',
+            guestName: 'Rohan Mehra',
+            guestInitials: 'RM',
+            status: 'Cancelled',
+            checkIn: '2026-09-28',
+            checkOut: '2026-09-30',
+            nights: 2,
+            adults: 2, children: 0, infants: 0, pets: 0,
+            baseAmount: 22000,
+            cleaningFee: 0,
+            platformFee: 2000,
+            totalPaid: 24000,
+            paymentStatus: 'Refunded',
+            phone: '+91 98987 65432',
+            email: 'rohan.m@example.com',
+            source: 'PauseHour Direct',
+            createdOn: '2026-09-12',
+            notes: 'Rescheduled trip.',
+        },
+        {
+            id: 'BK-2026-0J76M4ZC',
+            propertyId: 'somajiguda',
+            propertyName: 'Somajiguda Executive Suite',
+            guestName: 'Ganesh Die',
+            guestInitials: 'GD',
+            status: 'Confirmed',
+            checkIn: '2026-10-05',
+            checkOut: '2026-10-09',
+            nights: 4,
+            adults: 2, children: 0, infants: 0, pets: 0,
+            baseAmount: 52000,
+            cleaningFee: 2000,
+            platformFee: 3490,
+            totalPaid: 57490,
+            paymentStatus: 'Paid',
+            phone: '+91 91234 56780',
+            email: 'ganesh.die@example.com',
+            source: 'PauseHour Direct',
+            createdOn: '2026-09-18',
+            notes: 'Executive corporate stay.',
+        },
+        {
+            id: 'BK-2026-00QVFW9C',
+            propertyId: 'somajiguda',
+            propertyName: 'Somajiguda Executive Suite',
+            guestName: 'PauseHour Ltd',
+            guestInitials: 'PH',
+            status: 'Confirmed',
+            checkIn: '2026-10-13',
+            checkOut: '2026-10-15',
+            nights: 2,
+            adults: 1, children: 0, infants: 0, pets: 0,
+            baseAmount: 26000,
+            cleaningFee: 1000,
+            platformFee: 1745,
+            totalPaid: 28745,
+            paymentStatus: 'Paid',
+            phone: '+91 90000 11223',
+            email: 'corporate@pausehour.com',
+            source: 'PauseHour Direct',
+            createdOn: '2026-09-19',
+            notes: 'Team retreat stay.',
+        },
+        {
+            id: 'BK-2026-0HWGZBNH',
+            propertyId: 'azure',
+            propertyName: 'The Azure Infinity Pool Villa',
+            guestName: 'Alex Morgan',
+            guestInitials: 'AM',
+            status: 'Confirmed',
+            checkIn: '2026-10-15',
+            checkOut: '2026-10-18',
+            nights: 3,
+            adults: 2, children: 0, infants: 0, pets: 0,
+            baseAmount: 34000,
+            cleaningFee: 0,
+            platformFee: 3166,
+            totalPaid: 37166,
+            paymentStatus: 'Paid',
+            phone: '+91 98888 77665',
+            email: 'alex.m@example.com',
+            source: 'PauseHour Direct',
+            createdOn: '2026-09-20',
+            notes: 'Weekend pool getaway.',
+        },
+        {
+            id: 'BK-2026-NOV01',
+            propertyId: 'somajiguda',
+            propertyName: 'Somajiguda Executive Suite',
+            guestName: 'Meera Nambiar',
+            guestInitials: 'MN',
+            status: 'Confirmed',
+            checkIn: '2026-11-06',
+            checkOut: '2026-11-09',
+            nights: 3,
+            adults: 2, children: 0, infants: 0, pets: 0,
+            baseAmount: 37500,
+            cleaningFee: 1500,
+            platformFee: 2250,
+            totalPaid: 41250,
+            paymentStatus: 'Paid',
+            phone: '+91 98111 22334',
+            email: 'meera.n@example.com',
+            source: 'PauseHour Direct',
+            createdOn: '2026-09-25',
+            notes: 'Business conference stay.',
+        },
+        {
+            id: 'BK-2026-NOV02',
+            propertyId: 'azure',
+            propertyName: 'The Azure Infinity Pool Villa',
+            guestName: 'Priya Sengupta',
+            guestInitials: 'PS',
+            status: 'Confirmed',
+            checkIn: '2026-11-12',
+            checkOut: '2026-11-16',
+            nights: 4,
+            adults: 4, children: 0, infants: 0, pets: 0,
+            baseAmount: 66000,
+            cleaningFee: 2000,
+            platformFee: 4500,
+            totalPaid: 72500,
+            paymentStatus: 'Paid',
+            phone: '+91 98222 33445',
+            email: 'priya.s@example.com',
+            source: 'PauseHour Direct',
+            createdOn: '2026-09-28',
+            notes: 'Family poolside villa getaway.',
+        },
+    ];
+
     // ── Storage keys ───────────────────────────────────────
     const KEYS = {
         settings:    'ph_cal_settings',
@@ -22,92 +307,175 @@ const CAL = (function () {
     // ── Defaults ────────────────────────────────────────────
     const DEFAULTS = {
         pricing: {
-            basePrice: 3000,
+            basePrice: 12500,
             weekendType: 'percent',   // 'percent' | 'fixed'
-            weekendAdj: 10,           // +10% or +₹N
+            weekendAdj: 15,           // +15% or +₹N
             smartPricing: false,
         },
         fees: {
-            cleaningFee: 0,
-            cleaningFeeShortStay: 0,
-            petFee: 0,
-            petFeeEnabled: false,
-            extraGuestFee: 0,
+            extraGuestFee: 1000,
             extraGuestAfter: 2,
-            securityDeposit: 0,
         },
         availability: {
             minNights: 1,
             maxNights: 365,
-            advanceNotice: 'same-day',
-            sameDayCutoff: '12:00',
-            prepTime: 0,
-            window: '12months',
             checkinDays: [0,1,2,3,4,5,6],   // all
             checkoutDays: [0,1,2,3,4,5,6],
         },
         cancellation: {
             policy: 'flexible',
-            nonRefundable: false,
-            nonRefundableDiscount: 10,
         },
     };
 
-    // ── State ───────────────────────────────────────────────
+    // ── Date Normalizer Helper ──────────────────────────────
+    function normalizeDateStr(dStr, fallbackYear) {
+        if (!dStr) return null;
+        if (/^\d{4}-\d{2}-\d{2}/.test(dStr)) return dStr.slice(0, 10);
+        const months = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
+        const parts = String(dStr).trim().split(/\s+/);
+        if (parts.length >= 2) {
+            let day = parseInt(parts[0]);
+            let mon = months[parts[1].slice(0, 3).toLowerCase()];
+            let yr = parts[2] ? parseInt(parts[2]) : (fallbackYear || new Date().getFullYear());
+            if (day && mon) {
+                return `${yr}-${String(mon).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            }
+        }
+        return null;
+    }
+
+    // ── Unified Reservations Provider ───────────────────────
+    function getAllReservations() {
+        const all = [...RESERVATIONS];
+
+        // 1. Merge live bookings from Bookings Engine
+        if (window.PH_BOOKINGS && typeof window.PH_BOOKINGS.getBookings === 'function') {
+            try {
+                const liveBookings = window.PH_BOOKINGS.getBookings();
+                liveBookings.forEach(lb => {
+                    if (!lb || !lb.id) return;
+                    if (all.some(b => b.id === lb.id)) return;
+
+                    let cin = normalizeDateStr(lb.checkIn, state.year);
+                    let cout = normalizeDateStr(lb.checkOut, state.year);
+                    if (!cin || !cout) return;
+
+                    let propId = lb.propertyId || '';
+                    if (!propId) {
+                        const title = (lb.listingName || lb.title || '').toLowerCase();
+                        if (title.includes('somajiguda')) propId = 'somajiguda';
+                        else if (title.includes('azure')) propId = 'azure';
+                        else if (title.includes('falaknuma')) propId = 'falaknuma';
+                        else if (title.includes('goa')) propId = 'goa';
+                        else propId = state.selectedProperty;
+                    }
+
+                    all.push({
+                        id: lb.id,
+                        propertyId: propId,
+                        propertyName: lb.listingName || (PROPERTIES[propId] ? PROPERTIES[propId].name : 'Curated Space'),
+                        guestName: lb.guestName || 'Guest',
+                        guestInitials: (lb.guestName || 'G').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase(),
+                        status: lb.status || 'Confirmed',
+                        checkIn: cin,
+                        checkOut: cout,
+                        nights: parseInt(lb.nights) || 2,
+                        adults: parseInt(lb.guests) || 2,
+                        children: 0, infants: 0, pets: 0,
+                        baseAmount: parseInt(String(lb.amount || '').replace(/[^0-9]/g, '')) || 25000,
+                        cleaningFee: 1500,
+                        platformFee: 2000,
+                        totalPaid: parseInt(String(lb.amount || '').replace(/[^0-9]/g, '')) || 28500,
+                        paymentStatus: 'Paid',
+                        phone: '+91 98765 43210',
+                        email: 'guest@example.com',
+                        source: 'PauseHour Direct',
+                        createdOn: lb.createdAt || '2026-09-20',
+                        notes: 'Platform reservation'
+                    });
+                });
+            } catch (e) {}
+        }
+
+        // 2. Merge local storage bookings (guest checkout)
+        try {
+            const guestBookings = JSON.parse(localStorage.getItem('pausehour_bookings') || '[]');
+            guestBookings.forEach(gb => {
+                if (!gb || !gb.id) return;
+                if (all.some(b => b.id === gb.id)) return;
+
+                let cin = normalizeDateStr(gb.checkIn, state.year);
+                let cout = normalizeDateStr(gb.checkOut, state.year);
+                if (!cin || !cout) return;
+
+                let propId = gb.propertyId || '';
+                if (!propId) {
+                    const title = (gb.title || gb.spaceName || gb.listingName || '').toLowerCase();
+                    if (title.includes('somajiguda')) propId = 'somajiguda';
+                    else if (title.includes('azure')) propId = 'azure';
+                    else if (title.includes('falaknuma')) propId = 'falaknuma';
+                    else if (title.includes('goa')) propId = 'goa';
+                    else propId = state.selectedProperty;
+                }
+
+                all.push({
+                    id: gb.id,
+                    propertyId: propId,
+                    propertyName: gb.title || gb.spaceName || gb.listingName || (PROPERTIES[propId] ? PROPERTIES[propId].name : 'Curated Space'),
+                    guestName: gb.guestName || gb.userName || 'Guest',
+                    guestInitials: (gb.guestName || 'G').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase(),
+                    status: gb.status === 'upcoming' || !gb.status ? 'Confirmed' : (gb.status.charAt(0).toUpperCase() + gb.status.slice(1)),
+                    checkIn: cin,
+                    checkOut: cout,
+                    nights: gb.nights ? parseInt(gb.nights) : 2,
+                    adults: gb.guestCount || 2,
+                    children: 0, infants: 0, pets: 0,
+                    baseAmount: gb.baseAmount || gb.totalAmount || 25000,
+                    cleaningFee: 0,
+                    platformFee: 0,
+                    totalPaid: gb.totalAmount || gb.price || 25000,
+                    paymentStatus: 'Paid',
+                    phone: gb.guestPhone || '+91 90000 00000',
+                    email: gb.guestEmail || 'guest@example.com',
+                    source: 'PauseHour Direct',
+                    createdOn: gb.bookedAt ? gb.bookedAt.split('T')[0] : '2026-10-01',
+                    notes: gb.specialRequests || 'Direct reservation'
+                });
+            });
+        } catch (e) {}
+
+        return all;
+    }
+
+    // ── Dynamic Date Initialization (Always defaults to current date) ──
+    const _now = new Date();
+    let _initYear = _now.getFullYear();
+    let _initMonth = _now.getMonth();
+    try {
+        const _saved = JSON.parse(sessionStorage.getItem('ph_cal_active_month') || '{}');
+        if (typeof _saved.year === 'number' && typeof _saved.month === 'number') {
+            _initYear = _saved.year;
+            _initMonth = _saved.month;
+        }
+    } catch (e) {}
+
     let state = {
-        year: new Date().getFullYear(),
-        month: new Date().getMonth(),
+        selectedProperty: 'somajiguda',
+        year: _initYear,
+        month: _initMonth,
         blockedDates: new Set(),
         specialDates: {},   // 'YYYY-MM-DD': { price, note, minNights, maxNights }
         seasonalPricing: [],// [{ name, start, end, price }]
+        selectedDateKey: null,
     };
 
-    // ── Mock Bookings ───────────────────────────────────────
-    const MOCK_BOOKINGS = [
-        {
-            id: '#PH-483920',
-            guestName: 'John Smith',
-            guestPhoto: 'https://i.pravatar.cc/150?u=john',
-            verified: true,
-            status: 'checkin', // checkin, occupied, checkout, pending, cancelled
-            checkIn: '2026-08-12',
-            checkOut: '2026-08-15',
-            adults: 2, children: 1, infants: 0, pets: 0,
-            totalPaid: 18600,
-            remaining: 0,
-            paymentStatus: 'Paid',
-            specialRequests: 'Late Check-in\nExtra Pillow',
-            phone: '+91 98765 43210',
-            email: 'john.smith@example.com',
-            source: 'PauseHour',
-            createdOn: '2026-07-25',
-            notes: 'VIP Guest. Repeat Customer.',
-            history: { stays: 3, spend: 45000, rating: '4.9' }
-        },
-        {
-            id: '#PH-483921',
-            guestName: 'Priya Sharma',
-            guestPhoto: 'https://i.pravatar.cc/150?u=priya',
-            verified: true,
-            status: 'occupied',
-            checkIn: '2026-08-28',
-            checkOut: '2026-08-30',
-            adults: 2, children: 0, infants: 0, pets: 0,
-            totalPaid: 12000,
-            remaining: 0,
-            paymentStatus: 'Paid',
-            specialRequests: 'Anniversary Decoration',
-            phone: '+91 87654 32109',
-            email: 'priya.s@example.com',
-            source: 'PauseHour',
-            createdOn: '2026-08-01',
-            notes: '',
-            history: { stays: 1, spend: 12000, rating: 'New' }
-        }
-    ];
-
-    function getBookingForDate(key) {
-        return MOCK_BOOKINGS.find(b => key >= b.checkIn && key < b.checkOut);
+    function getBookingsForDate(key) {
+        return getAllReservations().filter(b => {
+            if (b.propertyId !== state.selectedProperty) {
+                return false;
+            }
+            return key >= b.checkIn && key < b.checkOut;
+        });
     }
 
     // ── Load from storage ────────────────────────────────────
@@ -146,6 +514,7 @@ const CAL = (function () {
 
     // ── Helpers ──────────────────────────────────────────────
     function dateKey(y, m, d) { return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+    
     function priceForDay(y, m, d) {
         const key = dateKey(y, m, d);
         let price = cfg.pricing.basePrice;
@@ -182,7 +551,61 @@ const CAL = (function () {
     }
 
     const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    const DAY_NAMES   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+    // ────────────────────────────────────────────────────────
+    // PROPERTY SELECTOR
+    // ────────────────────────────────────────────────────────
+    function selectProperty(propId) {
+        if (!PROPERTIES[propId]) return;
+        state.selectedProperty = propId;
+        const prop = PROPERTIES[propId];
+
+        // Sync dropdown element if needed
+        const selectEl = document.getElementById('cal-property-select');
+        if (selectEl && selectEl.value !== propId) {
+            selectEl.value = propId;
+        }
+
+        // Live Rate Badges on the Property Selector Bar
+        const baseEl = document.getElementById('cal-bar-base-price');
+        if (baseEl) {
+            baseEl.innerHTML = `₹${prop.basePrice.toLocaleString('en-IN')}<span class="text-xs font-normal text-gray-500">/nt</span>`;
+        }
+
+        const wkndEl = document.getElementById('cal-bar-weekend-price');
+        if (wkndEl) {
+            const wkndPrice = prop.weekendType === 'percent'
+                ? Math.round(prop.basePrice * (1 + prop.weekendAdj / 100))
+                : prop.basePrice + prop.weekendAdj;
+            const adjText = prop.weekendType === 'percent' ? `(+${prop.weekendAdj}%)` : `(+₹${prop.weekendAdj.toLocaleString('en-IN')})`;
+            wkndEl.innerHTML = `₹${wkndPrice.toLocaleString('en-IN')}<span class="text-xs font-normal text-gray-500"> ${adjText}</span>`;
+        }
+
+        const maxGuestsEl = document.getElementById('cal-bar-max-guests');
+        if (maxGuestsEl) {
+            maxGuestsEl.textContent = `${prop.maxGuests || 2} Guests`;
+        }
+
+        const discLink = document.getElementById('cal-disc-edit-link');
+        if (discLink) {
+            discLink.href = `listing-editor.html?property=${propId}#section-discounts`;
+        }
+
+        // Update sidebar main panel property indicator
+        const sidebarPill = document.getElementById('panel-main-prop-pill');
+        if (sidebarPill) {
+            sidebarPill.textContent = prop.shortName;
+        }
+
+        // Set live configuration pricing to match the selected property
+        cfg.pricing.basePrice = prop.basePrice;
+        cfg.pricing.weekendAdj = prop.weekendAdj;
+        cfg.pricing.weekendType = prop.weekendType;
+
+        render();
+        refreshMainPanelSummaries();
+        showToast(`Showing calendar for ${prop.name}`);
+    }
 
     // ────────────────────────────────────────────────────────
     // CALENDAR RENDER
@@ -206,8 +629,9 @@ const CAL = (function () {
             const dow   = new Date(state.year, state.month, d).getDay();
             const isToday   = key === todayKey;
             const isBlocked = state.blockedDates.has(key);
-            const booking   = getBookingForDate(key);
-            const isBooked  = !!booking;
+            const bookings  = getBookingsForDate(key);
+            const isBooked  = bookings.length > 0;
+            const firstBk   = isBooked ? bookings[0] : null;
             const isSpecial = !!state.specialDates[key];
             const isSeasonal= isDateSeasonal(state.year, state.month, d);
             const isWeekend = dow === 0 || dow === 6;
@@ -218,35 +642,42 @@ const CAL = (function () {
             const priceStr = `₹${price.toLocaleString('en-IN')}`;
 
             let cls = ['cal-cell'];
-            if (isPast)     cls.push('past');
-            if (isBlocked)  cls.push('blocked');
-            if (isBooked)   {
+            if (isPast) cls.push('past');
+            if (isBlocked) {
+                cls.push('blocked');
+            } else if (isBooked) {
                 cls.push('booked');
-                cls.push(`status-${booking.status}`); // e.g. status-checkin
+                if (firstBk.status === 'Cancelled') cls.push('cancelled-booking');
+            } else {
+                if (isSpecial)   cls.push('special');
+                if (isSeasonal)  cls.push('seasonal');
+                if (isDatePromo) cls.push('special');
+                if (isWeekend)   cls.push('weekend');
             }
-            if (isSpecial)  cls.push('special');
-            if (isSeasonal) cls.push('seasonal');
-            if (isWeekend && !isBlocked && !isBooked) cls.push('weekend');
-            if (isToday)    cls.push('today');
-            if (isDatePromo) cls.push('promo-active');
+            if (isToday) cls.push('today');
 
-            let indicators = '';
-            if (isSpecial)  indicators += '<span class="dot dot-special"></span>';
-            if (isSeasonal) indicators += '<span class="dot dot-seasonal"></span>';
-            if (isDatePromo && !isBooked && !isBlocked) {
-                const discountInfo = window.DiscountEngine ? window.DiscountEngine.getNightlyDiscountForDate(key) : null;
-                const badgeLabel = discountInfo ? `${discountInfo.percentage}% OFF` : 'DISC';
-                const badgeType = discountInfo ? (discountInfo.type === 'SEASONAL' ? 'seasonal' : 'occupancy') : '';
-                indicators += `<span class="disc-cal-badge ${badgeType}">${badgeLabel}</span>`;
-            }
-
-            const hoverEvt = ''; // Removed tooltip hover as per new elegant interaction
-            
             let statusMarkup = '';
-            if (isBooked) statusMarkup = `<div class="cal-day-status">Booked</div>`;
-            else if (isBlocked) statusMarkup = `<div class="cal-day-status">Blocked</div>`;
+            if (isBooked) {
+                const isCancelled = firstBk.status === 'Cancelled';
+                statusMarkup = isCancelled
+                    ? `<div class="cal-day-status text-gray-400 font-medium text-[10px]">Cancelled</div>`
+                    : `<div class="cal-day-status text-emerald-600 font-semibold text-[10px]">Booked</div>`;
+            } else if (isBlocked) {
+                statusMarkup = `<div class="cal-day-status text-gray-400 font-medium text-[10px]">Blocked</div>`;
+            } else if (isSpecial) {
+                statusMarkup = `<div class="cal-day-status text-[#ea580c] font-semibold text-[10px]">Special</div>`;
+            } else if (isSeasonal) {
+                statusMarkup = `<div class="cal-day-status text-[#ea580c] font-medium text-[10px]">Seasonal</div>`;
+            } else if (isDatePromo) {
+                let promoText = 'Discount';
+                if (window.DiscountEngine && typeof window.DiscountEngine.getNightlyDiscountForDate === 'function') {
+                    const rule = window.DiscountEngine.getNightlyDiscountForDate(key);
+                    if (rule && rule.percentage) promoText = `${rule.percentage}% off`;
+                }
+                statusMarkup = `<div class="cal-day-status text-[#ea580c] font-semibold text-[10px]">${promoText}</div>`;
+            }
 
-            html += `<div class="${cls.join(' ')}" data-key="${key}" data-day="${d}" onclick="CAL.onDayClick('${key}', ${d})" ${hoverEvt}>
+            html += `<div class="${cls.join(' ')}" data-key="${key}" data-day="${d}" onclick="CAL.onDayClick('${key}', ${d})">
                 <span class="cal-day-num">${d}</span>
                 <div class="mt-auto">
                     <span class="cal-day-price">${isBlocked ? '—' : priceStr}</span>
@@ -278,46 +709,12 @@ const CAL = (function () {
         const el = document.querySelector(`.cal-cell[data-key="${key}"]`);
         if (el) el.classList.add('selected');
 
-        const booking = getBookingForDate(key);
-        if (booking) {
-            openBookingDetails(booking);
+        const bookings = getBookingsForDate(key);
+        if (bookings.length > 0) {
+            openBookingDetails(bookings[0]);
         } else {
             openDiscounts();
         }
-    }
-
-    let tooltipTimer;
-    function showTooltip(el, bookingId, key) {
-        clearTimeout(tooltipTimer);
-        const tooltip = document.getElementById('cal-tooltip');
-        if (!tooltip) return;
-        const b = MOCK_BOOKINGS.find(x => x.id === bookingId);
-        if (!b) return;
-
-        const totalGuests = b.adults + b.children + b.infants + b.pets;
-        const statusMap = { checkin: 'Check-in Today', occupied: 'Occupied', checkout: 'Checkout', pending: 'Pending', cancelled: 'Cancelled' };
-
-        document.getElementById('tt-guest').textContent = b.guestName;
-        document.getElementById('tt-guests-count').textContent = `${totalGuests} Guest${totalGuests !== 1 ? 's' : ''}`;
-        document.getElementById('tt-status').textContent = statusMap[b.status] || 'Confirmed';
-        document.getElementById('tt-price').textContent = `₹${b.totalPaid.toLocaleString('en-IN')}`;
-
-        const rect = el.getBoundingClientRect();
-        tooltip.style.left = `${rect.left + window.scrollX + rect.width / 2}px`;
-        tooltip.style.top = `${rect.top + window.scrollY - 10}px`;
-        tooltip.classList.remove('hidden', 'opacity-0');
-        tooltip.classList.add('opacity-100');
-    }
-
-    function hideTooltip() {
-        tooltipTimer = setTimeout(() => {
-            const tooltip = document.getElementById('cal-tooltip');
-            if (tooltip) {
-                tooltip.classList.remove('opacity-100');
-                tooltip.classList.add('opacity-0');
-                setTimeout(() => tooltip.classList.add('hidden'), 150);
-            }
-        }, 100);
     }
 
     // ── Navigation ──────────────────────────────────────────
@@ -325,6 +722,7 @@ const CAL = (function () {
         state.month += delta;
         if (state.month > 11) { state.month = 0; state.year++; }
         if (state.month < 0)  { state.month = 11; state.year--; }
+        try { sessionStorage.setItem('ph_cal_active_month', JSON.stringify({ year: state.year, month: state.month })); } catch (e) {}
         render();
     }
 
@@ -332,29 +730,61 @@ const CAL = (function () {
         const t = new Date();
         state.year = t.getFullYear();
         state.month = t.getMonth();
+        try { sessionStorage.setItem('ph_cal_active_month', JSON.stringify({ year: state.year, month: state.month })); } catch (e) {}
         render();
     }
 
     // ────────────────────────────────────────────────────────
     // SIDEBAR PANEL SYSTEM
     // ────────────────────────────────────────────────────────
-    let panelStack = []; // stack of panel IDs for back navigation
+    let panelStack = ['panel-main']; // stack of panel IDs for back navigation
 
     function openPanel(id) {
-        // Hide all panels
+        if (id === 'panel-main') {
+            openMainPanel();
+            return;
+        }
+
+        // Avoid duplicate consecutive entries in stack
+        if (panelStack[panelStack.length - 1] === id) {
+            document.querySelectorAll('.cal-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(id)?.classList.remove('hidden');
+            return;
+        }
+
+        // Clean previous occurrences of id so stack is always linear and deduplicated
+        panelStack = panelStack.filter(p => p !== id && p !== 'panel-main');
+        panelStack.unshift('panel-main');
+        panelStack.push(id);
+
         document.querySelectorAll('.cal-panel').forEach(p => p.classList.add('hidden'));
         const panel = document.getElementById(id);
         if (panel) {
             panel.classList.remove('hidden');
-            panelStack.push(id);
         }
     }
 
     function backPanel() {
-        panelStack.pop();
+        if (panelStack.length > 1) {
+            panelStack.pop();
+        }
+        let prev = panelStack[panelStack.length - 1] || 'panel-main';
+        let target = document.getElementById(prev);
+        if (!target) {
+            prev = 'panel-main';
+            target = document.getElementById('panel-main');
+        }
+
         document.querySelectorAll('.cal-panel').forEach(p => p.classList.add('hidden'));
-        const prev = panelStack[panelStack.length - 1] || 'panel-main';
-        document.getElementById(prev)?.classList.remove('hidden');
+        if (target) {
+            target.classList.remove('hidden');
+        }
+
+        if (prev === 'panel-main') {
+            panelStack = ['panel-main'];
+            refreshMainPanelSummaries();
+            document.querySelectorAll('.cal-cell.selected').forEach(c => c.classList.remove('selected'));
+        }
     }
 
     function openMainPanel() {
@@ -362,13 +792,11 @@ const CAL = (function () {
         document.querySelectorAll('.cal-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById('panel-main')?.classList.remove('hidden');
         refreshMainPanelSummaries();
+        document.querySelectorAll('.cal-cell.selected').forEach(c => c.classList.remove('selected'));
     }
 
     function refreshMainPanelSummaries() {
         const bp = cfg.pricing.basePrice;
-        const wAdj = cfg.pricing.weekendType === 'percent'
-            ? `+${cfg.pricing.weekendAdj}%`
-            : `+₹${cfg.pricing.weekendAdj}`;
         const wkndPrice = cfg.pricing.weekendType === 'percent'
             ? Math.round(bp * (1 + cfg.pricing.weekendAdj / 100))
             : bp + cfg.pricing.weekendAdj;
@@ -376,21 +804,15 @@ const CAL = (function () {
         const pricingSum = document.getElementById('panel-pricing-summary');
         if (pricingSum) pricingSum.textContent = `₹${bp.toLocaleString('en-IN')} – ₹${wkndPrice.toLocaleString('en-IN')} per night`;
 
-        const discountLines = [];
-        if (window.DiscountEngine) {
-            const active = window.DiscountEngine.data.filter(d => d.status === 'active');
-            active.forEach(d => discountLines.push(`${d.percentage}% ${d.name.toLowerCase()}`));
-        }
-        
         const discountSum = document.getElementById('panel-discounts-summary');
-        if (discountSum) discountSum.textContent = discountLines.length ? discountLines.join(' · ') : 'No discounts set';
+        if (discountSum) discountSum.textContent = 'Weekly, Monthly, Early Bird & Last Minute';
 
         const availSum = document.getElementById('panel-availability-summary');
-        if (availSum) availSum.textContent = `${cfg.availability.minNights}–${cfg.availability.maxNights} nights · ${cfg.availability.advanceNotice} advance notice`;
+        if (availSum) availSum.textContent = `${cfg.availability.minNights}–${cfg.availability.maxNights} nights · Check-in daily`;
 
         const canxSum = document.getElementById('panel-cancellation-summary');
         if (canxSum) {
-            const labels = { flexible:'Flexible', moderate:'Moderate', firm:'Firm', strict:'Strict', 'long-term':'Long-term', custom:'Custom' };
+            const labels = { flexible:'Flexible', moderate:'Moderate', firm:'Firm', strict:'Strict', 'long-term':'Long-term' };
             canxSum.textContent = labels[cfg.cancellation.policy] || 'Flexible';
         }
     }
@@ -404,7 +826,6 @@ const CAL = (function () {
         setVal('price-base', cfg.pricing.basePrice);
         setVal('price-weekend-type', cfg.pricing.weekendType);
         setVal('price-weekend-adj', cfg.pricing.weekendAdj);
-        setChecked('price-smart', cfg.pricing.smartPricing);
         updateWeekendPreview();
     }
 
@@ -425,7 +846,6 @@ const CAL = (function () {
         cfg.pricing.basePrice = base;
         cfg.pricing.weekendType = document.getElementById('price-weekend-type')?.value || 'percent';
         cfg.pricing.weekendAdj = adj;
-        cfg.pricing.smartPricing = document.getElementById('price-smart')?.checked || false;
         save('pricing', cfg.pricing);
         render();
         refreshMainPanelSummaries();
@@ -436,82 +856,234 @@ const CAL = (function () {
     function openFees() { openPanel('panel-fees'); populateFeesForm(); }
 
     function populateFeesForm() {
-        setVal('fee-cleaning', cfg.fees.cleaningFee);
-        setVal('fee-cleaning-short', cfg.fees.cleaningFeeShortStay);
-        setVal('fee-pet', cfg.fees.petFee);
-        setChecked('fee-pet-enabled', cfg.fees.petFeeEnabled);
         setVal('fee-extra-guest', cfg.fees.extraGuestFee);
         setVal('fee-extra-guest-after', cfg.fees.extraGuestAfter);
-        setVal('fee-security', cfg.fees.securityDeposit);
     }
 
     function saveFees() {
-        cfg.fees.cleaningFee         = parseFloat(document.getElementById('fee-cleaning')?.value) || 0;
-        cfg.fees.cleaningFeeShortStay= parseFloat(document.getElementById('fee-cleaning-short')?.value) || 0;
-        cfg.fees.petFeeEnabled       = document.getElementById('fee-pet-enabled')?.checked || false;
-        cfg.fees.petFee              = parseFloat(document.getElementById('fee-pet')?.value) || 0;
-        cfg.fees.extraGuestFee       = parseFloat(document.getElementById('fee-extra-guest')?.value) || 0;
-        cfg.fees.extraGuestAfter     = parseInt(document.getElementById('fee-extra-guest-after')?.value) || 2;
-        cfg.fees.securityDeposit     = parseFloat(document.getElementById('fee-security')?.value) || 0;
+        cfg.fees.extraGuestFee   = parseFloat(document.getElementById('fee-extra-guest')?.value) || 0;
+        cfg.fees.extraGuestAfter = parseInt(document.getElementById('fee-extra-guest-after')?.value) || 2;
         save('fees', cfg.fees);
         showToast('Fees saved');
     }
 
     // ────────────────────────────────────────────────────────
-    // DISCOUNTS PANEL
     // ────────────────────────────────────────────────────────
+    // DISCOUNTS PANEL (Read-Only Information & Promo Codes)
+    // Synchronized with Property Listing Editor
+    // ────────────────────────────────────────────────────────
+    function getActivePropertyDiscounts() {
+        const prop = PROPERTIES[state.selectedProperty] || PROPERTIES['somajiguda'];
+        const baseRules = [
+            {
+                id: 'weekly',
+                shortTitle: 'Weekly Stay',
+                name: 'Weekly Stay Discount',
+                percentage: 10,
+                code: 'WEEKLY10',
+                condition: 'Min 7 nights',
+                status: 'active'
+            },
+            {
+                id: 'monthly',
+                shortTitle: 'Monthly Stay',
+                name: 'Monthly Stay Discount',
+                percentage: 20,
+                code: 'MONTHLY20',
+                condition: 'Min 28 nights',
+                status: 'active'
+            },
+            {
+                id: 'earlyBird',
+                shortTitle: 'Early Bird',
+                name: 'Early Bird Promotion',
+                percentage: 15,
+                code: 'EARLY15',
+                condition: '30+ days prior',
+                status: 'active'
+            },
+            {
+                id: 'lastMinute',
+                shortTitle: 'Last Minute',
+                name: 'Last Minute Deal',
+                percentage: 10,
+                code: 'LASTMIN10',
+                condition: 'Within 48 hours',
+                status: 'active'
+            }
+        ];
+
+        // Update percentages from property definition if present
+        if (Array.isArray(prop.discounts)) {
+            prop.discounts.forEach(pd => {
+                const match = baseRules.find(r => r.id === pd.id || r.name.toLowerCase().includes(pd.id.toLowerCase()));
+                if (match) {
+                    if (pd.percentage !== undefined) match.percentage = pd.percentage;
+                    if (pd.status !== undefined) match.status = pd.status;
+                }
+            });
+        }
+
+        // Check localStorage editor promos
+        try {
+            const editorPromos = JSON.parse(localStorage.getItem('ph_cal_discounts'));
+            if (editorPromos) {
+                if (editorPromos.weekly?.pct !== undefined) baseRules[0].percentage = editorPromos.weekly.pct;
+                if (editorPromos.weekly?.enabled !== undefined) baseRules[0].status = editorPromos.weekly.enabled ? 'active' : 'inactive';
+                if (editorPromos.monthly?.pct !== undefined) baseRules[1].percentage = editorPromos.monthly.pct;
+                if (editorPromos.monthly?.enabled !== undefined) baseRules[1].status = editorPromos.monthly.enabled ? 'active' : 'inactive';
+                if (editorPromos.earlyBird?.pct !== undefined) baseRules[2].percentage = editorPromos.earlyBird.pct;
+                if (editorPromos.earlyBird?.enabled !== undefined) baseRules[2].status = editorPromos.earlyBird.enabled ? 'active' : 'inactive';
+                if (editorPromos.lastMinute?.pct !== undefined) baseRules[3].percentage = editorPromos.lastMinute.pct;
+                if (editorPromos.lastMinute?.enabled !== undefined) baseRules[3].status = editorPromos.lastMinute.enabled ? 'active' : 'inactive';
+            }
+        } catch (e) {}
+
+        // Regenerate standard promo codes to match percentage
+        baseRules[0].code = `WEEKLY${baseRules[0].percentage}`;
+        baseRules[1].code = `MONTHLY${baseRules[1].percentage}`;
+        baseRules[2].code = `EARLY${baseRules[2].percentage}`;
+        baseRules[3].code = `LASTMIN${baseRules[3].percentage}`;
+
+        const rules = [...baseRules];
+
+        // Merge any custom coupon codes from DiscountEngine (excluding standard duplicates)
+        if (window.DiscountEngine && Array.isArray(window.DiscountEngine.data)) {
+            window.DiscountEngine.data.forEach(engineRule => {
+                const nameLow = (engineRule.name || '').toLowerCase();
+                const isStandard = nameLow.includes('weekly') || nameLow.includes('monthly') || 
+                                   nameLow.includes('early bird') || nameLow.includes('last minute');
+                if (isStandard) {
+                    if (nameLow.includes('weekly')) {
+                        rules[0].percentage = engineRule.percentage || rules[0].percentage;
+                        rules[0].code = engineRule.couponCode || `WEEKLY${rules[0].percentage}`;
+                        if (engineRule.status) rules[0].status = engineRule.status;
+                    } else if (nameLow.includes('monthly')) {
+                        rules[1].percentage = engineRule.percentage || rules[1].percentage;
+                        rules[1].code = engineRule.couponCode || `MONTHLY${rules[1].percentage}`;
+                        if (engineRule.status) rules[1].status = engineRule.status;
+                    } else if (nameLow.includes('early')) {
+                        rules[2].percentage = engineRule.percentage || rules[2].percentage;
+                        rules[2].code = engineRule.couponCode || `EARLY${rules[2].percentage}`;
+                        if (engineRule.status) rules[2].status = engineRule.status;
+                    } else if (nameLow.includes('last')) {
+                        rules[3].percentage = engineRule.percentage || rules[3].percentage;
+                        rules[3].code = engineRule.couponCode || `LASTMIN${rules[3].percentage}`;
+                        if (engineRule.status) rules[3].status = engineRule.status;
+                    }
+                } else if (engineRule.percentage > 0) {
+                    const code = engineRule.couponCode || ('SAVE' + engineRule.percentage);
+                    rules.push({
+                        id: engineRule.id,
+                        shortTitle: engineRule.name.slice(0, 16),
+                        name: engineRule.name,
+                        percentage: engineRule.percentage,
+                        code: code,
+                        condition: engineRule.description || `Special promotion`,
+                        status: engineRule.status || 'active'
+                    });
+                }
+            });
+        }
+
+        return rules;
+    }
+
     function openDiscounts() { 
         openPanel('panel-discounts'); 
         populatePricingSummary(); 
+        renderDiscountsPanel();
     }
 
     function populatePricingSummary() {
-        const key = state.selectedDateKey || dateKey(new Date().getFullYear(), new Date().getMonth(), new Date().getDate());
+        const key = state.selectedDateKey || dateKey(state.year, state.month, 1);
+        const parts = key.split('-').map(Number);
+        const y = parts[0], m = parts[1] - 1, d = parts[2];
 
-        // Format date for header
-        const d = new Date(key + 'T00:00:00');
-        const dateHeader   = document.getElementById('disc-cal-panel-date');
-        const dayHeader    = document.getElementById('disc-cal-panel-day');
-        const dayNames     = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-        const monthNames   = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-        if (dateHeader) dateHeader.textContent = `${monthNames[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
-        if (dayHeader)  dayHeader.textContent  = dayNames[d.getDay()];
-
-        const basePrice = cfg.pricing.basePrice || 5000;
-        let finalPrice  = basePrice;
-        let appliedDisc = null;
-
-        if (window.DiscountEngine) {
-            appliedDisc = window.DiscountEngine.getNightlyDiscountForDate(key);
+        const dateObj = new Date(y, m, d);
+        const dayHeader = document.getElementById('disc-cal-panel-day');
+        const dayNames  = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+        const monthNames= ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        if (dayHeader) {
+            dayHeader.textContent = `${monthNames[m]} ${d}, ${y} (${dayNames[dateObj.getDay()]})`;
         }
+
+        const dayPrice = priceForDay(y, m, d);
 
         const baseEl = document.getElementById('cal-summary-base');
-        if (baseEl) baseEl.textContent = `₹${basePrice.toLocaleString('en-IN')}`;
+        if (baseEl) baseEl.textContent = `₹${dayPrice.toLocaleString('en-IN')}`;
 
-        const discStatus = document.getElementById('cal-discount-status');
-        if (discStatus) {
-            if (appliedDisc) {
-                const savings = Math.round(basePrice * (appliedDisc.percentage / 100));
-                finalPrice = basePrice - savings;
-                discStatus.className = 'disc-cal-active-discount';
-                discStatus.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg> ${appliedDisc.name} — ${appliedDisc.percentage}% OFF`;
+        const rateTypeEl = document.getElementById('cal-summary-rate-type');
+        if (rateTypeEl) {
+            const isWeekend = dateObj.getDay() === 0 || dateObj.getDay() === 6;
+            const isSeasonal = isDateSeasonal(y, m, d);
+            const isSpecial = !!state.specialDates[key];
+            if (isSpecial) {
+                rateTypeEl.textContent = 'Special Rate';
+                rateTypeEl.className = 'text-[10px] font-bold uppercase tracking-wider text-[#ea580c] bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-md';
+            } else if (isSeasonal) {
+                rateTypeEl.textContent = 'Seasonal Peak';
+                rateTypeEl.className = 'text-[10px] font-bold uppercase tracking-wider text-[#ea580c] bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-md';
+            } else if (isWeekend) {
+                rateTypeEl.textContent = 'Weekend Rate';
+                rateTypeEl.className = 'text-[10px] font-bold uppercase tracking-wider text-[#F57C28] bg-orange-50 border border-orange-200 px-2 py-0.5 rounded-md';
             } else {
-                discStatus.className = 'disc-cal-no-discount';
-                discStatus.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/></svg> No discount applied`;
+                rateTypeEl.textContent = 'Standard Rate';
+                rateTypeEl.className = 'text-[10px] font-bold uppercase tracking-wider text-gray-600 bg-gray-100 border border-gray-200 px-2 py-0.5 rounded-md';
             }
         }
+    }
 
-        const hostFinal  = Math.round(finalPrice * 0.97);
-        const guestPaysEl = document.getElementById('cal-summary-guest-pays');
-        if (guestPaysEl) guestPaysEl.textContent = `₹${finalPrice.toLocaleString('en-IN')}`;
-        const hostRecvEl  = document.getElementById('cal-summary-host-receives');
-        if (hostRecvEl) hostRecvEl.textContent = `₹${hostFinal.toLocaleString('en-IN')}`;
+    function renderDiscountsPanel() {
+        const listEl = document.getElementById('cal-discounts-rules-list');
+        const editLink = document.getElementById('cal-disc-edit-link');
+        
+        if (editLink) {
+            editLink.href = `listing-editor.html?property=${state.selectedProperty}#section-discounts`;
+        }
 
-        if (window.lucide) window.lucide.createIcons();
+        if (!listEl) return;
+
+        const rules = getActivePropertyDiscounts();
+        if (rules.length === 0) {
+            listEl.innerHTML = `<div class="p-3 text-center text-xs text-gray-400 bg-gray-50 rounded-xl border border-gray-100">No discounts configured for this property.</div>`;
+            return;
+        }
+
+        listEl.innerHTML = rules.map(r => {
+            const isActive = r.status === 'active' && r.percentage > 0;
+            const pct = r.percentage || 0;
+            const code = r.code || `SAVE${pct}`;
+
+            return `
+                <div class="p-3 bg-white border border-gray-200/90 rounded-xl hover:border-[#F57C28] hover:shadow-xs transition-all">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="text-xs font-bold text-gray-900 whitespace-nowrap">${escapeHtml(r.shortTitle || r.name)}</span>
+                            <span class="text-[10.5px] font-black text-[#F57C28] bg-orange-50 border border-orange-200/90 px-1.5 py-0.5 rounded-md shrink-0">${pct}% OFF</span>
+                        </div>
+                        <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText('${code}'); CAL.showToast('Copied code: ${code}')" 
+                                class="font-mono text-[11px] font-bold text-gray-700 hover:text-[#F57C28] bg-gray-50 hover:bg-orange-50 border border-gray-200 hover:border-orange-300 px-2.5 py-1 rounded-md transition-colors cursor-pointer shrink-0 flex items-center gap-1.5"
+                                title="Click to copy coupon code">
+                            <span>${code}</span>
+                            <span class="material-symbols-outlined text-[13px] text-gray-400">content_copy</span>
+                        </button>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] pt-1.5 border-t border-gray-100">
+                        <span class="font-medium text-gray-600">${escapeHtml(r.condition)}</span>
+                        <span class="text-[10.5px] text-gray-400 font-medium shrink-0">Applied at checkout</span>
+                    </div>
+                </div>`;
+        }).join('');
+    }
+
+    function saveDirectDiscounts() {
+        // Maintained for backwards compatibility: discounts are read-only in calendar
+        renderDiscountsPanel();
     }
 
     function saveDiscounts() {
-        // Discontinued since discounts are centrally managed in listing editor
+        renderDiscountsPanel();
     }
 
     // ────────────────────────────────────────────────────────
@@ -523,18 +1095,11 @@ const CAL = (function () {
         const a = cfg.availability;
         setVal('avail-min', a.minNights);
         setVal('avail-max', a.maxNights);
-        setVal('avail-advance', a.advanceNotice);
-        setVal('avail-cutoff', a.sameDayCutoff);
-        setVal('avail-prep', a.prepTime);
-        setVal('avail-window', a.window);
-        // Check-in days
         [0,1,2,3,4,5,6].forEach(d => {
-            const el = document.getElementById(`avail-checkin-${d}`);
-            if (el) el.checked = a.checkinDays.includes(d);
-        });
-        [0,1,2,3,4,5,6].forEach(d => {
-            const el = document.getElementById(`avail-checkout-${d}`);
-            if (el) el.checked = a.checkoutDays.includes(d);
+            const elIn = document.getElementById(`avail-checkin-${d}`);
+            if (elIn) elIn.checked = a.checkinDays ? a.checkinDays.includes(d) : true;
+            const elOut = document.getElementById(`avail-checkout-${d}`);
+            if (elOut) elOut.checked = a.checkoutDays ? a.checkoutDays.includes(d) : true;
         });
     }
 
@@ -545,10 +1110,6 @@ const CAL = (function () {
         if (isNaN(max) || max < min) { showToast('Maximum nights must be ≥ minimum', 'error'); return; }
         cfg.availability.minNights    = min;
         cfg.availability.maxNights    = max;
-        cfg.availability.advanceNotice = document.getElementById('avail-advance')?.value || 'same-day';
-        cfg.availability.sameDayCutoff = document.getElementById('avail-cutoff')?.value || '12:00';
-        cfg.availability.prepTime     = parseInt(document.getElementById('avail-prep')?.value) || 0;
-        cfg.availability.window       = document.getElementById('avail-window')?.value || '12months';
         cfg.availability.checkinDays  = [0,1,2,3,4,5,6].filter(d => document.getElementById(`avail-checkin-${d}`)?.checked);
         cfg.availability.checkoutDays = [0,1,2,3,4,5,6].filter(d => document.getElementById(`avail-checkout-${d}`)?.checked);
         save('availability', cfg.availability);
@@ -564,10 +1125,9 @@ const CAL = (function () {
     const CANX_POLICIES = {
         flexible:    { label: 'Flexible',   desc: 'Full refund 1 day prior to arrival. 50% refund anytime after.' },
         moderate:    { label: 'Moderate',   desc: 'Full refund 5 days prior. 50% refund anytime after.' },
-        firm:        { label: 'Firm',       desc: 'Full refund for cancellations made within 48 hours of booking, if the check-in date is at least 14 days away.' },
-        strict:      { label: 'Strict',     desc: '50% refund for cancellations made at least 1 week before check-in. No refund after that.' },
-        'long-term': { label: 'Long-term',  desc: 'Full refund if cancelled within 48 hours of booking. 50% refund if cancelled 28+ days before check-in.' },
-        custom:      { label: 'Custom',     desc: 'You define your own terms. PauseHour support required.' },
+        firm:        { label: 'Firm',       desc: 'Full refund for cancellations made within 48 hours of booking, if check-in is at least 14 days away.' },
+        strict:      { label: 'Strict',     desc: '50% refund for cancellations made at least 1 week before check-in.' },
+        'long-term': { label: 'Long-term',  desc: 'Full refund if cancelled within 48 hours of booking. 50% refund if cancelled 28+ days before.' },
     };
 
     function populateCancellationForm() {
@@ -575,8 +1135,6 @@ const CAL = (function () {
             const val = el.dataset.policy;
             el.classList.toggle('selected', val === cfg.cancellation.policy);
         });
-        setChecked('canx-non-refundable', cfg.cancellation.nonRefundable);
-        setVal('canx-nr-discount', cfg.cancellation.nonRefundableDiscount);
         updateCanxDesc();
     }
 
@@ -592,8 +1150,6 @@ const CAL = (function () {
     }
 
     function saveCancellation() {
-        cfg.cancellation.nonRefundable         = document.getElementById('canx-non-refundable')?.checked || false;
-        cfg.cancellation.nonRefundableDiscount = parseFloat(document.getElementById('canx-nr-discount')?.value) || 10;
         save('cancellation', cfg.cancellation);
         refreshMainPanelSummaries();
         showToast('Cancellation policy saved');
@@ -612,7 +1168,8 @@ const CAL = (function () {
         const monthAbbr = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
         const label = `${dayNames[dow]}, ${monthAbbr[parseInt(parts[1])-1]} ${day}`;
 
-        document.getElementById('day-editor-label').textContent = label;
+        const labelEl = document.getElementById('day-editor-label');
+        if (labelEl) labelEl.textContent = label;
 
         const special = state.specialDates[key] || {};
         setVal('day-price', special.price || priceForDay(parseInt(parts[0]), parseInt(parts[1])-1, day));
@@ -621,7 +1178,6 @@ const CAL = (function () {
         setVal('day-notes', special.notes || '');
         setChecked('day-blocked', state.blockedDates.has(key));
 
-        // Store current key on form
         panel.dataset.key = key;
         panel.dataset.day = day;
 
@@ -660,79 +1216,82 @@ const CAL = (function () {
     // ────────────────────────────────────────────────────────
     // BOOKING DETAILS DRAWER
     // ────────────────────────────────────────────────────────
-    const bookingCache = {};
-    
     function openBookingDetails(booking) {
-        openPanel('panel-booking-loading');
-        
-        // Cache simulation
-        const delay = bookingCache[booking.id] ? 100 : 600;
-        
-        setTimeout(() => {
-            bookingCache[booking.id] = true;
-            populateBookingDrawer(booking);
-            // Replace loading panel in stack with details panel
-            if (panelStack[panelStack.length - 1] === 'panel-booking-loading') {
-                panelStack.pop(); 
-            }
-            openPanel('panel-booking-details');
-        }, delay);
+        populateBookingDrawer(booking);
+        openPanel('panel-booking-details');
     }
 
     function populateBookingDrawer(b) {
-        document.getElementById('bk-guest-photo').src = b.guestPhoto;
-        document.getElementById('bk-guest-name').textContent = b.guestName;
-        document.getElementById('bk-guest-verified').style.display = b.verified ? 'inline-flex' : 'none';
-        
-        const statusEl = document.getElementById('bk-status-badge');
-        const statusMap = { checkin: 'Check-in Today', occupied: 'Occupied', checkout: 'Checkout', pending: 'Pending', cancelled: 'Cancelled' };
-        statusEl.textContent = statusMap[b.status] || 'Confirmed';
-        statusEl.className = `badge badge-${b.status === 'checkin' ? 'orange' : b.status === 'occupied' ? 'blue' : b.status === 'checkout' ? 'green' : b.status === 'cancelled' ? 'red' : 'yellow'} text-[10px]`;
+        const prop = PROPERTIES[b.propertyId] || {};
 
-        document.getElementById('bk-id').textContent = b.id;
-        document.getElementById('bk-checkin').textContent = new Date(b.checkIn).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-        document.getElementById('bk-checkout').textContent = new Date(b.checkOut).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-        
-        const nights = Math.round((new Date(b.checkOut) - new Date(b.checkIn)) / (1000 * 60 * 60 * 24));
-        document.getElementById('bk-nights').textContent = `${nights} Night${nights !== 1 ? 's' : ''}`;
-        
-        const totalGuests = b.adults + b.children + b.infants + b.pets;
-        document.getElementById('bk-guests-total').textContent = `${totalGuests} Guest${totalGuests !== 1 ? 's' : ''}`;
-        document.getElementById('bk-guests-breakdown').textContent = `${b.adults} Adults${b.children ? `, ${b.children} Children` : ''}${b.infants ? `, ${b.infants} Infants` : ''}${b.pets ? `, ${b.pets} Pets` : ''}`;
-        
-        document.getElementById('bk-total-paid').textContent = `₹${b.totalPaid.toLocaleString('en-IN')}`;
-        document.getElementById('bk-payment-status').textContent = b.paymentStatus;
-        
-        document.getElementById('bk-requests').textContent = b.specialRequests || 'None';
-        document.getElementById('bk-phone').textContent = b.phone;
-        document.getElementById('bk-email').textContent = b.email;
-        document.getElementById('bk-source').textContent = b.source;
-        document.getElementById('bk-created').textContent = new Date(b.createdOn).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-        
-        document.getElementById('bk-notes-input').value = b.notes || '';
-        
-        const h = b.history;
-        if (h && h.stays > 0) {
-            document.getElementById('bk-history-section').classList.remove('hidden');
-            document.getElementById('bk-history-stays').textContent = `${h.stays} Stays`;
-            document.getElementById('bk-history-spend').textContent = `₹${h.spend.toLocaleString('en-IN')}`;
-            document.getElementById('bk-history-rating').textContent = `⭐ ${h.rating}`;
-        } else {
-            document.getElementById('bk-history-section').classList.add('hidden');
+        // Property Cover Image Banner
+        const imgEl = document.getElementById('bk-modal-image');
+        if (imgEl) {
+            imgEl.src = b.coverImage || prop.coverImage || 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&q=80&w=800';
+            imgEl.alt = b.propertyName || prop.name || 'Property Cover';
         }
 
-        // Timeline highlighting (mock basic logic)
-        const timelineSteps = document.querySelectorAll('.timeline-step');
-        timelineSteps.forEach(s => s.classList.remove('active'));
-        if (timelineSteps.length > 0) timelineSteps[0].classList.add('active'); // Created
-        if (b.paymentStatus === 'Paid' && timelineSteps.length > 1) timelineSteps[1].classList.add('active');
-        if (b.status === 'checkin' && timelineSteps.length > 2) timelineSteps[2].classList.add('active');
-        if (b.status === 'occupied' && timelineSteps.length > 2) timelineSteps[2].classList.add('active');
-        if (b.status === 'checkout' && timelineSteps.length > 3) timelineSteps[3].classList.add('active');
+        const spaceEl = document.getElementById('bk-space-pill');
+        if (spaceEl) spaceEl.textContent = b.propertyName || prop.name;
+
+        const locEl = document.getElementById('bk-space-location');
+        if (locEl) locEl.textContent = prop.location || 'Hyderabad, India';
+
+        const statusEl = document.getElementById('bk-status-badge');
+        if (statusEl) {
+            statusEl.textContent = b.status;
+            if (b.status === 'Completed') {
+                statusEl.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-black bg-white text-[#F57C28] border border-orange-200 shadow-sm';
+            } else if (b.status === 'Cancelled') {
+                statusEl.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-black bg-white text-gray-700 border border-gray-300 shadow-sm';
+            } else {
+                statusEl.className = 'px-2.5 py-0.5 rounded-full text-[10.5px] font-black bg-white text-emerald-700 border border-emerald-300 shadow-sm';
+            }
+        }
+
+        const avatarEl = document.getElementById('bk-guest-avatar');
+        if (avatarEl) {
+            avatarEl.textContent = b.guestInitials || (b.guestName ? b.guestName.split(' ').map(n => n[0]).join('').slice(0, 2) : 'G');
+        }
+
+        const nameEl = document.getElementById('bk-guest-name');
+        if (nameEl) nameEl.textContent = b.guestName;
+
+        const idEl = document.getElementById('bk-id');
+        if (idEl) idEl.textContent = `#${b.id}`;
+
+        const checkinEl = document.getElementById('bk-checkin');
+        if (checkinEl) checkinEl.textContent = new Date(b.checkIn).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+        const checkoutEl = document.getElementById('bk-checkout');
+        if (checkoutEl) checkoutEl.textContent = new Date(b.checkOut).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+        const nightsEl = document.getElementById('bk-nights');
+        if (nightsEl) nightsEl.textContent = `${b.nights} night${b.nights !== 1 ? 's' : ''}`;
+
+        const guestsTotalEl = document.getElementById('bk-guests-total');
+        if (guestsTotalEl) {
+            const total = (b.adults || 0) + (b.children || 0) || 2;
+            guestsTotalEl.textContent = `${total} guest${total !== 1 ? 's' : ''}`;
+        }
+
+        const calcBaseEl = document.getElementById('bk-calc-base');
+        if (calcBaseEl) calcBaseEl.textContent = `₹${(b.baseAmount || Math.round(b.totalPaid * 0.9)).toLocaleString('en-IN')}`;
+
+        const calcCleaningEl = document.getElementById('bk-calc-cleaning');
+        if (calcCleaningEl) calcCleaningEl.textContent = `₹${(b.cleaningFee || 0).toLocaleString('en-IN')}`;
+
+        const calcPlatformEl = document.getElementById('bk-calc-platform');
+        if (calcPlatformEl) calcPlatformEl.textContent = `₹${(b.platformFee || Math.round(b.totalPaid * 0.05)).toLocaleString('en-IN')}`;
+
+        const totalPaidEl = document.getElementById('bk-total-paid');
+        if (totalPaidEl) totalPaidEl.textContent = `₹${b.totalPaid.toLocaleString('en-IN')}`;
     }
 
-    function saveBookingNotes() {
-        showToast('Notes saved privately');
+    function viewInBookings() {
+        if (typeof switchTab === 'function') {
+            switchTab('bookings');
+        }
     }
 
     // ────────────────────────────────────────────────────────
@@ -740,20 +1299,42 @@ const CAL = (function () {
     // ────────────────────────────────────────────────────────
     function openSeasonalPricing() { openPanel('panel-seasonal'); populateSeasonalList(); }
 
+    function formatSeasonDate(dateStr) {
+        if (!dateStr) return '';
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return dateStr;
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const day = parseInt(parts[2], 10);
+        const month = months[parseInt(parts[1], 10) - 1] || parts[1];
+        const year = parts[0];
+        return `${day} ${month} ${year}`;
+    }
+
     function populateSeasonalList() {
         const list = document.getElementById('seasonal-list');
         if (!list) return;
         if (state.seasonalPricing.length === 0) {
-            list.innerHTML = '<p class="text-xs text-gray-400 py-4 text-center">No seasonal pricing set yet.</p>';
+            list.innerHTML = '<p class="text-xs text-gray-400 py-3 text-center">No seasonal pricing set yet.</p>';
             return;
         }
         list.innerHTML = state.seasonalPricing.map((s, i) => `
-            <div class="flex items-center justify-between p-3 border border-gray-100 rounded-xl">
-                <div>
-                    <p class="text-sm font-semibold text-gray-900">${s.name}</p>
-                    <p class="text-xs text-gray-400">${s.start} → ${s.end} · ₹${parseFloat(s.price).toLocaleString('en-IN')}/night</p>
+            <div class="p-3 bg-orange-50/40 border border-orange-200/80 rounded-xl space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="w-2 h-2 rounded-full bg-[#F57C28] shrink-0"></span>
+                        <p class="text-xs font-bold text-gray-900 truncate">${escapeHtml(s.name)}</p>
+                    </div>
+                    <button type="button" onclick="CAL.removeSeasonalPricing(${i})" class="text-[11px] font-bold text-red-500 hover:text-red-700 hover:underline shrink-0 cursor-pointer transition-colors">
+                        Remove
+                    </button>
                 </div>
-                <button onclick="CAL.removeSeasonalPricing(${i})" class="text-xs text-red-500 hover:underline">Remove</button>
+                <div class="flex items-center justify-between text-xs pt-1.5 border-t border-orange-100">
+                    <span class="text-[11px] font-medium text-gray-500 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[13px] text-gray-400">calendar_month</span>
+                        ${formatSeasonDate(s.start)} – ${formatSeasonDate(s.end)}
+                    </span>
+                    <span class="font-bold text-[#F57C28] text-xs">₹${parseFloat(s.price).toLocaleString('en-IN')}<span class="text-[10px] font-normal text-gray-500">/nt</span></span>
+                </div>
             </div>`).join('');
     }
 
@@ -772,11 +1353,11 @@ const CAL = (function () {
         saveSeasonalPricing();
         populateSeasonalList();
         render();
-        // Clear form
-        if(document.getElementById('season-name')) document.getElementById('season-name').value = '';
-        if(document.getElementById('season-start')) document.getElementById('season-start').value = '';
-        if(document.getElementById('season-end')) document.getElementById('season-end').value = '';
-        if(document.getElementById('season-price')) document.getElementById('season-price').value = '';
+
+        if (document.getElementById('season-name')) document.getElementById('season-name').value = '';
+        if (document.getElementById('season-start')) document.getElementById('season-start').value = '';
+        if (document.getElementById('season-end')) document.getElementById('season-end').value = '';
+        if (document.getElementById('season-price')) document.getElementById('season-price').value = '';
         showToast('Seasonal pricing added');
     }
 
@@ -787,9 +1368,6 @@ const CAL = (function () {
         render();
     }
 
-    // ────────────────────────────────────────────────────────
-    // EXTERNAL SYNC (coming soon UI)
-    // ────────────────────────────────────────────────────────
     function openExternalSync() { openPanel('panel-ext-sync'); }
 
     // ────────────────────────────────────────────────────────
@@ -814,31 +1392,98 @@ const CAL = (function () {
         toast._timer = setTimeout(() => { toast.style.opacity = '0'; }, 2800);
     }
 
-    // ── Discount summary badge in main panel ─────────────────
     function updateDiscountsSummaryBadge() {
         const el = document.getElementById('panel-discounts-summary');
-        if (!el || !window.DiscountEngine) return;
-        const active = window.DiscountEngine.getActiveCount();
-        const total  = window.DiscountEngine.data.length;
-        el.textContent = active > 0
-            ? `${active} active discount${active > 1 ? 's' : ''}`
-            : total > 0 ? `${total} configured, none active` : 'No discounts configured';
+        if (!el) return;
+        el.textContent = 'Weekly, Monthly, Early Bird & Last Minute';
     }
 
-    // Stub – discounts are now managed in Listing Editor
     function populateDiscountsForm() {}
+    function showTooltip() {}
+    function hideTooltip() {}
+    function saveBookingNotes() { showToast('Notes saved privately'); }
 
     // ── Public API ───────────────────────────────────────────
-    return {
+    let _calListenersAttached = false;
+
+    function syncPublishedListings() {
+        try {
+            const pub = JSON.parse(localStorage.getItem('pausehour_published_listings') || '[]');
+            pub.forEach(item => {
+                if (!item) return;
+                const pid = item.id || (item.title ? item.title.toLowerCase().replace(/\s+/g, '-') : '');
+                if (pid && !PROPERTIES[pid]) {
+                    PROPERTIES[pid] = {
+                        id: pid,
+                        name: item.title || 'Curated Space',
+                        shortName: item.title || 'Space',
+                        basePrice: parseFloat(item.basePrice) || 12000,
+                        weekendAdj: 15,
+                        weekendType: 'percent',
+                        location: item.location || 'Hyderabad',
+                        coverImage: (item.uploadedPhotos && item.uploadedPhotos[0]) || 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&q=80&w=800',
+                        minNights: 1,
+                        maxGuests: item.guests || 4,
+                        discounts: []
+                    };
+                    const sel = document.getElementById('cal-property-select');
+                    if (sel && !sel.querySelector(`option[value="${pid}"]`)) {
+                        const opt = document.createElement('option');
+                        opt.value = pid;
+                        opt.textContent = `${item.title} · ${item.location || 'Hyderabad'}`;
+                        sel.appendChild(opt);
+                    }
+                }
+            });
+        } catch (e) {}
+    }
+
+    // ── Public API ───────────────────────────────────────────
+    const publicApi = {
         init() {
-            render();
+            // Restore navigated month or guarantee dynamic current date
+            const curDate = new Date();
+            let savedY = null, savedM = null;
+            try {
+                const s = JSON.parse(sessionStorage.getItem('ph_cal_active_month') || '{}');
+                if (typeof s.year === 'number' && typeof s.month === 'number') {
+                    savedY = s.year;
+                    savedM = s.month;
+                }
+            } catch (e) {}
+
+            if (savedY !== null && savedM !== null) {
+                state.year = savedY;
+                state.month = savedM;
+            } else if (typeof state.year !== 'number' || typeof state.month !== 'number') {
+                state.year = curDate.getFullYear();
+                state.month = curDate.getMonth();
+            }
+
+            syncPublishedListings();
+            selectProperty(state.selectedProperty || 'somajiguda');
             openMainPanel();
             updateDiscountsSummaryBadge();
-            // Re-render calendar and update summary when discounts change
-            window.addEventListener('discountsUpdated', () => {
-                render();
-                updateDiscountsSummaryBadge();
-            });
+
+            if (!_calListenersAttached) {
+                _calListenersAttached = true;
+                window.addEventListener('discountsUpdated', () => {
+                    render();
+                    updateDiscountsSummaryBadge();
+                    if (document.getElementById('panel-discounts') && !document.getElementById('panel-discounts').classList.contains('hidden')) {
+                        renderDiscountsPanel();
+                    }
+                });
+                window.addEventListener('storage', (e) => {
+                    if (e.key === 'ph_cal_discounts' || e.key === 'ph_global_discounts' || e.key === 'pausehour_bookings') {
+                        render();
+                        updateDiscountsSummaryBadge();
+                        if (document.getElementById('panel-discounts') && !document.getElementById('panel-discounts').classList.contains('hidden')) {
+                            renderDiscountsPanel();
+                        }
+                    }
+                });
+            }
         },
         render,
         shiftMonth,
@@ -850,6 +1495,8 @@ const CAL = (function () {
         openPricing,
         openFees,
         openDiscounts,
+        renderDiscountsPanel,
+        getActivePropertyDiscounts,
         openAvailability,
         openCancellation,
         openSeasonalPricing,
@@ -857,18 +1504,34 @@ const CAL = (function () {
         savePricing,
         saveFees,
         saveDiscounts,
+        saveDirectDiscounts,
         saveAvailability,
         saveCancellation,
         saveDayEditor,
         addSeasonalPricing,
         removeSeasonalPricing,
         updateWeekendPreview,
+        updateSliderFill: () => {},
         selectCancellationPolicy,
+        selectProperty,
+        viewInBookings,
         showToast,
         populateDiscountsForm,
         showTooltip,
         hideTooltip,
         saveBookingNotes,
+        get state() { return state; },
         get cfg() { return cfg; },
     };
+
+    return publicApi;
 })();
+
+// Auto-boot if calendar grid element is present in DOM
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        if (document.getElementById('cal-grid')) CAL.init();
+    });
+} else {
+    if (document.getElementById('cal-grid')) CAL.init();
+}

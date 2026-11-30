@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>My Trips | PauseHour</title>
+<meta name="description" content="View your luxury stay bookings, itineraries, and refund details on PauseHour.">
+<script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "brand-orange": "#F57C28",
+                    "brand-orange-hover": "#e06b1b",
+                    "brand-orange-light": "#fef4ec",
+                    "primary": "#0f3b40",
+                    "primary-hover": "#0a2b2f",
+                    "gold-accent": "#d4a373",
+                    "sand": "#f8f6f2",
+                    "sand-muted": "#f1ede6",
+                    "dark": "#121617",
+                    "on-surface": "#1a1a1a",
+                    "on-surface-muted": "#687076",
+                    "surface": "#ffffff",
+                    "outline-light": "#e8e5df"
+                },
+                borderRadius: {
+                    "DEFAULT": "0.5rem",
+                    "lg": "0.75rem",
+                    "xl": "1rem",
+                    "2xl": "1.25rem",
+                    "3xl": "1.75rem",
+                    "4xl": "2.25rem",
+                    "full": "9999px"
+                },
+                fontFamily: {
+                    "sans": ["Inter", "system-ui", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+                    "serif": ["Playfair Display", "Georgia", "serif"]
+                },
+                boxShadow: {
+                    "apple": "0 10px 30px -10px rgba(0, 0, 0, 0.08)",
+                    "apple-hover": "0 20px 40px -15px rgba(0, 0, 0, 0.12)",
+                    "glass": "0 20px 50px rgba(0, 0, 0, 0.18)",
+                    "orange-glow": "0 8px 25px -4px rgba(245, 124, 40, 0.3)"
+                }
+            }
+        }
+    }
+</script>
+
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/global.css">
+<style>
+    .trip-tab-btn {
+        padding: 8px 22px;
+        border-radius: 9999px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #6b7280;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    .trip-tab-btn.active {
+        background-color: #F57C28;
+        color: #ffffff;
+        box-shadow: 0 4px 14px rgba(245, 124, 40, 0.25);
+    }
+    .trip-card {
+        background: #ffffff;
+        border: 1px solid rgba(0,0,0,0.08);
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.03);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .trip-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 28px rgba(0,0,0,0.07);
+        border-color: rgba(245, 124, 40, 0.25);
+    }
+    .modal-backdrop {
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+    }
+</style>
+</head>
+<body class="bg-[#f8f6f2] text-gray-900 font-sans antialiased min-h-screen flex flex-col">
+
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 left-0 w-full z-40 transition-all duration-300 bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-6 md:px-10 py-3.5 flex flex-col gap-3.5">
+        <div class="flex items-center justify-between">
+            <a href="../../" class="shrink-0 flex items-center transition-opacity hover:opacity-80">
+                <img src="../../assets/images/pausehour_logo.png" alt="PauseHour Logo" class="h-7 md:h-8 w-auto object-contain">
+            </a>
+
+            <nav class="hidden md:flex items-center gap-10">
+                <a class="text-gray-900 font-bold text-sm border-b-2 border-[#F57C28] pb-0.5 tracking-tight" href="explore.html">Spaces</a>
+                <a class="text-gray-600 hover:text-gray-900 font-semibold text-sm transition-colors tracking-tight" href="../partner/onboarding.html">Partner</a>
+            </nav>
+
+            <div id="nav-auth-container" class="flex items-center gap-5 relative shrink-0">
+                <a href="favourites.html" class="text-gray-600 hover:text-gray-900 transition-all p-1 hover:scale-110 shrink-0" title="Wishlist">
+                    <span class="material-symbols-outlined text-2xl">favorite</span>
+                </a>
+                <div class="relative shrink-0" id="ph-bell-wrapper">
+                    <button class="text-gray-600 hover:text-gray-900 transition-all p-1.5 rounded-full hover:bg-gray-100 block focus:outline-none cursor-pointer" title="Notifications" id="ph-bell-btn" onclick="toggleNotifDropdown()">
+                        <span class="material-symbols-outlined text-2xl">notifications</span>
+                    </button>
+                </div>
+                <div class="relative shrink-0" id="ph-profile-wrapper">
+                    <button onclick="toggleProfileDropdown()" class="w-10 h-10 rounded-full bg-gray-100 text-gray-700 border border-gray-200 flex items-center justify-center hover:scale-105 transition-transform cursor-pointer focus:outline-none" id="ph-profile-btn" title="Profile">
+                        <span class="material-symbols-outlined text-xl">person</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Section -->
+<main class="flex-1 pt-28 pb-24 px-6 md:px-10">
+    <div class="max-w-[1080px] mx-auto w-full">
+        
+        <!-- Header Title & Filter Tabs -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
+            <div>
+                <h1 class="font-sans text-3xl md:text-4xl font-bold text-gray-900 tracking-tight">My Trips</h1>
+            </div>
+
+            <!-- Tabs: Upcoming, Past, Cancelled -->
+            <div class="flex items-center gap-2 bg-white p-1.5 rounded-full border border-gray-200 shadow-sm w-fit">
+                <button onclick="switchTripTab('upcoming')" id="tab-upcoming" class="trip-tab-btn active">Upcoming</button>
+                <button onclick="switchTripTab('past')" id="tab-past" class="trip-tab-btn">Past</button>
+                <button onclick="switchTripTab('cancelled')" id="tab-cancelled" class="trip-tab-btn">Cancelled</button>
+            </div>
+        </div>
+
+        <!-- Trips List Container -->
+        <div id="trips-list-container" class="space-y-5">
+            <!-- Rendered by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="trips-empty-state" class="hidden">
+            <div class="bg-white rounded-2xl border border-gray-200/80 p-12 text-center max-w-md mx-auto shadow-sm my-8">
+                <h3 class="font-sans text-xl font-bold text-gray-900 mb-2" id="empty-state-title">No trips found</h3>
+                <p class="text-xs text-gray-500 mb-6 leading-relaxed" id="empty-state-desc">
+                    When you reserve a space on PauseHour, your itinerary will appear here.
+                </p>
+                <a href="explore.html" id="empty-state-cta" class="inline-flex items-center justify-center px-6 py-2.5 bg-[#F57C28] hover:bg-[#e06918] text-white font-bold text-xs rounded-full transition-all shadow-sm">
+                    Explore Spaces
+                </a>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- ============================================ -->
+<!-- Booking Detail Modal                         -->
+<!-- ============================================ -->
+<div id="booking-detail-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 md:p-6">
+    <!-- Backdrop -->
+    <div class="modal-backdrop fixed inset-0 bg-black/50 transition-opacity" onclick="closeBookingDetailModal()"></div>
+    
+    <!-- Modal Dialog -->
+    <div class="relative bg-white rounded-2xl max-w-xl w-full max-h-[88vh] overflow-hidden shadow-2xl z-10 border border-gray-100 flex flex-col">
+        
+        <!-- Header -->
+        <div class="sticky top-0 bg-white px-6 py-4 border-b border-gray-100 flex items-center justify-between z-20">
+            <div>
+                <h3 class="font-bold text-gray-900 text-base">Booking Details</h3>
+                <p id="modal-booking-id-tag" class="text-xs text-gray-400 font-mono">ID: #PH-0000</p>
+            </div>
+            <button onclick="closeBookingDetailModal()" class="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-gray-700 flex items-center justify-center text-sm font-bold transition-colors">
+                ✕
+            </button>
+        </div>
+
+        <!-- Scrollable Body -->
+        <div class="p-6 space-y-5 overflow-y-auto flex-1" id="modal-body-content">
+            <!-- Injected by openBookingDetailModal -->
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- Cancellation Confirmation Modal              -->
+<!-- ============================================ -->
+<div id="cancellation-confirm-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div class="modal-backdrop fixed inset-0 bg-black/50 transition-opacity" onclick="closeCancelConfirmModal()"></div>
+    <div class="relative bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl z-10 border border-gray-100 space-y-4 text-center">
+        <div>
+            <h4 class="font-sans text-lg font-bold text-gray-900">Do you want to cancel this reservation?</h4>
+            <p class="text-xs text-gray-500 mt-1.5 leading-relaxed" id="cancel-modal-summary">
+                A full refund will be processed directly back to your payment bank.
+            </p>
+        </div>
+
+        <div class="p-3 bg-gray-50 rounded-xl text-xs space-y-1.5 text-left border border-gray-100">
+            <div class="flex justify-between text-gray-500">
+                <span>Property</span>
+                <span id="cancel-summary-title" class="font-bold text-gray-900 truncate max-w-[170px]">Space</span>
+            </div>
+            <div class="flex justify-between text-gray-500">
+                <span>Refund Amount</span>
+                <span id="cancel-summary-refund" class="font-bold text-emerald-700">₹0</span>
+            </div>
+            <div class="flex justify-between text-gray-500 pt-1.5 border-t border-gray-200">
+                <span>Refund to</span>
+                <span id="cancel-summary-bank" class="font-bold text-gray-900 truncate max-w-[170px]">HDFC Bank</span>
+            </div>
+        </div>
+
+        <div class="flex gap-2.5 pt-1">
+            <button onclick="closeCancelConfirmModal()" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-semibold text-gray-700 bg-gray-100 hover:bg-gray-200 transition-colors">
+                No
+            </button>
+            <button id="btn-execute-cancellation" onclick="proceedCancellation()" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition-colors">
+                Yes, Cancel
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================ -->
+<!-- Main JavaScript Logic                        -->
+<!-- ============================================ -->
+<script>
+let activeTab = 'upcoming';
+let tripsData = { upcomingTrips: [], pastTrips: [], cancelledTrips: [] };
+let selectedBookingForCancel = null;
+
+// Clean bank representation helper
+function getCleanBankDisplay(b) {
+    const rawBank = b.paymentBank || 'HDFC Bank';
+    const cleanBank = rawBank.split('(')[0].trim() || 'HDFC Bank';
+    const mask = b.paymentAccountMask || '•••• 4242';
+    return `${cleanBank} (${mask}) via Stripe`;
+}
+
+// ── Load Trips from API & LocalStorage ─────────────────────
+async function loadTrips() {
+    try {
+        const response = await fetch('/api/trips', { headers: { Accept: 'application/json' } });
+        if (response.ok) {
+            const apiData = await response.json();
+            tripsData = {
+                upcomingTrips: apiData.upcomingTrips || [],
+                pastTrips: apiData.pastTrips || [],
+                cancelledTrips: apiData.cancelledTrips || []
+            };
+            mergeLocalBookings();
+            return;
+        }
+    } catch (error) {
+        console.warn('Trips API unavailable, relying on localStorage:', error);
+    }
+    mergeLocalBookings();
+}
+
+// ── Merge LocalStorage Bookings ────────────────────────────
+function mergeLocalBookings() {
+    try {
+        const local = JSON.parse(localStorage.getItem('pausehour_bookings') || '[]');
+        if (!local.length) return;
+
+        const existingIds = new Set([
+            ...(tripsData.upcomingTrips || []).map(b => String(b.id || b.orderId)),
+            ...(tripsData.pastTrips || []).map(b => String(b.id || b.orderId)),
+            ...(tripsData.cancelledTrips || []).map(b => String(b.id || b.orderId))
+        ]);
+
+        local.forEach(b => {
+            const bId = String(b.id || b.orderId);
+            const status = (b.status || 'upcoming').toLowerCase();
+
+            if (existingIds.has(bId)) {
+                if (status === 'cancelled') {
+                    tripsData.upcomingTrips = (tripsData.upcomingTrips || []).filter(x => String(x.id || x.orderId) !== bId);
+                    const alreadyCancelled = (tripsData.cancelledTrips || []).find(x => String(x.id || x.orderId) === bId);
+                    if (alreadyCancelled) {
+                        Object.assign(alreadyCancelled, b);
+                    } else {
+                        (tripsData.cancelledTrips = tripsData.cancelledTrips || []).unshift(b);
+                    }
+                } else {
+                    const match = [...(tripsData.upcomingTrips || []), ...(tripsData.pastTrips || []), ...(tripsData.cancelledTrips || [])].find(x => String(x.id || x.orderId) === bId);
+                    if (match) {
+                        if (!match.image && b.image) match.image = b.image;
+                        if (!match.paymentBank && b.paymentBank) match.paymentBank = b.paymentBank;
+                        if (!match.guestName && b.guestName) match.guestName = b.guestName;
+                        if (!match.guestEmail && b.guestEmail) match.guestEmail = b.guestEmail;
+                        if (!match.guestPhone && b.guestPhone) match.guestPhone = b.guestPhone;
+                    }
+                }
+                return;
+            }
+
+            existingIds.add(bId);
+            if (status === 'cancelled') {
+                (tripsData.cancelledTrips = tripsData.cancelledTrips || []).unshift(b);
+            } else if (status === 'past' || status === 'completed') {
+                (tripsData.pastTrips = tripsData.pastTrips || []).unshift(b);
+            } else {
+                (tripsData.upcomingTrips = tripsData.upcomingTrips || []).unshift(b);
+            }
+        });
+    } catch (e) {
+        console.error('Failed to merge local bookings:', e);
+    }
+}
+
+// ── Render Trips List ─────────────────────────────────────
+function renderTrips() {
+    const container  = document.getElementById('trips-list-container');
+    const emptyState = document.getElementById('trips-empty-state');
+
+    let filtered = [];
+    if (activeTab === 'upcoming')  filtered = tripsData.upcomingTrips || [];
+    else if (activeTab === 'past') filtered = tripsData.pastTrips || [];
+    else if (activeTab === 'cancelled') filtered = tripsData.cancelledTrips || [];
+
+    if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        
+        const titleEl = document.getElementById('empty-state-title');
+        const descEl  = document.getElementById('empty-state-desc');
+        const ctaEl   = document.getElementById('empty-state-cta');
+
+        if (activeTab === 'upcoming') {
+            titleEl.textContent = 'No upcoming trips';
+            descEl.textContent  = 'When you reserve a luxury space on PauseHour, your itinerary will appear here.';
+            ctaEl.classList.remove('hidden');
+        } else if (activeTab === 'past') {
+            titleEl.textContent = 'No past stays';
+            descEl.textContent  = 'Your completed luxury getaways and itineraries will be archived here.';
+            ctaEl.classList.remove('hidden');
+        } else {
+            titleEl.textContent = 'No cancelled bookings';
+            descEl.textContent  = 'You do not have any cancelled reservations.';
+            ctaEl.classList.add('hidden');
+        }
+        return;
+    }
+
+    emptyState.classList.add('hidden');
+
+    container.innerHTML = filtered.map(b => {
+        const bId = String(b.id || b.orderId || 'PH-0001');
+        let datesFormatted = b.dates;
+        if (!datesFormatted && b.checkIn && b.checkOut) {
+            const ci = new Date(b.checkIn);
+            const co = new Date(b.checkOut);
+            datesFormatted = `${ci.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${co.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+        }
+
+        const isCancelled = activeTab === 'cancelled' || (b.status || '').toLowerCase() === 'cancelled';
+        const isPast = activeTab === 'past' || (b.status || '').toLowerCase() === 'past' || (b.status || '').toLowerCase() === 'completed';
+
+        let statusBadge = '';
+        if (isCancelled) {
+            statusBadge = `<span class="px-2.5 py-0.5 bg-rose-50 text-rose-700 text-[11px] font-bold rounded-full uppercase tracking-wider">CANCELLED</span>`;
+        } else if (isPast) {
+            statusBadge = `<span class="px-2.5 py-0.5 bg-gray-100 text-gray-600 text-[11px] font-bold rounded-full uppercase tracking-wider">COMPLETED</span>`;
+        } else {
+            statusBadge = `<span class="px-2.5 py-0.5 bg-emerald-50 text-emerald-700 text-[11px] font-bold rounded-full uppercase tracking-wider">UPCOMING</span>`;
+        }
+
+        const bankDisplay = getCleanBankDisplay(b);
+        const refundAmt = Number(b.totalAmount || b.price || 0).toLocaleString('en-IN');
+        
+        // Staged progress: stage 1 (33%), stage 2 (66%), stage 3 (100%)
+        const stage = b.refundStage || 3;
+        let progressWidth = '100%';
+        let stageText = 'Refund Completed';
+        let stageSub = 'Credited to bank';
+        if (stage === 1) {
+            progressWidth = '33%';
+            stageText = 'Cancellation Confirmed';
+            stageSub = 'Initiating refund...';
+        } else if (stage === 2) {
+            progressWidth = '66%';
+            stageText = 'Refund Initiated';
+            stageSub = 'Transferring to bank...';
+        }
+
+        // 3-step progress bar for cancelled bookings
+        let refundSectionHtml = '';
+        if (isCancelled) {
+            refundSectionHtml = `
+            <div class="mt-4 p-4 rounded-xl bg-gray-50 border border-gray-200/70 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full ${stage >= 3 ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'}"></span>
+                        <span class="text-xs font-bold text-gray-900">${stageText}</span>
+                        <span class="text-[11px] text-gray-500">• ${stageSub}</span>
+                    </div>
+                    <span class="text-xs font-mono font-bold text-emerald-700">₹${refundAmt} refunded</span>
+                </div>
+
+                <!-- Destination Details -->
+                <div class="text-xs text-gray-600 bg-white py-2 px-3 rounded-lg border border-gray-100">
+                    Refund to: <strong class="text-gray-900 font-semibold">${bankDisplay}</strong>
+                </div>
+
+                <!-- 3-Stage Progress Bar -->
+                <div>
+                    <div class="w-full bg-gray-200 h-2 rounded-full overflow-hidden">
+                        <div class="bg-emerald-600 h-full rounded-full transition-all duration-700 ease-out" style="width: ${progressWidth};"></div>
+                    </div>
+                    <div class="grid grid-cols-3 text-[11px] font-semibold mt-2 text-center">
+                        <span class="text-left ${stage >= 1 ? 'text-gray-900 font-bold' : 'text-gray-400'}">1. Cancelled</span>
+                        <span class="${stage >= 2 ? 'text-gray-900 font-bold' : 'text-gray-400'}">2. Refund initiated</span>
+                        <span class="text-right ${stage >= 3 ? 'text-emerald-700 font-bold' : 'text-gray-400'}">3. Refunded ₹${refundAmt}</span>
+                    </div>
+                </div>
+            </div>
+            `;
+        }
+
+        return `
+        <article class="trip-card p-6 cursor-pointer group" onclick="openBookingDetailModal('${bId}')">
+            <div class="flex flex-col md:flex-row items-start gap-6">
+                <img src="${b.image || 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&q=80&w=800'}" 
+                     alt="${b.title || 'Luxury Space'}" 
+                     class="w-full md:w-52 h-40 object-cover rounded-xl shrink-0 group-hover:brightness-95 transition-all">
+
+                <div class="flex-1 min-w-0 w-full">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <div class="flex items-center gap-2">
+                            ${statusBadge}
+                            <span class="text-xs text-gray-400 font-mono">ID: #${bId}</span>
+                        </div>
+                        <span class="text-xs text-[#F57C28] font-bold group-hover:underline">
+                            View details →
+                        </span>
+                    </div>
+
+                    <h3 class="font-sans text-xl font-bold text-gray-900 truncate mb-1 group-hover:text-[#F57C28] transition-colors">
+                        ${b.title || b.spaceName || 'Luxury Stay'}
+                    </h3>
+                    
+                    <p class="text-xs text-gray-500 truncate mb-4">
+                        ${b.location || b.propertyLocation || 'Hyderabad, India'}
+                    </p>
+
+                    <div class="flex flex-wrap items-center gap-3 text-xs font-semibold text-gray-700">
+                        <span class="bg-gray-100 px-3 py-1.5 rounded-lg"><strong class="text-gray-900">Dates:</strong> ${datesFormatted || '—'}</span>
+                        <span class="bg-gray-100 px-3 py-1.5 rounded-lg"><strong class="text-gray-900">Guests:</strong> ${b.guests || (b.guestCount ? `${b.guestCount} guest${b.guestCount > 1 ? 's' : ''}` : '1 guest')}</span>
+                        <span class="bg-[#fff4ec] text-[#F57C28] px-3 py-1.5 rounded-lg font-bold">₹${Number(b.totalAmount || b.price || 0).toLocaleString('en-IN')}</span>
+                    </div>
+
+                    <!-- 3-Stage Refund Bar if Cancelled -->
+                    ${refundSectionHtml}
+                </div>
+            </div>
+        </article>
+        `;
+    }).join('');
+}
+
+// ── Switch Tabs ───────────────────────────────────────────
+function switchTripTab(tabName) {
+    activeTab = tabName;
+    ['upcoming', 'past', 'cancelled'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (btn) btn.classList.toggle('active', t === tabName);
+    });
+    renderTrips();
+}
+
+// ── Find Booking ──────────────────────────────────────────
+function findBooking(bookingId) {
+    const sId = String(bookingId);
+    const all = [
+        ...(tripsData.upcomingTrips || []),
+        ...(tripsData.pastTrips || []),
+        ...(tripsData.cancelledTrips || [])
+    ];
+    let found = all.find(b => String(b.id || b.orderId) === sId);
+    if (found) return found;
+
+    try {
+        const local = JSON.parse(localStorage.getItem('pausehour_bookings') || '[]');
+        return local.find(b => String(b.id || b.orderId) === sId) || null;
+    } catch (e) {
+        return null;
+    }
+}
+
+// ── Open Booking Detail Modal ─────────────────────────────
+function openBookingDetailModal(bookingId) {
+    const b = findBooking(bookingId);
+    if (!b) return;
+
+    const modal = document.getElementById('booking-detail-modal');
+    const body  = document.getElementById('modal-body-content');
+    const idTag = document.getElementById('modal-booking-id-tag');
+
+    const bId = String(b.id || b.orderId || 'PH-0001');
+    idTag.textContent = `ID: #${bId}`;
+
+    let datesFormatted = b.dates;
+    if (!datesFormatted && b.checkIn && b.checkOut) {
+        const ci = new Date(b.checkIn);
+        const co = new Date(b.checkOut);
+        datesFormatted = `${ci.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} – ${co.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+    }
+
+    const isCancelled = (b.status || '').toLowerCase() === 'cancelled' || activeTab === 'cancelled';
+    const isPast = (b.status || '').toLowerCase() === 'past' || (b.status || '').toLowerCase() === 'completed';
+
+    const totalAmt = Number(b.totalAmount || b.price || 0);
+    const baseAmt  = Number(b.baseAmount || Math.round(totalAmt * 0.8));
+    const servFee  = Number(b.serviceFee || Math.round(totalAmt * 0.05));
+    const taxes    = Number(b.taxes || (totalAmt - baseAmt - servFee));
+
+    const guestName  = b.guestName  || localStorage.getItem('userName')  || 'Primary Guest';
+    const guestEmail = b.guestEmail || localStorage.getItem('userEmail') || 'guest@pausehour.com';
+    const guestPhone = b.guestPhone || localStorage.getItem('userPhone') || '+91 98765 43210';
+
+    const bankDisplay = getCleanBankDisplay(b);
+    const stage = b.refundStage || 3;
+    let progressWidth = '100%';
+    let stageText = 'Refund Completed';
+    if (stage === 1) progressWidth = '33%';
+    else if (stage === 2) progressWidth = '66%';
+
+    let statusBadge = '';
+    if (isCancelled) {
+        statusBadge = `<span class="px-2.5 py-0.5 bg-rose-50 text-rose-700 text-[11px] font-bold rounded-full uppercase tracking-wider">CANCELLED</span>`;
+    } else if (isPast) {
+        statusBadge = `<span class="px-2.5 py-0.5 bg-gray-100 text-gray-600 text-[11px] font-bold rounded-full uppercase tracking-wider">COMPLETED</span>`;
+    } else {
+        statusBadge = `<span class="px-2.5 py-0.5 bg-emerald-50 text-emerald-700 text-[11px] font-bold rounded-full uppercase tracking-wider">CONFIRMED</span>`;
+    }
+
+    body.innerHTML = `
+        <!-- Property Summary -->
+        <div class="flex gap-4 items-start p-3.5 rounded-xl bg-gray-50 border border-gray-100">
+            <img src="${b.image || 'https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&q=80&w=800'}" 
+                 alt="${b.title || 'Property'}" 
+                 class="w-24 h-20 object-cover rounded-lg shrink-0">
+            <div class="space-y-1 flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                    ${statusBadge}
+                    <span class="text-xs text-gray-400 font-mono">#${bId}</span>
+                </div>
+                <h4 class="font-sans text-base font-bold text-gray-900 truncate">${b.title || 'Luxury Space'}</h4>
+                <p class="text-xs text-gray-500">${b.location || b.propertyLocation || 'Hyderabad, India'}</p>
+            </div>
+        </div>
+
+        ${isCancelled ? `
+        <!-- Refund Progress (3 Steps) -->
+        <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/70 space-y-3 text-xs">
+            <div class="flex justify-between items-center">
+                <span class="font-bold text-emerald-950">${stage >= 3 ? 'Refund Completed' : 'Refund In Progress'}</span>
+                <span class="font-mono font-bold text-emerald-800">₹${totalAmt.toLocaleString('en-IN')}</span>
+            </div>
+
+            <div class="p-2.5 rounded-lg bg-white border border-emerald-100 text-gray-700 space-y-1">
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Refund to:</span>
+                    <strong class="text-gray-900">${bankDisplay}</strong>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-500">Refund Reference:</span>
+                    <span class="font-mono text-gray-700">${b.refundTxnId || 'REF-STRIPE-' + bId.slice(-6)}</span>
+                </div>
+            </div>
+
+            <!-- 3-Stage Progress Bar -->
+            <div class="pt-1">
+                <div class="w-full bg-emerald-100 h-2 rounded-full overflow-hidden">
+                    <div class="bg-emerald-600 h-full rounded-full transition-all duration-700" style="width: ${progressWidth};"></div>
+                </div>
+                <div class="grid grid-cols-3 text-[11px] font-semibold text-gray-700 mt-2 text-center">
+                    <div class="text-left ${stage >= 1 ? 'text-emerald-800 font-bold' : 'text-gray-400'}">1. Cancelled</div>
+                    <div class="${stage >= 2 ? 'text-emerald-800 font-bold' : 'text-gray-400'}">2. Refund initiated</div>
+                    <div class="text-right ${stage >= 3 ? 'text-emerald-800 font-bold' : 'text-gray-400'}">3. Refunded ₹${totalAmt.toLocaleString('en-IN')}</div>
+                </div>
+            </div>
+        </div>
+        ` : ''}
+
+        <!-- Stay Details -->
+        <div class="p-4 rounded-xl border border-gray-100 bg-white space-y-2.5">
+            <h5 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Stay Details</h5>
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="p-2.5 bg-gray-50 rounded-lg">
+                    <span class="text-gray-400 block mb-0.5">Check-in</span>
+                    <strong class="text-gray-900 block">${b.checkIn ? new Date(b.checkIn).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Flexible'}</strong>
+                    <span class="text-gray-500 text-[11px]">From 2:00 PM</span>
+                </div>
+                <div class="p-2.5 bg-gray-50 rounded-lg">
+                    <span class="text-gray-400 block mb-0.5">Check-out</span>
+                    <strong class="text-gray-900 block">${b.checkOut ? new Date(b.checkOut).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'Flexible'}</strong>
+                    <span class="text-gray-500 text-[11px]">Until 11:00 AM</span>
+                </div>
+            </div>
+            <div class="flex justify-between text-xs text-gray-600 pt-1">
+                <span>Guests</span>
+                <span class="font-semibold text-gray-900">${b.guests || (b.guestCount ? `${b.guestCount} guests` : '1 guest')}</span>
+            </div>
+        </div>
+
+        <!-- Primary Guest Information -->
+        <div class="p-4 rounded-xl border border-gray-100 bg-white space-y-2.5">
+            <h5 class="text-xs font-bold text-gray-400 uppercase tracking-wider">Primary Guest Information</h5>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div class="p-2.5 bg-gray-50 rounded-lg">
+                    <span class="text-gray-400 block mb-0.5">Guest Name</span>
+                    <strong class="text-gray-900 truncate block">${guestName}</strong>
+                </div>
+                <div class="p-2.5 bg-gray-50 rounded-lg">
+                    <span class="text-gray-400 block mb-0.5">Email</span>
+                    <strong class="text-gray-900 truncate block">${guestEmail}</strong>
+                </div>
+                <div class="p-2.5 bg-gray-50 rounded-lg">
+                    <span class="text-gray-400 block mb-0.5">Phone</span>
+                    <strong class="text-gray-900 truncate block">${guestPhone}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Payment Details -->
+        <div class="p-4 rounded-xl border border-gray-100 bg-white space-y-2 text-xs">
+            <h5 class="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Payment Details</h5>
+            <div class="flex justify-between text-gray-600">
+                <span>Stay Amount</span>
+                <span class="font-semibold text-gray-900">₹${baseAmt.toLocaleString('en-IN')}</span>
+            </div>
+            <div class="flex justify-between text-gray-600">
+                <span>Convenience Fee</span>
+                <span class="font-semibold text-gray-900">₹${servFee.toLocaleString('en-IN')}</span>
+            </div>
+            <div class="flex justify-between text-gray-600">
+                <span>Taxes & Service Charge (18%)</span>
+                <span class="font-semibold text-gray-900">₹${taxes.toLocaleString('en-IN')}</span>
+            </div>
+            <div class="pt-2 border-t border-gray-100 flex justify-between items-baseline">
+                <span class="font-bold text-gray-900">Total Amount Paid</span>
+                <span class="text-base font-bold text-[#F57C28]">₹${totalAmt.toLocaleString('en-IN')}</span>
+            </div>
+            <div class="pt-2 border-t border-gray-100 flex justify-between text-gray-500 text-[11px]">
+                <span>Paid via: <strong class="text-gray-800">${bankDisplay}</strong></span>
+                <span class="font-bold text-emerald-700">${isCancelled ? 'Refunded' : 'Paid'}</span>
+            </div>
+        </div>
+
+        <!-- Simple Cancel Button for Upcoming Stays -->
+        ${!isCancelled && !isPast ? `
+        <div class="pt-2 flex justify-end">
+            <button onclick="showCancelConfirmModal('${bId}')" class="px-5 py-2.5 rounded-xl text-xs font-bold text-gray-600 hover:text-rose-600 hover:bg-rose-50 border border-gray-200 hover:border-rose-200 transition-all">
+                Cancel
+            </button>
+        </div>
+        ` : ''}
+    `;
+
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeBookingDetailModal() {
+    const modal = document.getElementById('booking-detail-modal');
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+}
+
+// ── Show Cancellation Confirmation Modal ───────────────────
+function showCancelConfirmModal(bookingId) {
+    const b = findBooking(bookingId);
+    if (!b) return;
+
+    selectedBookingForCancel = b;
+    const totalAmt = Number(b.totalAmount || b.price || 0).toLocaleString('en-IN');
+    const bankDisplay = getCleanBankDisplay(b);
+
+    document.getElementById('cancel-summary-title').textContent = b.title || 'Luxury Space';
+    document.getElementById('cancel-summary-refund').textContent = `₹${totalAmt}`;
+    document.getElementById('cancel-summary-bank').textContent = bankDisplay;
+
+    document.getElementById('cancellation-confirm-modal').classList.remove('hidden');
+}
+
+function closeCancelConfirmModal() {
+    document.getElementById('cancellation-confirm-modal').classList.add('hidden');
+    selectedBookingForCancel = null;
+}
+
+// ── Execute Staged Cancellation Flow ───────────────────────
+async function proceedCancellation() {
+    if (!selectedBookingForCancel) return;
+
+    const b = selectedBookingForCancel;
+    const bId = String(b.id || b.orderId);
+    const btn = document.getElementById('btn-execute-cancellation');
+    btn.disabled = true;
+    btn.textContent = 'Cancelling...';
+
+    const refundTxn = `REF-STRIPE-${Date.now().toString(36).toUpperCase()}`;
+
+    // STAGE 1: Cancelled
+    b.status = 'cancelled';
+    b.cancellationDate = new Date().toISOString();
+    b.refundStage = 1;
+    b.refundStatus = 'initiated';
+    b.refundAmount = b.totalAmount || b.price || 0;
+    b.refundTxnId = refundTxn;
+
+    // Move in in-memory lists
+    tripsData.upcomingTrips = (tripsData.upcomingTrips || []).filter(x => String(x.id || x.orderId) !== bId);
+    tripsData.cancelledTrips = (tripsData.cancelledTrips || []).filter(x => String(x.id || x.orderId) !== bId);
+    tripsData.cancelledTrips.unshift(b);
+
+    // Save to LocalStorage
+    saveBookingToLocal(b, bId);
+
+    // Notify backend
+    try {
+        fetch(`/api/bookings/${encodeURIComponent(bId)}/cancel`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reason: 'Guest cancelled' })
+        }).catch(() => {});
+    } catch (e) {}
+
+    // Close modals
+    closeCancelConfirmModal();
+    closeBookingDetailModal();
+
+    btn.disabled = false;
+    btn.textContent = 'Yes, Cancel';
+    // Switch to cancelled tab and render Stage 1
+    switchTripTab('cancelled');
+
+    // STAGE 2: Advance to 'Refund initiated' after 1.6s
+    setTimeout(() => {
+        b.refundStage = 2;
+        saveBookingToLocal(b, bId);
+        if (activeTab === 'cancelled') renderTrips();
+
+        // STAGE 3: Advance to 'Refunded amount' after another 1.8s
+        setTimeout(() => {
+            b.refundStage = 3;
+            b.refundStatus = 'completed';
+            saveBookingToLocal(b, bId);
+            if (activeTab === 'cancelled') renderTrips();
+        }, 1800);
+    }, 1600);
+}
+
+function saveBookingToLocal(booking, bId) {
+    try {
+        const local = JSON.parse(localStorage.getItem('pausehour_bookings') || '[]');
+        let updated = false;
+        local.forEach(item => {
+            if (String(item.id || item.orderId) === bId) {
+                Object.assign(item, booking);
+                updated = true;
+            }
+        });
+        if (!updated) local.unshift(booking);
+        localStorage.setItem('pausehour_bookings', JSON.stringify(local));
+    } catch (e) {
+        console.error('Failed to save booking to local:', e);
+    }
+}
+
+// ── Init ───────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', async () => {
+    // Clean URL if booking query param is present
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('booking') === 'confirmed') {
+        window.history.replaceState({}, '', window.location.pathname);
+    }
+
+    await loadTrips();
+    renderTrips();
+});
+</script>
+
+<!-- Shared Scripts -->
+<script src="../../assets/js/shared/notifications.js"></script>
+<script src="../../assets/js/shared/favourites.js"></script>
+<script src="../../assets/js/shared/auth.js?v=30.0"></script>
+<global-footer></global-footer>
+<script src="../../assets/js/shared/footer.js"></script>
+</body>
+</html>

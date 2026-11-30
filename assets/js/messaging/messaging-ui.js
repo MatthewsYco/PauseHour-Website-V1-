@@ -101,6 +101,7 @@ const PH_MESSAGING_UI = (function () {
                             type="text"
                             placeholder="Search messages"
                             class="ph-conv-search-input"
+                            style="padding-left: 44px !important;"
                             oninput="PH_MESSAGING_UI.onSearch(this.value)"
                             autocomplete="off"
                         >
@@ -377,9 +378,9 @@ const PH_MESSAGING_UI = (function () {
                         </button>
                    </div>
                    <div class="ph-mod-warning" id="ph-mod-warning" style="display:none">
-                        <span class="material-symbols-outlined" style="font-size:17px;color:#F57C28;flex-shrink:0">shield</span>
+                        <span class="material-symbols-outlined" id="ph-mod-warning-icon" style="font-size:18px;color:#dc2626;flex-shrink:0">gpp_bad</span>
                         <p class="ph-mod-warning-text" id="ph-mod-warning-text"></p>
-                        <button onclick="PH_MESSAGING_UI.dismissModWarning()" class="ph-mod-dismiss">
+                        <button onclick="PH_MESSAGING_UI.dismissModWarning()" class="ph-mod-dismiss" aria-label="Dismiss warning">
                             <span class="material-symbols-outlined" style="font-size:15px">close</span>
                         </button>
                    </div>`
@@ -727,6 +728,8 @@ const PH_MESSAGING_UI = (function () {
     function onMessageStatusChange(messageId, status) {
         const el = $id(`msg-status-${messageId}`);
         if (el) { el.innerHTML = getStatusIconFull(status); el.title = status; }
+        // Keep conversation list preview tick in sync
+        renderConversationList();
     }
 
     // ── Composer Event Handlers ──────────────────────────────
@@ -737,7 +740,7 @@ const PH_MESSAGING_UI = (function () {
         const convId = state.activeConversationId;
         if (!convId) return;
 
-        if (!state.isTyping && textarea.value.trim().length > 0) {
+        if (!state.isTyping && inputEl.value.trim().length > 0) {
             state.isTyping = true;
             PH_MESSAGING.sendTypingSignal(convId, true);
         }
@@ -762,10 +765,15 @@ const PH_MESSAGING_UI = (function () {
     function showModWarning(message, type = 'block') {
         const warning = $id('ph-mod-warning');
         const text = $id('ph-mod-warning-text');
+        const icon = $id('ph-mod-warning-icon');
         if (!warning || !text) return;
         text.textContent = message;
         warning.style.display = 'flex';
         warning.className = `ph-mod-warning${type === 'warn' ? ' ph-mod-warning-soft' : ''}`;
+        if (icon) {
+            icon.style.color = type === 'warn' ? '#F57C28' : '#dc2626';
+            icon.textContent = type === 'warn' ? 'shield' : 'gpp_bad';
+        }
         clearTimeout(warning._timer);
         if (type === 'warn') {
             warning._timer = setTimeout(() => { warning.style.display = 'none'; }, 6000);
@@ -1007,27 +1015,49 @@ const PH_MESSAGING_UI = (function () {
         }
     }
 
-    // ── Status Icons ─────────────────────────────────────────
+    // ── Status Icons (WhatsApp-Style Single & Double Ticks) ─────────────────────────
     function getStatusIcon(status) {
-        const icons = {
-            sending:   '<span class="ph-status-icon ph-status-sending">○</span> ',
-            sent:      '<span class="ph-status-icon ph-status-sent">✓</span> ',
-            delivered: '<span class="ph-status-icon ph-status-delivered">✓✓</span> ',
-            read:      '<span class="ph-status-icon ph-status-read">✓✓</span> ',
-            blocked:   '<span class="ph-status-icon ph-status-blocked">⊘</span> ',
-        };
-        return icons[status] || '';
+        if (status === 'sending') {
+            return `<span class="ph-status-icon ph-status-sending" title="Sending…"><svg viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="#d1d5db" stroke-width="1.8"><circle cx="7" cy="7" r="5" stroke-dasharray="20" stroke-dashoffset="6"/></svg></span> `;
+        }
+        if (status === 'sent') {
+            // Single tick (grey): sent, partner not available online
+            return `<span class="ph-status-icon ph-status-sent" title="Sent · Partner offline"><svg viewBox="0 0 14 14" width="13" height="12" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7.5L5.3 10.8L12 4"/></svg></span> `;
+        }
+        if (status === 'delivered') {
+            // Double tick (grey): delivered, recipient online
+            return `<span class="ph-status-icon ph-status-delivered" title="Delivered · Partner online"><svg viewBox="0 0 18 14" width="15" height="12" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 7.5L4.8 10.8L11.5 4"/><path d="M6.2 7.5L9.5 10.8L16.5 4"/></svg></span> `;
+        }
+        if (status === 'read' || status === 'seen') {
+            // Orange double tick (#F57C28): seen / read in PauseHour brand theme
+            return `<span class="ph-status-icon ph-status-read" title="Read"><svg viewBox="0 0 18 14" width="15" height="12" fill="none" stroke="#F57C28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 7.5L4.8 10.8L11.5 4"/><path d="M6.2 7.5L9.5 10.8L16.5 4"/></svg></span> `;
+        }
+        if (status === 'blocked') {
+            return `<span class="ph-status-icon ph-status-blocked" title="Blocked" style="color:#dc2626;font-size:11px">⊘</span> `;
+        }
+        return '';
     }
 
     function getStatusIconFull(status) {
-        const icons = {
-            sending:   '<span title="Sending…"  style="color:#d1d5db;font-size:10px">○</span>',
-            sent:      '<span title="Sent"       style="color:#9ca3af;font-size:10px">✓</span>',
-            delivered: '<span title="Delivered"  style="color:#6b7280;font-size:10px">✓✓</span>',
-            read:      '<span title="Read"       style="color:#F57C28;font-size:10px">✓✓</span>',
-            blocked:   '<span title="Blocked"    style="color:#dc2626;font-size:10px">⊘</span>',
-        };
-        return icons[status] || '';
+        if (status === 'sending') {
+            return `<span class="ph-bubble-status ph-status-sending" title="Sending…"><svg viewBox="0 0 14 14" width="12" height="12" fill="none" stroke="#d1d5db" stroke-width="1.8"><circle cx="7" cy="7" r="5" stroke-dasharray="20" stroke-dashoffset="6"/></svg></span>`;
+        }
+        if (status === 'sent') {
+            // Single tick (grey): sent, partner not available online
+            return `<span class="ph-bubble-status ph-status-sent" title="Sent · Partner not available online"><svg viewBox="0 0 14 14" width="13.5" height="12.5" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7.5L5.3 10.8L12 4"/></svg></span>`;
+        }
+        if (status === 'delivered') {
+            // Double tick (grey): delivered, recipient online
+            return `<span class="ph-bubble-status ph-status-delivered" title="Delivered · Partner online"><svg viewBox="0 0 18 14" width="16" height="12.5" fill="none" stroke="#9ca3af" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 7.5L4.8 10.8L11.5 4"/><path d="M6.2 7.5L9.5 10.8L16.5 4"/></svg></span>`;
+        }
+        if (status === 'read' || status === 'seen') {
+            // Orange double tick (#F57C28): seen / read in PauseHour brand theme
+            return `<span class="ph-bubble-status ph-status-read" title="Read"><svg viewBox="0 0 18 14" width="16" height="12.5" fill="none" stroke="#F57C28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 7.5L4.8 10.8L11.5 4"/><path d="M6.2 7.5L9.5 10.8L16.5 4"/></svg></span>`;
+        }
+        if (status === 'blocked') {
+            return `<span class="ph-bubble-status ph-status-blocked" title="Blocked" style="color:#dc2626;font-size:11px">⊘</span>`;
+        }
+        return '';
     }
 
     // ── Filter Tabs ──────────────────────────────────────────

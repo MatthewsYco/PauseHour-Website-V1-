@@ -26,7 +26,7 @@ const demoNotifications = [
     {
         id: 'n3',
         icon: 'chat_bubble',
-        title: 'Host Replied',
+        title: 'Partner Replied',
         description: 'Priya from Banjara Hills Wellness Sanctuary replied to your message about early check-in availability.',
         timestamp: Date.now() - 1000 * 60 * 60 * 5, // 5 hrs ago
         read: false
@@ -198,7 +198,18 @@ function buildNotificationDropdownHTML() {
 }
 
 function toggleNotifDropdown() {
-    window.location.href = '/messages';
+    const existing = document.getElementById('notif-dropdown');
+    if (existing) {
+        closeNotifDropdown();
+        return;
+    }
+    const bellWrapper = document.getElementById('ph-bell-wrapper');
+    if (!bellWrapper) return;
+    if (typeof closeProfileDropdown === 'function') closeProfileDropdown();
+    bellWrapper.insertAdjacentHTML('beforeend', buildNotificationDropdownHTML());
+    setTimeout(() => {
+        document.addEventListener('click', notifOutsideClickHandler);
+    }, 10);
 }
 
 function closeNotifDropdown() {

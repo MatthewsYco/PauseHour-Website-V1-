@@ -10,7 +10,26 @@ let editorLeafletMarker = null;
 document.addEventListener('DOMContentLoaded', () => {
     loadListingData();
     setupDragDrop();
+    handleHashNavigation();
 });
+
+window.addEventListener('hashchange', () => {
+    handleHashNavigation();
+});
+
+function handleHashNavigation() {
+    const hash = window.location.hash;
+    if (hash) {
+        const sec = hash.replace('#section-', '').replace('#', '');
+        if (sec && typeof SIDEBAR !== 'undefined' && SIDEBAR.selectSection) {
+            setTimeout(() => {
+                SIDEBAR.selectSection(sec);
+                const el = document.getElementById(`section-${sec}`);
+                if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+        }
+    }
+}
 
 function loadListingData() {
     const urlParams = new URLSearchParams(window.location.search);
@@ -29,6 +48,9 @@ function loadListingData() {
         listingData = draftData;
     }
     
+    listingData._listingIndex = currentListingId;
+    listingData._isDraft = isDraft;
+
     if (!listingData.counterState) listingData.counterState = { guests: 1, bedrooms: 1, beds: 1, bathrooms: 1 };
     if (!listingData.selectedAmenities) listingData.selectedAmenities = [];
     if (!listingData.uploadedPhotos) listingData.uploadedPhotos = [];
@@ -37,6 +59,21 @@ function loadListingData() {
     populateFormFields();
     updateProgress();
     renderPhotos();
+
+    // Wire header preview button for live guest property preview
+    const previewBtn = document.getElementById('header-preview-btn');
+    if (previewBtn) {
+        const previewUrl = `../guest/property.html?preview=true&${isDraft ? 'draft=true' : `id=${currentListingId !== null ? currentListingId : 0}`}`;
+        previewBtn.href = previewUrl;
+        previewBtn.target = '_blank';
+        previewBtn.onclick = () => {
+            EDITOR.performSave();
+            try {
+                localStorage.setItem('pausehour_preview_listing_current', JSON.stringify(listingData));
+                localStorage.setItem('pausehour_preview_sync_timestamp', Date.now().toString());
+            } catch(e) {}
+        };
+    }
 }
 
 function populateFormFields() {
@@ -197,6 +234,10 @@ const EDITOR = {
 
     handleInput(key, value) {
         listingData[key] = value;
+        try {
+            localStorage.setItem('pausehour_preview_listing_current', JSON.stringify(listingData));
+            localStorage.setItem('pausehour_preview_sync_timestamp', Date.now().toString());
+        } catch(e) {}
         this.triggerAutoSave();
         updateProgress();
     },
@@ -623,16 +664,21 @@ const EDITOR = {
         const check = document.getElementById('save-check');
         const statusText = document.getElementById('save-text');
         
-        check.style.display = 'none';
-        spinner.style.display = 'block';
-        statusText.textContent = 'Auto Saving...';
+        if (check) check.style.display = 'none';
+        if (spinner) spinner.style.display = 'block';
+        if (statusText) statusText.textContent = 'Auto Saving...';
         
+        try {
+            localStorage.setItem('pausehour_preview_listing_current', JSON.stringify(listingData));
+            localStorage.setItem('pausehour_preview_sync_timestamp', Date.now().toString());
+        } catch(e) {}
+
         clearTimeout(saveTimeout);
         saveTimeout = setTimeout(() => {
             this.performSave();
-            spinner.style.display = 'none';
-            check.style.display = 'block';
-            statusText.textContent = 'Saved';
+            if (spinner) spinner.style.display = 'none';
+            if (check) check.style.display = 'block';
+            if (statusText) statusText.textContent = 'Saved';
         }, 800);
     },
     
@@ -647,6 +693,11 @@ const EDITOR = {
         } else {
             localStorage.setItem('pausehour_partner_draft', JSON.stringify(listingData));
         }
+
+        try {
+            localStorage.setItem('pausehour_preview_listing_current', JSON.stringify(listingData));
+            localStorage.setItem('pausehour_preview_sync_timestamp', Date.now().toString());
+        } catch(e) {}
     }
 };
 
